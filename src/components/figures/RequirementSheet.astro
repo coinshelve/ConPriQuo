@@ -1,0 +1,263 @@
+---
+/**
+ * The first step of a shortlist, drawn as the document it produces: a requirement sheet on
+ * paper, with the five things that are agreed before a search starts and an example value
+ * for each. It is plain HTML so that its words are real text and so that each row can fold
+ * for a phone. The values are examples, the caption the page gives it says so, and the
+ * legend beside it on the page explains what each line is for.
+ *
+ * The sheet is paper (white, with navy type) whichever ground it sits on. Inside it the
+ * page's accent is not used: the staffing line's accent is the page ink, which would be
+ * white on white. The ticks are the logo's magenta, the one thing that is selected.
+ */
+const role = 'API engineer for an order interface';
+
+const rows: { name: string; value: string | string[] }[] = [
+  {
+    name: 'Mandatory skills',
+    value: ['REST API design and testing', 'Message queues or middleware', 'Order and customer data'],
+  },
+  {
+    name: 'Role scope',
+    value: 'Build and test the interface that passes web orders to the ERP, and document it for handover.',
+  },
+  { name: 'Location', value: 'Remote, with working hours that overlap with the client team.' },
+  { name: 'Start date', value: 'The first Monday of next month.' },
+  { name: 'Commercial terms', value: 'A fixed-length contract for the build phase, with the rate set before the search.' },
+];
+---
+
+<div class="req theme-light" role="group" aria-labelledby="req-title">
+  <div class="req__head">
+    <p class="req__title" id="req-title">Requirement sheet</p>
+    <p class="req__stamp">Example</p>
+  </div>
+
+  <p class="req__role">
+    <span class="req__label">Role</span>
+    <strong>{role}</strong>
+  </p>
+
+  <dl class="req__rows">
+    {
+      rows.map((row) => (
+        <div class="req__row">
+          <dt>{row.name}</dt>
+          <dd>
+            {Array.isArray(row.value) ? (
+              <ul>
+                {row.value.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            ) : (
+              row.value
+            )}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <p class="req__foot">
+    <span>Step 1 of 4: Align</span>
+    <span>Agreed before the search starts</span>
+  </p>
+</div>
+
+<style>
+  .req {
+    max-width: 38rem;
+    margin-inline: auto;
+    padding: clamp(1.1rem, 3vw, 1.9rem);
+    background: var(--sheet);
+    color: var(--ink);
+    counter-reset: req;
+  }
+
+  .req__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1.5rem;
+    padding-bottom: 1.15rem;
+  }
+
+  /* The logo's bar, in navy, as the sheet's mark. */
+  .req__title {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 1.12rem;
+    font-weight: 640;
+    font-stretch: 108%;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+  }
+
+  .req__title::before {
+    content: '';
+    flex: none;
+    width: 1.7rem;
+    height: 0.42rem;
+    border-radius: 0.42rem;
+    background: var(--ink);
+  }
+
+  /* The stamp says that nothing on the sheet is a real requirement. */
+  .req__stamp {
+    padding: 0.2rem 0.6rem;
+    border: 1.5px solid var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--step-label);
+    font-stretch: 96%;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+
+  .req__role {
+    display: grid;
+    gap: 0.3rem;
+    padding-block: 1rem 1.15rem;
+    border-top: 2px solid var(--ink);
+  }
+
+  .req__label,
+  .req__row dt,
+  .req__foot {
+    font-family: var(--font-mono);
+    font-size: var(--step-label);
+    font-stretch: 96%;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    line-height: 1.35;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .req__role strong {
+    font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.55rem);
+    font-weight: 620;
+    font-stretch: 106%;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  /* One row for each thing that is agreed: its number, its name, its example value and a tick. */
+  .req__row {
+    display: grid;
+    grid-template-columns: 1.7rem 9.4rem minmax(0, 1fr) 1.3rem;
+    column-gap: 0.9rem;
+    align-items: start;
+    padding-block: 0.95rem;
+    border-top: 1px solid var(--hair);
+    counter-increment: req;
+  }
+
+  .req__row::before {
+    content: counter(req);
+    display: grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+  }
+
+  .req__row dt {
+    padding-top: 0.4rem;
+  }
+
+  .req__row dd {
+    padding-top: 0.12rem;
+    font-size: 1.05rem;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  .req__row ul {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .req__row li {
+    display: flex;
+    gap: 0.65rem;
+    align-items: baseline;
+  }
+
+  .req__row li::before {
+    content: '';
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    background: var(--ink);
+    transform: translateY(-0.12em);
+  }
+
+  /* The tick is drawn, so that it does not depend on a font having the glyph. */
+  .req__row::after {
+    content: '';
+    justify-self: end;
+    width: 0.42rem;
+    height: 0.82rem;
+    margin: 0.2rem 0.3rem 0 0;
+    border: solid var(--magenta);
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+  }
+
+  .req__foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.3rem 1.5rem;
+    padding-top: 0.95rem;
+    border-top: 2px solid var(--ink);
+  }
+
+  /* On a phone the name and the tick share one line and the value sits under them. */
+  @media (max-width: 35.99rem) {
+    .req__row {
+      grid-template-columns: 1.7rem minmax(0, 1fr) 1.3rem;
+      grid-template-areas:
+        'n name tick'
+        '. value value';
+      row-gap: 0.4rem;
+    }
+
+    .req__row::before {
+      grid-area: n;
+    }
+
+    .req__row dt {
+      grid-area: name;
+      align-self: center;
+      padding-top: 0;
+    }
+
+    .req__row dd {
+      grid-area: value;
+      padding-top: 0;
+    }
+
+    .req__row::after {
+      grid-area: tick;
+      align-self: center;
+      margin-top: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .req__row::after {
+      border-color: Highlight;
+      forced-color-adjust: none;
+    }
+  }
+</style>

@@ -1,0 +1,475 @@
+---
+import Page from '../../layouts/Page.astro';
+import Masthead from '../../components/Masthead.astro';
+import SubNav from '../../components/SubNav.astro';
+import Figure from '../../components/Figure.astro';
+import Ledger from '../../components/Ledger.astro';
+import Faq from '../../components/Faq.astro';
+import Closing from '../../components/Closing.astro';
+import Proof from '../../components/Proof.astro';
+import ScopeBar from '../../components/figures/ScopeBar.astro';
+import { company, pages } from '../../data/site';
+import { href } from '../../lib/url';
+
+// Three places an implementation starts, in the buyer's own voice. Generic on purpose.
+const moments = [
+  'It is our first CPQ go-live, and nobody has written down what the first release includes.',
+  'It works for one region. Now more regions and more product lines have to quote on it.',
+  'Our quotes live in spreadsheets, and it is time to replace them.',
+];
+
+// What an implementation covers, from the product model to the connections to other systems.
+const covers = [
+  {
+    name: 'Product models and BOMs',
+    text: 'The attributes and options of what you sell, and the attribute-driven bill of materials that each combination produces.',
+    page: 'cpqBml',
+    go: 'See BML and configuration',
+  },
+  {
+    name: 'Rules',
+    text: 'Constraint rules that stop combinations that cannot be built, recommendation rules that guide the choice, and the business logic that keeps a configuration valid.',
+  },
+  {
+    name: 'Pricing logic with BML and BMQL',
+    text: 'BML scripts the pricing and validation logic, and BMQL queries the data tables that hold prices and rates, so that a price follows rules you have agreed.',
+  },
+  {
+    name: 'Discounting and approvals',
+    text: 'Discount limits, and approval rules that decide who must agree to a price or a term and in what order, including multi-level approval hierarchies.',
+  },
+  {
+    name: 'Commerce process',
+    text: 'Guided selling that walks a seller through the choices, quote workflows that carry a quote from draft to customer, and automation of the steps in between.',
+  },
+  {
+    name: 'Quote documents',
+    text: 'The document the customer receives, built from the configured product, the price and the terms.',
+  },
+  {
+    name: 'Integrations',
+    text: 'Connections to CRM, ERP and enterprise pricing systems, so that quote, order and customer data move between systems and are not typed twice.',
+    page: 'cpqIntegration',
+    go: 'See CPQ integration',
+  },
+] as const;
+
+// What each row of Figure 1 stands for, and when it is active in the example.
+const workstreams = [
+  {
+    name: 'Product model',
+    text: 'The attributes, options and bills of materials of the products in scope. In this example it starts late in Discover, once the product structure is clear, and runs through Design and build.',
+  },
+  {
+    name: 'Rules',
+    text: 'Constraint and recommendation rules, and the guided selling they drive. They follow the model, because a rule needs the options it refers to.',
+  },
+  { name: 'Pricing', text: 'BML and BMQL logic for prices and discounts, built on the model and validated against key scenarios.' },
+  { name: 'Approvals', text: 'The approval rules and the quote workflow that carries a quote through them.' },
+  { name: 'Documents', text: 'The quote document. It comes last because it shows everything beneath it.' },
+];
+
+// What each diamond of Figure 1 stands for, in phase order.
+const signoffs = [
+  {
+    name: 'End of Discover: goals and scope',
+    text: 'Goals, scope, system dependencies and what a successful release looks like are confirmed.',
+  },
+  {
+    name: 'End of Design and build: demonstration',
+    text: 'The design reviewed with your teams has been built, and the configured solution is demonstrated.',
+  },
+  {
+    name: 'End of Test and release: cutover plan',
+    text: 'Key scenarios are validated, users take part in acceptance and the cutover plan is agreed.',
+  },
+  {
+    name: 'End of Handover: post-launch ownership',
+    text: 'The solution is documented, users or support teams are trained and ownership after launch is agreed.',
+  },
+];
+
+// Examples of how the criteria agreed for each workstream can read. The company agrees
+// deliverables and acceptance criteria at the start of each workstream; these are
+// illustrations of the form, and the page says so.
+const agree = [
+  {
+    name: 'Product model',
+    delivered: 'The attributes, options and bills of materials of the products in scope, built in Oracle CPQ.',
+    accepted: 'Every option in scope can be selected, and each selection produces the bill of materials you expect.',
+  },
+  {
+    name: 'Rules',
+    delivered: 'Constraint rules, recommendation rules and the guided selling flow.',
+    accepted: 'A combination that cannot be built is blocked, and the recommended option is offered where agreed.',
+  },
+  {
+    name: 'Pricing',
+    delivered: 'BML and BMQL logic for list prices, discounts and the data tables behind them.',
+    accepted: 'Sample quotes that you have priced independently come out at the same price.',
+  },
+  {
+    name: 'Approvals',
+    delivered: 'Approval rules, the order of approvers and the quote workflow.',
+    accepted: 'A quote outside the agreed limits reaches the right approver, and a quote inside them does not.',
+  },
+  {
+    name: 'Documents',
+    delivered: 'The quote document template.',
+    accepted: 'The document shows the configured product, the price and the terms in the layout you have approved.',
+  },
+];
+
+const faq = [
+  {
+    q: 'How long does an Oracle CPQ implementation take?',
+    a: 'It depends on the scope: how many products and options there are, how complex the pricing and approvals are, and which systems must connect. A duration given before the scope is known would be a guess. Discover confirms the scope and the systems involved first.',
+  },
+  {
+    q: 'What do we need to provide?',
+    a: 'People who know how you sell, such as product, pricing and sales operations, to review the design and take part in acceptance. Also your current price lists, product structures and approval rules, and details of the systems the quote must connect to. Discover confirms what is needed.',
+  },
+  {
+    q: 'Who owns the solution after launch?',
+    a: 'Ownership after launch is agreed in the Handover phase, together with documentation and training. Support and enhancements after launch are available from us and are described on the support page.',
+  },
+  {
+    q: 'Do you train our users?',
+    a: 'Yes. Handover includes training for your users or your support team, and documentation of the solution.',
+  },
+];
+---
+
+<Page
+  page="cpqImplementation"
+  schema={{
+    trail: ['cpq'],
+    faq,
+    service: {
+      name: 'Oracle CPQ implementation',
+      serviceType: 'Oracle CPQ implementation',
+      description:
+        'Implementation of Oracle CPQ in four phases, Discover, Design and build, Test and release and Handover: product models, rules, BML and BMQL pricing, discounting and approvals, commerce workflows and quote documents, with deliverables and acceptance criteria agreed for each workstream.',
+    },
+  }}
+>
+  <Masthead
+    page="cpqImplementation"
+    trail={['cpq']}
+    tag="Oracle CPQ"
+    title={['Oracle CPQ implementation', { light: 'in four phases.' }]}
+    lead="An Oracle CPQ implementation sets up the product models, rules, pricing, approvals and quote documents your sellers use, then connects them to your other systems. We deliver it in four phases: Discover, Design and build, Test and release, and Handover."
+    glance={{
+      rows: [
+        ['Phases', 'Discover, Design and build, Test and release, Handover'],
+        ['Built', 'Product models, rules, BML and BMQL pricing, approvals and quote documents'],
+        ['Agreed first', 'Deliverables and acceptance criteria for each workstream'],
+        ['Connects to', 'CRM, ERP and enterprise pricing systems'],
+      ],
+    }}
+  >
+    <a
+      slot="actions"
+      class="btn btn--accent"
+      href={company.mailto}
+      data-enquiry
+      data-enquiry-service={pages.cpqImplementation.service}
+    >
+      Discuss an Oracle CPQ project
+    </a>
+    <a slot="actions" class="go" href="#plan-title"><span>See an example plan</span></a>
+  </Masthead>
+
+  <SubNav
+    label="Oracle CPQ pages"
+    items={['cpq', 'cpqImplementation', 'cpqBml', 'cpqIntegration', 'cpqSupport']}
+    current="cpqImplementation"
+  />
+
+  <section class="section" aria-labelledby="moments-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>In your words</b></p>
+          <h2 class="h2" id="moments-title">Where an implementation begins.</h2>
+        </div>
+        <p class="lead">
+          The scope differs in each, and so does the plan. That is why it is agreed in Discover and not assumed.
+        </p>
+      </div>
+      <ul class="situations">
+        {moments.map((moment) => <li>{moment}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="covers-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Scope</b></p>
+          <h2 class="h2" id="covers-title">What an implementation covers.</h2>
+        </div>
+        <p class="lead">The parts of one quoting system. Which of them your project needs is settled in Discover.</p>
+      </div>
+      <Ledger rows={covers} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="plan-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Plan shape</b></p>
+          <h2 class="h2" id="plan-title">The shape of an implementation plan.</h2>
+        </div>
+        <p class="lead">
+          Phases run left to right and workstreams top to bottom, and each phase ends with something you can check. The
+          drawing is an example: your plan is built from your scope.
+        </p>
+      </div>
+      <Figure label="Figure 1" caption="An example plan shape. Each plan is agreed per project.">
+        <ScopeBar />
+      </Figure>
+      <div class="plan-lists">
+        <div>
+          <h3 class="label plan-lists__title">The rows: workstreams</h3>
+          <ul>
+            {
+              workstreams.map((item) => (
+                <li>
+                  <strong>{item.name}</strong>
+                  <p>{item.text}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div>
+          <h3 class="label plan-lists__title">The diamonds: how each phase ends</h3>
+          <ul>
+            {
+              signoffs.map((item) => (
+                <li>
+                  <strong>{item.name}</strong>
+                  <p>{item.text}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section theme-light" aria-labelledby="agree-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Before the build</b></p>
+          <h2 class="h2" id="agree-title">What you agree at the start of each workstream.</h2>
+        </div>
+        <p class="lead">
+          We agree the deliverables and the acceptance criteria first, so that everyone knows what accepted means before
+          the work begins. The sheet shows how such criteria can read. Yours are written with your team.
+        </p>
+      </div>
+      <div class="sheet">
+        <p class="label sheet__title">Acceptance sheet, an example</p>
+        <div class="sheet__head" aria-hidden="true">
+          <span>Workstream</span>
+          <span>Delivered</span>
+          <span>Accepted when</span>
+        </div>
+        <dl class="sheet__rows">
+          {
+            agree.map((row) => (
+              <div class="sheet__row">
+                <dt>{row.name}</dt>
+                <dd><span class="label sheet__tag">Delivered</span>{row.delivered}</dd>
+                <dd><span class="label sheet__tag">Accepted when</span>{row.accepted}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <a class="go section__go" href={href(pages.howWeWork.path)}><span>See how we work, phase by phase</span></a>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Published work</b></p>
+          <h2 class="h2" id="work-title">Two published engagements.</h2>
+        </div>
+        <p class="lead">A global rollout and an implementation, both in Oracle CPQ.</p>
+      </div>
+      <Proof />
+      <a class="go section__go" href={href(pages.caseStudies.path)}><span>Read both case studies</span></a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="faq-title">
+    <div class="wrap"><Faq title="Questions about Oracle CPQ implementation" items={faq} /></div>
+  </section>
+
+  <Closing
+    title="Tell us what a successful release looks like."
+    lead="That is the first thing we settle in Discover. Tell us what you sell and which systems are involved, and we can begin there."
+    label="Discuss an Oracle CPQ implementation"
+    service={pages.cpqImplementation.service}
+  />
+</Page>
+
+<style>
+  .section__go {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  /* ---- what the rows and the diamonds of the plan stand for ---- */
+  .plan-lists {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3rem) clamp(2rem, 5vw, 5rem);
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  @media (min-width: 52rem) {
+    .plan-lists {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+
+  .plan-lists__title {
+    padding-bottom: 0.9rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .plan-lists li {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .plan-lists strong {
+    font-size: clamp(1.1rem, 1.02rem + 0.4vw, 1.3rem);
+    font-weight: 600;
+    font-stretch: 106%;
+    letter-spacing: -0.012em;
+    line-height: 1.2;
+  }
+
+  .plan-lists p {
+    max-width: 36em;
+    color: var(--ink-2);
+    font-size: var(--step-small);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  /* ---- the acceptance sheet: a document on paper ---- */
+  .sheet {
+    position: relative;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    border: 1px solid var(--hair-strong);
+    background: var(--raise);
+  }
+
+  .sheet::before,
+  .sheet::after {
+    content: '';
+    position: absolute;
+    width: 1rem;
+    height: 1rem;
+    border: 0 solid var(--accent);
+  }
+
+  .sheet::before {
+    top: -1px;
+    left: -1px;
+    border-width: 3px 0 0 3px;
+  }
+
+  .sheet::after {
+    right: -1px;
+    bottom: -1px;
+    border-width: 0 3px 3px 0;
+  }
+
+  .sheet__title {
+    padding-bottom: 1rem;
+  }
+
+  .sheet__head {
+    display: none;
+  }
+
+  .sheet__row {
+    display: grid;
+    gap: 0.9rem clamp(1.25rem, 3vw, 3rem);
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--hair);
+  }
+
+  .sheet__row dt {
+    font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
+    font-weight: 600;
+    font-stretch: 106%;
+    letter-spacing: -0.018em;
+    line-height: 1.15;
+  }
+
+  .sheet__row dd {
+    max-width: 34em;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  .sheet__tag {
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  @media (min-width: 52rem) {
+    .sheet__head,
+    .sheet__row {
+      grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.15fr) minmax(0, 1.15fr);
+    }
+
+    .sheet__head {
+      display: grid;
+      gap: 0 clamp(1.25rem, 3vw, 3rem);
+      padding-bottom: 0.8rem;
+      border-bottom: 2px solid var(--ink);
+      font-family: var(--font-mono);
+      font-size: var(--step-label);
+      font-stretch: 96%;
+      font-weight: 500;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .sheet__row {
+      align-items: baseline;
+    }
+
+    .sheet__row:first-child {
+      border-top: 0;
+    }
+
+    /* The column heads above name each column, so the row labels are for narrow screens only. */
+    .sheet__tag {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+</style>

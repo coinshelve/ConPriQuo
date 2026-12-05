@@ -1,0 +1,285 @@
+---
+import Page from '../../layouts/Page.astro';
+import Masthead from '../../components/Masthead.astro';
+import SubNav from '../../components/SubNav.astro';
+import Figure from '../../components/Figure.astro';
+import Ledger from '../../components/Ledger.astro';
+import Process from '../../components/Process.astro';
+import Faq from '../../components/Faq.astro';
+import IntentRows from '../../components/IntentRows.astro';
+import Closing from '../../components/Closing.astro';
+import Proof from '../../components/Proof.astro';
+import QuoteLifecycle from '../../components/figures/QuoteLifecycle.astro';
+import { company, pages } from '../../data/site';
+import { href } from '../../lib/url';
+
+// The moments a buyer recognizes, in their own voice. Generic on purpose: they describe
+// situations, not clients.
+const moments = [
+  'Our prices live in spreadsheets, and every rep keeps a slightly different copy.',
+  'Every quote waits for one specialist to check that the options can go together.',
+  'Approvals are chased by email, and nobody can say where a quote is waiting.',
+  'The quote in the CRM does not match the order that reaches the ERP.',
+  'We have a CPQ, and nobody dares to touch it.',
+];
+
+// The four rows of the Oracle CPQ practice, each pointing to the page that covers it.
+const build = [
+  {
+    name: 'Product configuration',
+    text: 'Product models with attributes and options, attribute-driven bills of materials, constraints that block combinations that cannot be built, and guided selling that leads the seller to the right choice.',
+    page: 'cpqBml',
+    go: 'See BML and configuration',
+  },
+  {
+    name: 'Pricing and commerce',
+    text: 'BML and BMQL logic for prices and discounts, approval rules for what needs sign-off, and the quote document the customer receives. The number is calculated, not typed in.',
+    page: 'cpqImplementation',
+    go: 'See Oracle CPQ implementation',
+  },
+  {
+    name: 'Enterprise integration',
+    text: 'Connections from CPQ to your CRM, ERP and enterprise pricing systems, so that an opportunity opens a quote and an accepted quote becomes an order.',
+    page: 'cpqIntegration',
+    go: 'See CPQ integration',
+  },
+  {
+    name: 'Support after launch',
+    text: 'Troubleshooting production issues, tuning performance and releasing enhancements, so that a live quoting system can change when your products, prices or approvals do.',
+    page: 'cpqSupport',
+    go: 'See support and enhancements',
+  },
+] as const;
+
+// What each lane and the loop in Figure 1 stand for: the numbers match the marks in the drawing.
+const parties = [
+  {
+    name: 'Sales rep',
+    text: 'Starts the quote as a draft, chooses the product and its options, and sends the finished quote document to the customer.',
+  },
+  {
+    name: 'CPQ rules',
+    text: 'Check that the chosen options can go together, then calculate the price and any discount from the pricing logic.',
+  },
+  {
+    name: 'Approver',
+    text: 'Reviews a quote that falls outside the limits written into the approval rules, and approves it or sends it back.',
+  },
+  { name: 'Customer', text: 'Receives the quote document and accepts it, or asks for changes.' },
+  { name: 'ERP', text: 'Receives the accepted quote as an order and fulfills it.' },
+  {
+    name: 'Revise',
+    text: 'A rejected approval or a request for changes from the customer returns the quote to the rep as a draft.',
+  },
+];
+
+// The four phases of a project, as the company describes them.
+const steps = [
+  { name: 'Discover', text: 'Confirm goals, scope, system dependencies and what a successful release looks like.' },
+  { name: 'Design and build', text: 'Review the design with your teams, then configure, develop and demonstrate the solution.' },
+  { name: 'Test and release', text: 'Validate key scenarios, support user acceptance and agree on the cutover plan.' },
+  { name: 'Handover', text: 'Document the solution, train users or support teams and agree on post-launch ownership.' },
+];
+
+const faq = [
+  {
+    q: 'What is Oracle CPQ?',
+    a: 'CPQ stands for configure, price, quote, and Oracle CPQ is the application Oracle offers for it. A seller chooses a product and its options, rules check that the combination can be built, pricing logic calculates the price, approvals run where needed and a quote document is produced. Companies that sell configurable products or have complex pricing use it.',
+  },
+  {
+    q: 'How is CPQ different from CRM?',
+    a: 'A CRM holds the customer: accounts, contacts, opportunities and their history. CPQ builds the offer: which configuration is valid, what it costs and who must approve it. The two exchange data, so an opportunity opens a quote and the finished quote updates the opportunity. An ERP then fulfills the order.',
+  },
+  {
+    q: 'What does an Oracle CPQ engagement cover?',
+    a: 'Implementation, enhancements and application support. The work covers product models and rules, BML and BMQL pricing logic, discounting and approvals, quote documents, and integration with CRM, ERP and enterprise pricing systems. We agree deliverables and acceptance criteria at the start of each workstream.',
+  },
+  {
+    q: 'Is support available after launch?',
+    a: 'Yes. After launch we troubleshoot production issues, tune performance and release enhancements. In the Handover phase we document the solution, train your users or support team, and agree who owns what once the system is live.',
+  },
+];
+---
+
+<Page
+  page="cpq"
+  schema={{
+    faq,
+    service: {
+      name: 'Oracle CPQ consulting',
+      serviceType: 'Oracle CPQ implementation, enhancement and application support',
+      description:
+        'Design and delivery of quoting processes for complex products and pricing in Oracle CPQ: product configuration, pricing and commerce, integration with CRM and ERP, and support after launch.',
+    },
+  }}
+>
+  <Masthead
+    page="cpq"
+    tag="Oracle CPQ"
+    title={['Oracle CPQ,', { light: 'built around how you sell.' }]}
+    lead="Oracle CPQ is the application that configures a product, prices it and writes the quote. We implement it, connect it to your CRM and ERP, and support it after launch, for companies that sell complex products."
+    glance={{
+      rows: [
+        ['Practice', 'Configure, price and quote: implementation, enhancements and application support'],
+        ['For', 'Companies that sell complex products and pricing'],
+        ['Connects to', 'CRM, ERP and enterprise pricing systems'],
+        ['Published work', 'Terex ProAll and Terex Fuchs'],
+      ],
+    }}
+  >
+    <a slot="actions" class="btn btn--accent" href={company.mailto} data-enquiry data-enquiry-service={pages.cpq.service}>
+      Discuss an Oracle CPQ project
+    </a>
+    <a slot="actions" class="go" href={href(pages.caseStudies.path)}><span>Read the published work</span></a>
+  </Masthead>
+
+  <SubNav
+    label="Oracle CPQ pages"
+    items={['cpq', 'cpqImplementation', 'cpqBml', 'cpqIntegration', 'cpqSupport']}
+    current="cpq"
+  />
+
+  <section class="section" aria-labelledby="moments-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>In your words</b></p>
+          <h2 class="h2" id="moments-title">Where quoting gets stuck.</h2>
+        </div>
+        <p class="lead">
+          If one of these sounds like your week, CPQ software is meant for it. Oracle CPQ is the application we work on.
+        </p>
+      </div>
+      <ul class="situations">
+        {moments.map((moment) => <li>{moment}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="build-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Oracle CPQ</b></p>
+          <h2 class="h2" id="build-title">What we build in Oracle CPQ.</h2>
+        </div>
+        <p class="lead">Four kinds of work on one quoting system. Each has its own page.</p>
+      </div>
+      <Ledger rows={build} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="life-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>How a quote moves</b></p>
+          <h2 class="h2" id="life-title">The life of one quote.</h2>
+        </div>
+        <p class="lead">
+          A quote passes from the sales rep to the CPQ rules, an approver, the customer and the ERP. Its status shows
+          where it is and who has to act next.
+        </p>
+      </div>
+      <Figure label="Figure 1" caption="An example of one quote's life, by who acts. The statuses of a real quote are set per implementation.">
+        <QuoteLifecycle />
+      </Figure>
+      <ol class="legend life-legend" aria-label="Who acts on a quote">
+        {
+          parties.map((party) => (
+            <li>
+              <strong>{party.name}</strong>
+              <p>{party.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="process-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>How we work</b></p>
+          <h2 class="h2" id="process-title">How a project runs.</h2>
+        </div>
+        <p class="lead">
+          We agree deliverables and acceptance criteria at the start of each workstream. The work then moves through four
+          phases.
+        </p>
+      </div>
+      <Process label="The four phases of a project" steps={steps} />
+      <a class="go section__go" href={href(pages.howWeWork.path)}><span>See how we work, in full</span></a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Published work</b></p>
+          <h2 class="h2" id="work-title">Terex ProAll and Terex Fuchs.</h2>
+        </div>
+        <p class="lead">Two Oracle CPQ engagements that we have published. This is what each involved.</p>
+      </div>
+      <Proof />
+      <a class="go section__go" href={href(pages.caseStudies.path)}><span>Read both case studies</span></a>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="faq-title">
+    <div class="wrap"><Faq title="Questions about Oracle CPQ" items={faq} /></div>
+  </section>
+
+  <section class="section" aria-labelledby="people-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>IT Staffing</b></p>
+          <h2 class="h2" id="people-title">People instead of a project.</h2>
+        </div>
+        <p class="lead">
+          Your team may already own the Oracle CPQ project and need a consultant or a BML developer on it. That is a
+          staffing request, and it has its own page.
+        </p>
+      </div>
+      <IntentRows keys={['cpqConsultants']} />
+    </div>
+  </section>
+
+  <Closing
+    title="Tell us where quoting slows down."
+    lead="Describe what you sell and which systems are involved."
+    label="Discuss an Oracle CPQ project"
+    service={pages.cpq.service}
+  />
+</Page>
+
+<style>
+  .section__go {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  /* The legend under the swimlane runs in two columns: the five lanes, then the loop. */
+  .life-legend {
+    margin-top: clamp(1.75rem, 3.5vw, 3rem);
+  }
+
+  .life-legend li {
+    align-content: start;
+  }
+
+  @media (min-width: 52rem) {
+    .life-legend {
+      grid-auto-flow: column;
+      grid-template-rows: repeat(3, auto);
+      column-gap: clamp(2rem, 5vw, 5rem);
+    }
+
+    .life-legend li:nth-child(3),
+    .life-legend li:nth-child(6) {
+      border-bottom: 1px solid var(--hair);
+    }
+  }
+</style>

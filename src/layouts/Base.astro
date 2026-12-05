@@ -66,17 +66,6 @@ const ogImage = `${origin}${base}/og/conpriquo-solutions.png`;
     <Font cssVariable="--font-anek" preload />
     <Font cssVariable="--font-martian" />
 
-    <script is:inline>
-      // Marks scripting as available for progressive enhancement. If the page's own
-      // script has not confirmed it is running a few seconds later, reveal everything.
-      (function (d) {
-        d.classList.add('js');
-        setTimeout(function () {
-          if (!window.__cpqReady) d.classList.add('reveal-fallback');
-        }, 4500);
-      })(document.documentElement);
-    </script>
-
     {structuredData && <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
   </head>
   <body>

@@ -1,0 +1,326 @@
+---
+/**
+ * A field map: the working document of an integration, set as two specification sheets on
+ * paper. The first maps example fields from a CRM opportunity to a quote, the second maps the
+ * accepted quote to an order. Every row names its source field, its target field and the rule
+ * that applies on the way: copy, calculate, look up, or only when approved.
+ *
+ * It is plain HTML in the system's mono voice, so that its words are real text and so that each
+ * row can fold into two lines on a phone. The fields are examples. The page's legend explains
+ * the four rules, and its caption says that the real fields and rules are agreed per project.
+ */
+type Rule = 'copy' | 'calculate' | 'look up' | 'only when approved';
+
+interface Sheet {
+  id: string;
+  title: string;
+  from: string;
+  to: string;
+  head: [string, string];
+  rows: [string, string, Rule][];
+}
+
+const sheets: Sheet[] = [
+  {
+    id: 'fieldmap-opportunity',
+    title: 'CRM opportunity to quote',
+    from: 'CRM',
+    to: 'CPQ',
+    head: ['CRM field', 'Quote field'],
+    rows: [
+      ['Account name', 'Customer name', 'copy'],
+      ['Billing address', 'Bill-to address', 'copy'],
+      ['Account region', 'Price list', 'look up'],
+      ['Opportunity owner', 'Sales rep', 'copy'],
+      ['Opportunity ID', 'CRM reference', 'copy'],
+    ],
+  },
+  {
+    id: 'fieldmap-order',
+    title: 'Quote to order',
+    from: 'CPQ',
+    to: 'ERP',
+    head: ['Quote field', 'Order field'],
+    rows: [
+      ['Quote number', 'Order reference', 'copy'],
+      ['Lines and quantities', 'Order lines', 'copy'],
+      ['Net price per line', 'Line price', 'copy'],
+      ['Line totals', 'Order value', 'calculate'],
+      ['Ship-to address', 'Ship-to ID', 'look up'],
+      ['Discount', 'Order discount', 'only when approved'],
+    ],
+  },
+];
+---
+
+<div class="fieldmap" role="group" aria-label="An example field map: two sheets, from a CRM opportunity to a quote and from a quote to an order">
+  {
+    sheets.map((sheet) => (
+      <section class="sheet theme-light" aria-labelledby={`${sheet.id}-title`}>
+        <header class="sheet__head">
+          <h3 class="sheet__title" id={`${sheet.id}-title`}>
+            {sheet.title}
+          </h3>
+          <p class="sheet__path">
+            <span>{sheet.from}</span>
+            <i class="arrow" aria-hidden="true" />
+            <span>{sheet.to}</span>
+          </p>
+        </header>
+        <table class="sheet__table" role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">
+                {sheet.head[0]}
+              </th>
+              <th role="columnheader" scope="col">
+                {sheet.head[1]}
+              </th>
+              <th role="columnheader" scope="col">
+                Rule
+              </th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {sheet.rows.map(([source, target, rule]) => (
+              <tr role="row">
+                <td role="cell" class="source">
+                  {source}
+                </td>
+                <td role="cell" class="target">
+                  {target}
+                </td>
+                <td role="cell" class:list={['rule', rule === 'only when approved' && 'rule--gate']}>
+                  {rule}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .fieldmap {
+    display: grid;
+    gap: clamp(1.1rem, 2.4vw, 1.75rem);
+  }
+
+  /* Wide enough, the two sheets lie side by side, as pages on a desk. They are one height,
+     the shorter sheet keeping its spare paper at the foot. */
+  @media (min-width: 75rem) {
+    .fieldmap {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Each sheet is paper: white, with navy type, whichever ground the page is on. */
+  .sheet {
+    padding: clamp(1rem, 2.4vw, 1.6rem);
+    background: var(--sheet);
+    color: var(--ink);
+  }
+
+  .sheet__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1.5rem;
+    padding-bottom: 0.9rem;
+  }
+
+  .sheet__title {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 1.12rem;
+    font-weight: 640;
+    font-stretch: 108%;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+  }
+
+  /* The logo's bar, as the sheet's mark. */
+  .sheet__title::before {
+    content: '';
+    flex: none;
+    width: 1.7rem;
+    height: 0.42rem;
+    border-radius: 0.42rem;
+    background: var(--accent);
+  }
+
+  .sheet__path {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: var(--step-label);
+    font-stretch: 96%;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    color: var(--ink-3);
+  }
+
+  /* The arrow is drawn, so that it does not depend on a font having the glyph. */
+  .arrow {
+    position: relative;
+    width: 1.8rem;
+    height: 1rem;
+  }
+
+  .arrow::before,
+  .arrow::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+  }
+
+  .arrow::before {
+    left: 0;
+    right: 1px;
+    height: 1.5px;
+    background: currentColor;
+    transform: translateY(-50%);
+  }
+
+  .arrow::after {
+    right: 1px;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-top: 1.5px solid currentColor;
+    border-right: 1.5px solid currentColor;
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .sheet__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-stretch: 92%;
+    line-height: 1.5;
+    text-align: left;
+  }
+
+  .sheet__table th {
+    padding: 0 0.75rem 0.55rem 0;
+    border-bottom: 2px solid var(--ink);
+    font-size: var(--step-label);
+    font-stretch: 96%;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .sheet__table td {
+    padding: 0.7rem 0.75rem 0.7rem 0;
+    border-bottom: 1px solid var(--hair);
+    vertical-align: top;
+  }
+
+  .sheet__table tr > :last-child {
+    padding-right: 0;
+  }
+
+  .source {
+    font-weight: 500;
+  }
+
+  .rule {
+    white-space: nowrap;
+  }
+
+  /* The one rule that holds a value back until someone has agreed to it. */
+  .rule--gate {
+    font-weight: 700;
+  }
+
+  .rule--gate::before {
+    content: '';
+    display: inline-block;
+    width: 0.9rem;
+    height: 0.34rem;
+    margin-right: 0.45rem;
+    border-radius: 0.34rem;
+    background: var(--magenta);
+    vertical-align: 0.12em;
+  }
+
+  /* On a phone each row folds into two lines: the source, then the target under it with
+     its rule beside both. */
+  @media (max-width: 38rem) {
+    .sheet__table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .sheet__table,
+    .sheet__table tbody {
+      display: block;
+    }
+
+    .sheet__table tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'source rule'
+        'target rule';
+      column-gap: 1rem;
+      padding-block: 0.75rem;
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .sheet__table tr:first-child {
+      border-top: 2px solid var(--ink);
+    }
+
+    .sheet__table td {
+      display: block;
+      padding: 0;
+      border-bottom: 0;
+    }
+
+    .source {
+      grid-area: source;
+    }
+
+    .target {
+      grid-area: target;
+      color: var(--ink-2);
+    }
+
+    /* A small elbow, drawn, to say that the target follows from the source. */
+    .target::before {
+      content: '';
+      display: inline-block;
+      width: 0.55rem;
+      height: 0.55rem;
+      margin-right: 0.55rem;
+      border-bottom: 1.5px solid var(--ink-3);
+      border-left: 1.5px solid var(--ink-3);
+      vertical-align: 0.25em;
+    }
+
+    .rule {
+      grid-area: rule;
+      align-self: center;
+      max-width: 7.2rem;
+      text-align: right;
+      white-space: normal;
+    }
+
+    .rule--gate {
+      display: block;
+    }
+  }
+</style>

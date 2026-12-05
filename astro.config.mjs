@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { PRODUCTION_ORIGIN } from './src/lib/origin.mjs';
 
 /**
  * SITE_URL and SITE_BASE let the same source build for the production domain root
@@ -17,9 +18,9 @@ import sitemap from '@astrojs/sitemap';
  * conpriquo-solutions.in is attached to the project. Every other deployment (a branch
  * or pull request) is always a preview.
  */
-const PRODUCTION = 'https://conpriquo-solutions.in';
+const PRODUCTION = PRODUCTION_ORIGIN;
 const site = process.env.SITE_URL || vercelAddress() || PRODUCTION;
-const base = normaliseBase(process.env.SITE_BASE);
+const base = normalizeBase(process.env.SITE_BASE);
 
 /** The address Vercel will serve this build from, or undefined when not building there. */
 function vercelAddress() {
@@ -37,7 +38,7 @@ const isProduction = new URL(site).origin === PRODUCTION && base === '/';
  * Returns the base as "/" or "/segment" with no trailing slash, whichever way it was typed.
  * @param {string | undefined} value
  */
-function normaliseBase(value) {
+function normalizeBase(value) {
   const raw = (value ?? '').trim();
   // Git Bash on Windows rewrites an argument that starts with a slash into a drive
   // path ("/ConPriQuo" arrives as "C:/Program Files/Git/ConPriQuo"). Building with that
@@ -103,11 +104,5 @@ export default defineConfig({
   ],
   build: {
     inlineStylesheets: 'auto',
-  },
-  vite: {
-    build: {
-      // three.js is loaded on demand as its own chunk; the warning threshold reflects that.
-      chunkSizeWarningLimit: 700,
-    },
   },
 });

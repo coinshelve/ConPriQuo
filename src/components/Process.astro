@@ -1,0 +1,33 @@
+---
+/**
+ * Steps in order, each under its own length of the logo's bar. Phones stack them; wider
+ * screens set them side by side. `flush` removes the gaps between the columns so the
+ * steps line up under a drawing that has one stage for each of them; the drawing carries
+ * the numbers, so the steps do not repeat them.
+ */
+interface Step {
+  name: string;
+  text: string;
+}
+
+interface Props {
+  steps: readonly Step[];
+  /** Accessible name of the list: "How a shortlist is built". */
+  label: string;
+  flush?: boolean;
+}
+
+const { steps, label, flush = false } = Astro.props;
+---
+
+<ol class:list={['process', flush && 'process--flush']} style={`--steps:${steps.length}`} aria-label={label}>
+  {
+    steps.map((step, index) => (
+      <li class="process__step">
+        {!flush && <span class="label">{String(index + 1).padStart(2, '0')}</span>}
+        <h3>{step.name}</h3>
+        <p>{step.text}</p>
+      </li>
+    ))
+  }
+</ol>

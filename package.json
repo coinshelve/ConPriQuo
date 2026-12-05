@@ -11,21 +11,18 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",
-    "test": "node --test tests/engine.test.mjs",
+    "test": "node --test \"tests/**/*.test.mjs\"",
     "assets": "node tools/brand-assets.mjs && node tools/og-image.mjs",
-    "posters": "node tools/posters.mjs",
     "qa": "node tools/qa.mjs",
     "qa:endpoint": "node tools/qa-endpoint.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
-    "astro": "^7.4.13",
-    "three": "^0.187.0"
+    "astro": "^7.4.13"
   },
-  "description": "ConPriQuo Solutions homepage: Oracle CPQ, Oracle CX and Salesforce consulting with specialized IT staffing.",
+  "description": "ConPriQuo Solutions website: Oracle CPQ, Oracle CX and Salesforce consulting with specialized IT staffing. A static Astro site.",
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@types/three": "^0.187.0",
     "axe-core": "^4.14.1",
     "puppeteer-core": "^25.18.1",
     "sharp": "^0.35.5",

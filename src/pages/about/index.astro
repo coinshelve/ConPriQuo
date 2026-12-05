@@ -1,0 +1,101 @@
+---
+import Page from '../../layouts/Page.astro';
+import Masthead from '../../components/Masthead.astro';
+import Figure from '../../components/Figure.astro';
+import Ledger from '../../components/Ledger.astro';
+import Closing from '../../components/Closing.astro';
+import LocationPlate from '../../components/figures/LocationPlate.astro';
+import { company, pages } from '../../data/site';
+import { href } from '../../lib/url';
+---
+
+<Page page="about" schema={{ type: 'AboutPage', full: true }}>
+  <Masthead
+    page="about"
+    tag="About"
+    title={['Consulting and staffing,', { light: 'from Belagavi, India.' }]}
+    lead="ConPriQuo Solutions is a technology consulting and IT staffing company based in Belagavi, India. We implement, integrate and improve Oracle CPQ, Oracle CX and Salesforce, and we place specialists on contract, for clients globally."
+    glance={{
+      rows: [
+        ['Company', company.name],
+        ['Based in', 'Belagavi, Karnataka, India'],
+        ['Serves', 'Clients globally'],
+        ['Two ways to work', 'A project to deliver, or a role to fill'],
+      ],
+    }}
+  >
+    <a slot="actions" class="btn btn--accent" href={company.mailto} data-enquiry>Talk to us</a>
+  </Masthead>
+
+  <section class="section" aria-labelledby="do-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Consulting and staffing</b></p>
+          <h2 class="h2" id="do-title">Two ways to work with us.</h2>
+        </div>
+        <p class="lead">Bring us a project to deliver, or a skill requirement to fill.</p>
+      </div>
+      <Ledger
+        rows={[
+          {
+            name: 'Technology consulting',
+            text: 'Oracle CPQ, Oracle CX and Salesforce. We implement, integrate and improve the applications that support quoting, sales and service.',
+            page: 'services',
+            go: 'See the services',
+          },
+          {
+            name: 'Specialized IT staffing',
+            text: 'Contract staffing and staff augmentation. We add technical and functional specialists for delivery needs across enterprise platforms and IT skill sets.',
+            page: 'staff',
+            go: 'See IT staffing',
+          },
+        ]}
+      />
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="where-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Where we are</b></p>
+          <h2 class="h2" id="where-title">Belagavi, serving clients globally.</h2>
+        </div>
+        <p class="lead">
+          ConPriQuo is based in Belagavi, in the Indian state of Karnataka. The team works with clients in other countries
+          and other time zones.
+        </p>
+      </div>
+      <Figure label="Figure 1" caption="Where ConPriQuo is based, with the coordinates and time zone of the city.">
+        <LocationPlate />
+      </Figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how-title">
+    <div class="wrap split split--even">
+      <div class="stack">
+        <p class="tag"><b>How we work</b></p>
+        <h2 class="h2" id="how-title">Agree first, then build.</h2>
+      </div>
+      <div class="stack">
+        <p class="lead">
+          Each workstream starts with deliverables and acceptance criteria agreed with you. Each shortlist starts with the
+          must-have skills. The detail is on its own page.
+        </p>
+        <p><a class="go" href={href(pages.howWeWork.path)}><span>How we work</span></a></p>
+        <p class="body">
+          Our published Oracle CPQ engagements are for Terex ProAll and Terex Fuchs.
+          <a class="link" href={href(pages.caseStudies.path)}>Read the case studies.</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <Closing
+    title="Tell us what you need."
+    lead="A project brief, or a list of the skills your team needs, is enough to begin."
+    secondary={{ label: 'Request specialists', service: 'Contract specialists: Oracle CX, Salesforce, ERP or CRM' }}
+  />
+</Page>

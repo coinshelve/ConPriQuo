@@ -5,3 +5,6 @@ dist
 .astro
 .claude
 node_modules
+.env*
+dist-pages
+.vercel

@@ -1,0 +1,196 @@
+---
+import Page from '../../layouts/Page.astro';
+import Masthead from '../../components/Masthead.astro';
+import { company } from '../../data/site';
+
+// How an inquiry travels depends on how this build delivers the form (see enquiry.ts).
+const viaService = String(import.meta.env.PUBLIC_FORM_ENDPOINT ?? '').trim() !== '';
+
+const contents = [
+  ['who', 'Who runs this website'],
+  ['collect', 'What the pages collect'],
+  ['records', 'Server records'],
+  ['inquiries', 'Inquiries'],
+  ['sharing', 'Who sees your details'],
+  ['keeping', 'How long we keep them'],
+  ['rights', 'Your rights'],
+  ['links', 'Links to other websites'],
+  ['changes', 'Changes'],
+] as const;
+---
+
+<Page page="privacy">
+  <Masthead
+    page="privacy"
+    tag="Legal"
+    title={['Privacy policy']}
+    lead="How this website handles your data: it sets no cookies of its own and runs no analytics, and the details you enter in an inquiry are used to reply to you."
+    glance={{
+      title: 'In short',
+      rows: [
+        ['Cookies', 'None set by these pages'],
+        ['Analytics and embeds', 'None'],
+        ['Inquiries', 'Used to reply to you'],
+      ],
+    }}
+  />
+
+  <section class="section policy" aria-label="The policy">
+    <div class="wrap policy__grid">
+      <nav class="toc" aria-label="On this page">
+        <p class="label">On this page</p>
+        <ol>
+          {
+            contents.map(([id, name]) => (
+              <li>
+                <a href={`#${id}`}>{name}</a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <div class="prose">
+        <p class="small">Last updated December 2026.</p>
+
+        <h2 class="h3" id="who">Who runs this website</h2>
+        <p>
+          This website belongs to {company.name}, {company.address.street}, {company.address.locality}, {company.address.region},
+          {company.address.country}. Its address is {company.url}. You can write to us at
+          <a href={company.mailto}>{company.email}</a>.
+        </p>
+
+        <h2 class="h3" id="collect">What the pages collect</h2>
+        <p>
+          {
+            viaService
+              ? 'The pages of this website collect personal data only through the inquiry form, described under Inquiries. '
+              : 'The pages of this website do not collect personal data. '
+          }
+          They set no cookies of their own, run no analytics or advertising tools and embed no content from other websites.
+          Fonts and images are served from the website's own address.
+        </p>
+
+        <h2 class="h3" id="records">Server records</h2>
+        <p>
+          Like any website, this one is delivered by hosting and network providers, who may keep technical records of each
+          request, such as the IP address and the page asked for, to keep the service running and secure. ConPriQuo does
+          not add tracking to the website and does not use those records to identify visitors.
+        </p>
+
+        <h2 class="h3" id="inquiries">Inquiries</h2>
+        <p>
+          The inquiry form asks for the service you need, your name, your phone number, your business email address and,
+          if you wish, a description of your requirement.
+          {
+            viaService
+              ? ' When you send it, the details go to a form service that delivers them to ConPriQuo by email.'
+              : ' The form prepares an email to ' + company.email + ' in your own email program. Nothing is sent until you send that email.'
+          }
+          We use what you tell us to reply to you and to discuss the work you ask about. If you write or call without using
+          the form, we use what you give us in the same way.
+        </p>
+
+        <h2 class="h3" id="sharing">Who sees your details</h2>
+        <p>
+          Your details go to ConPriQuo. We do not sell them, and we do not share them with other companies for marketing.
+          {viaService ? ' The form service that carries your message to us handles it on our behalf.' : ''}
+        </p>
+
+        <h2 class="h3" id="keeping">How long we keep them</h2>
+        <p>
+          We keep an inquiry for as long as it takes to deal with it and to keep a record of the conversation. You can ask us
+          to delete it, and we will do so unless we are required to keep it for legal or security reasons.
+        </p>
+
+        <h2 class="h3" id="rights">Your rights</h2>
+        <p>
+          You can ask us what personal data we hold about you, ask us to correct it, or ask us to erase it, by writing to
+          <a href={company.mailto}>{company.email}</a>. We cannot erase data that we are required to keep for legal or
+          security reasons.
+        </p>
+
+        <h2 class="h3" id="links">Links to other websites</h2>
+        <p>
+          This website links to LinkedIn and Instagram. Those sites have their own privacy policies, and we do not control
+          them.
+        </p>
+
+        <h2 class="h3" id="changes">Changes</h2>
+        <p>If we change this policy, the new version will appear on this page with a new date.</p>
+      </div>
+    </div>
+  </section>
+</Page>
+
+<style>
+  /* The masthead already carries its own bottom padding. */
+  .policy {
+    padding-top: 0;
+  }
+
+  .policy__grid {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3rem) clamp(2rem, 6vw, 7rem);
+    align-items: start;
+  }
+
+  @media (min-width: 62rem) {
+    .policy__grid {
+      grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    }
+
+    .toc {
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+  }
+
+  .toc {
+    display: grid;
+    gap: 0.9rem;
+    align-content: start;
+  }
+
+  .toc .label {
+    padding-bottom: 0.7rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .toc ol {
+    display: grid;
+    counter-reset: toc;
+  }
+
+  .toc li {
+    counter-increment: toc;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .toc a {
+    display: grid;
+    grid-template-columns: 2.1rem 1fr;
+    align-items: baseline;
+    padding-block: 0.7rem;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .toc a::before {
+    content: counter(toc, decimal-leading-zero);
+    font-family: var(--font-mono);
+    font-size: var(--step-label);
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+
+  .toc a:hover,
+  .toc a:focus-visible {
+    color: var(--ink);
+  }
+
+  .toc a:hover::before,
+  .toc a:focus-visible::before {
+    color: var(--accent);
+  }
+</style>

@@ -1,0 +1,182 @@
+---
+/**
+ * The four steps of building a shortlist, drawn as a channel that narrows: the agreed
+ * requirement, many candidates sourced, fewer screened, a few put forward. It is an
+ * illustration of the steps and not a count: the number of dots means nothing, and the
+ * caption the page gives it says so.
+ *
+ * Two drawings of the same thing are rendered, one across and one down, and the page's
+ * width decides which one is shown. Across, the four stages sit over the four columns of
+ * the steps set beneath them; down, they sit above the steps as they stack on a phone.
+ */
+interface Props {
+  /** The color of the candidates put forward. */
+  tone?: 'accent' | 'magenta';
+}
+
+const { tone = 'magenta' } = Astro.props;
+const pick = tone === 'magenta' ? 'fl--magenta' : 'fl--accent';
+
+/** Dots spread evenly inside an ellipse, in the pattern seeds follow in a flower head. */
+const cloud = (count: number, cx: number, cy: number, rx: number, ry: number) =>
+  Array.from({ length: count }, (_, i) => {
+    const radius = Math.sqrt((i + 0.5) / count);
+    const angle = i * 2.399963;
+    return { x: +(cx + rx * radius * Math.cos(angle)).toFixed(1), y: +(cy + ry * radius * Math.sin(angle)).toFixed(1) };
+  });
+
+// Across: four stages on a 960 by 340 plate, each 240 wide.
+const wide = {
+  sourced: cloud(64, 360, 150, 96, 100),
+  screened: cloud(22, 600, 150, 70, 68),
+  rows: [82, 120, 158, 196, 234],
+  stages: [120, 360, 600, 840],
+};
+
+// Down: four stages on a 420 by 700 plate.
+const tall = {
+  sourced: cloud(46, 180, 275, 112, 82),
+  screened: cloud(16, 180, 455, 72, 64),
+  rows: [50, 72, 94, 116, 138],
+  stages: [90, 275, 455, 625],
+};
+---
+
+<!-- Across -->
+<svg class="drawing shortlist shortlist--wide" viewBox="0 0 960 340" role="img" aria-labelledby="shortlist-wide-title shortlist-wide-desc">
+  <title id="shortlist-wide-title">A shortlist narrowing in four steps</title>
+  <desc id="shortlist-wide-desc">
+    From left to right: a requirement sheet with five items checked, a wide field of candidates, a smaller field after
+    screening, and three candidates put forward. The number of dots is an illustration only.
+  </desc>
+
+  <path class="ln ln--soft" d="M240 20 L480 50 L720 88 L960 88" />
+  <path class="ln ln--soft" d="M240 280 L480 250 L720 212 L960 212" />
+  <line class="ln ln--soft" x1="240" y1="20" x2="240" y2="280" />
+  <line class="ln ln--soft" x1="480" y1="50" x2="480" y2="250" />
+  <line class="ln ln--soft" x1="720" y1="88" x2="720" y2="212" />
+
+  <rect class="sheet" x="55" y="40" width="130" height="220" />
+  {
+    wide.rows.map((y) => (
+      <>
+        <rect class="sheet-ln box" x="75" y={y - 7} width="14" height="14" />
+        <path class="tick" d={`M77.5 ${y} l3.6 3.8 l6 -8.4`} />
+        <line class="sheet-ln" x1="102" y1={y} x2="168" y2={y} />
+      </>
+    ))
+  }
+
+  {wide.sourced.map((dot) => <circle class="dot-all" cx={dot.x} cy={dot.y} r="5.5" />)}
+  {wide.screened.map((dot) => <circle class="dot-all dot-all--strong" cx={dot.x} cy={dot.y} r="6.5" />)}
+
+  <rect class="ln ln--soft ln--thin" x="796" y="94" width="88" height="112" rx="4" />
+  {[120, 150, 180].map((y) => <circle class:list={['dot-pick', pick]} cx="840" cy={y} r="11" />)}
+
+  {
+    wide.stages.map((x, index) => (
+      <>
+        <circle class="mark" cx={x} cy="316" r="18" />
+        <text class="mark-text" x={x} y="316">{index + 1}</text>
+      </>
+    ))
+  }
+</svg>
+
+<!-- Down -->
+<svg class="drawing shortlist shortlist--tall" viewBox="0 0 420 700" role="img" aria-labelledby="shortlist-tall-title shortlist-tall-desc">
+  <title id="shortlist-tall-title">A shortlist narrowing in four steps</title>
+  <desc id="shortlist-tall-desc">
+    From top to bottom: a requirement sheet with five items checked, a wide field of candidates, a smaller field after
+    screening, and three candidates put forward. The number of dots is an illustration only.
+  </desc>
+
+  <path class="ln ln--soft" d="M30 180 L62 370 L110 540 L110 700" />
+  <path class="ln ln--soft" d="M330 180 L298 370 L250 540 L250 700" />
+  <line class="ln ln--soft" x1="30" y1="180" x2="330" y2="180" />
+  <line class="ln ln--soft" x1="62" y1="370" x2="298" y2="370" />
+  <line class="ln ln--soft" x1="110" y1="540" x2="250" y2="540" />
+
+  <rect class="sheet" x="120" y="25" width="120" height="130" />
+  {
+    tall.rows.map((y) => (
+      <>
+        <rect class="sheet-ln box" x="134" y={y - 5} width="10" height="10" />
+        <path class="tick" d={`M135.5 ${y} l2.6 2.8 l4.4 -6.2`} />
+        <line class="sheet-ln" x1="152" y1={y} x2="226" y2={y} />
+      </>
+    ))
+  }
+
+  {tall.sourced.map((dot) => <circle class="dot-all" cx={dot.x} cy={dot.y} r="5" />)}
+  {tall.screened.map((dot) => <circle class="dot-all dot-all--strong" cx={dot.x} cy={dot.y} r="6" />)}
+
+  <rect class="ln ln--soft ln--thin" x="116" y="598" width="128" height="54" rx="4" />
+  {[146, 180, 214].map((x) => <circle class:list={['dot-pick', pick]} cx={x} cy="625" r="11" />)}
+
+  {
+    tall.stages.map((y, index) => (
+      <>
+        <circle class="mark" cx="392" cy={y} r="18" />
+        <text class="mark-text" x="392" y={y}>{index + 1}</text>
+      </>
+    ))
+  }
+</svg>
+
+<style>
+  .shortlist {
+    margin-inline: auto;
+  }
+
+  .shortlist--tall {
+    display: none;
+    max-width: 24rem;
+  }
+
+  @media (max-width: 51.99rem) {
+    .shortlist--wide {
+      display: none;
+    }
+
+    .shortlist--tall {
+      display: block;
+    }
+  }
+
+  .shortlist .mark-text {
+    font-size: 22px;
+  }
+
+  .shortlist .sheet {
+    fill: var(--sheet);
+  }
+
+  .shortlist .sheet-ln {
+    stroke: var(--navy);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .shortlist .box {
+    fill: none;
+  }
+
+  .shortlist .tick {
+    fill: none;
+    stroke: var(--magenta);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .shortlist .dot-all {
+    fill: var(--ink-3);
+  }
+
+  .shortlist .dot-all--strong {
+    fill: var(--ink);
+  }
+</style>

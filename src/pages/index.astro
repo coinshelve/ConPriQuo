@@ -1,146 +1,262 @@
 ---
-import Base from '../layouts/Base.astro';
-import Header from '../components/Header.astro';
-import Rail from '../components/Rail.astro';
-import Story from '../components/Story.astro';
-import Practices from '../components/Practices.astro';
-import Engagements from '../components/Engagements.astro';
-import Staffing from '../components/Staffing.astro';
-import Delivery from '../components/Delivery.astro';
+import Page from '../layouts/Page.astro';
+import Lattice from '../components/Lattice.astro';
+import Figure from '../components/Figure.astro';
+import IntentRows from '../components/IntentRows.astro';
+import Process from '../components/Process.astro';
 import Closing from '../components/Closing.astro';
-import Enquiry from '../components/Enquiry.astro';
-import Footer from '../components/Footer.astro';
-import { company } from '../data/site';
+import Proof from '../components/Proof.astro';
+import CustomerLine from '../components/figures/CustomerLine.astro';
+import QuoteLayers from '../components/figures/QuoteLayers.astro';
+import ShortlistFlow from '../components/figures/ShortlistFlow.astro';
+import { company, pages, platforms } from '../data/site';
+import type { Platform } from '../data/site';
+import { href } from '../lib/url';
 
-const title = 'Oracle CPQ, Oracle CX and Salesforce Consulting | ConPriQuo';
-const description =
-  'Oracle CPQ, Oracle CX and Salesforce consulting, plus contract IT staffing. Based in Belagavi, India. Bring us a project to deliver or a role to fill.';
+const lines: { key: 'cpq' | 'cx' | 'sf' | 'staff'; platform: Platform }[] = [
+  { key: 'cpq', platform: 'cpq' },
+  { key: 'cx', platform: 'cx' },
+  { key: 'sf', platform: 'sf' },
+  { key: 'staff', platform: 'staff' },
+];
 
-// Structured data always describes the production site, whatever origin or sub-path
-// this copy is built for, so a preview build never claims to be the company's address.
-const home = `${new URL(company.url).origin}/`;
-const organizationId = `${home}#organization`;
+const layers = [
+  {
+    name: 'Product model',
+    text: 'The attributes and options of what you sell, and the bill of materials each choice produces.',
+  },
+  {
+    name: 'Rules',
+    text: 'Constraints that stop combinations that cannot be built, and recommendations that guide the choice.',
+  },
+  {
+    name: 'Pricing',
+    text: 'BML and BMQL logic for prices and discounts, so the number is calculated and not typed in.',
+  },
+  {
+    name: 'Approvals',
+    text: 'Who has to agree to a price or a term, and in what order, written as rules.',
+  },
+  {
+    name: 'Quote document',
+    text: 'The offer the customer receives, built from everything beneath it.',
+  },
+];
 
-/**
- * Structured data. Every statement below is also visible on the page, and nothing is
- * claimed that the company has not published: no ratings, awards, partner tiers,
- * founding date or headcount.
- */
-const service = (name: string, serviceType: string, text: string) => ({
-  '@type': 'Service',
-  name,
-  serviceType,
-  description: text,
-  provider: { '@id': organizationId },
-  areaServed: 'Worldwide',
-});
-
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'Organization',
-      '@id': organizationId,
-      name: company.name,
-      alternateName: company.shortName,
-      url: home,
-      logo: `${home}brand/conpriquo-solutions-logo.png`,
-      image: `${home}og/conpriquo-solutions.png`,
-      description:
-        'ConPriQuo Solutions is an Oracle CPQ, Oracle CX and Salesforce consulting and specialized IT staffing company based in Belagavi, India, serving clients globally. It builds configure, price, quote systems for companies that sell complex products, and provides contract staffing and staff augmentation.',
-      email: company.email,
-      telephone: company.phoneDisplay,
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: company.address.street,
-        addressLocality: company.address.locality,
-        addressRegion: company.address.region,
-        addressCountry: company.address.countryCode,
-      },
-      areaServed: 'Worldwide',
-      sameAs: [company.linkedin, company.instagram],
-      knowsAbout: [
-        'Oracle CPQ',
-        'Oracle CX',
-        'Salesforce',
-        'Configure, price, quote (CPQ)',
-        'BML',
-        'CRM and ERP integration',
-        'IT contract staffing',
-        'IT staff augmentation',
-      ],
-      contactPoint: {
-        '@type': 'ContactPoint',
-        contactType: 'sales',
-        email: company.email,
-        telephone: company.phoneDisplay,
-        areaServed: 'Worldwide',
-      },
-      hasOfferCatalog: {
-        '@type': 'OfferCatalog',
-        name: 'Consulting and staffing services',
-        itemListElement: [
-          service(
-            'Oracle CPQ consulting',
-            'Oracle CPQ implementation, enhancement and application support',
-            'Product configuration with product models, bills of materials, constraints and guided selling; pricing and commerce with BML and BMQL logic, discounting, approvals and quote documents; integration with CRM and ERP, and support in production.',
-          ),
-          service(
-            'Oracle CX consulting',
-            'Oracle CX sales and service process consulting',
-            'Sales processes covering account, opportunity and handoff workflows; service processes covering service requests, routing and escalation; records and handoffs mapped between Oracle CX and fulfillment systems.',
-          ),
-          service(
-            'Salesforce consulting',
-            'Salesforce consulting and customization',
-            'Sales and service workflows with role-based access; customization and automation of business rules, approvals and handoffs; data migration, and quote and order data shared with CPQ and ERP.',
-          ),
-          service(
-            'Specialized IT staffing',
-            'Contract staffing and staff augmentation',
-            'Contract staffing and staff augmentation for enterprise applications, engineering and integration, and cloud, data and operations roles. Candidates are shortlisted through a four-step process: align, source, screen, coordinate.',
-          ),
-        ].map((item) => ({ '@type': 'Offer', itemOffered: item })),
-      },
-    },
-    {
-      '@type': 'WebSite',
-      '@id': `${home}#website`,
-      url: home,
-      name: company.name,
-      alternateName: company.shortName,
-      inLanguage: 'en',
-      publisher: { '@id': organizationId },
-    },
-    {
-      '@type': 'WebPage',
-      '@id': `${home}#webpage`,
-      url: home,
-      name: title,
-      description,
-      inLanguage: 'en',
-      isPartOf: { '@id': `${home}#website` },
-      about: { '@id': organizationId },
-      primaryImageOfPage: { '@type': 'ImageObject', url: `${home}og/conpriquo-solutions.png`, width: 1200, height: 630 },
-    },
-  ],
-};
+const shortlist = [
+  { name: 'Align', text: 'Agree mandatory skills, role scope, location, start date and commercial terms.' },
+  { name: 'Source', text: 'Search for people with relevant project experience and confirm their interest and availability.' },
+  { name: 'Screen', text: 'Assess hands-on experience against the must-haves and flag gaps to verify in interviews.' },
+  { name: 'Coordinate', text: 'Share a focused shortlist and coordinate interviews, feedback and onboarding.' },
+];
 ---
 
-<Base title={title} description={description} structuredData={structuredData}>
-  <Header />
-  <Rail />
-  <main id="main">
-    <Story />
-    <Practices />
-    <Engagements />
-    <Delivery />
-    <Staffing />
-    <Closing />
-  </main>
-  <Footer />
-  <Enquiry />
-  <script>
-    import '../scripts/main.ts';
-  </script>
-</Base>
+<Page page="home" schema={{ full: true }}>
+  <!-- The opening is a statement and the four service lines: no banner, no picture. -->
+  <section class="opening" aria-labelledby="statement">
+    <Lattice from="right" />
+    <div class="wrap">
+      <p class="tag"><b>ConPriQuo Solutions</b></p>
+      <h1 class="statement" id="statement">
+        <span>Get the quote right.</span>
+        <span class="is-light">Get the right people.</span>
+      </h1>
+      <div class="opening__row">
+        <p class="lead">
+          Oracle CPQ, Oracle CX and Salesforce consulting, and specialized IT staffing. Bring us a project to deliver or a
+          role to fill.
+        </p>
+        <div class="actions">
+          <a class="btn btn--accent" href={company.mailto} data-enquiry data-enquiry-service="Oracle CPQ implementation">Discuss a project</a>
+          <a
+            class="btn btn--line"
+            href={company.mailto}
+            data-enquiry
+            data-enquiry-service="Contract specialists: Oracle CX, Salesforce, ERP or CRM"
+          >
+            Request specialists
+          </a>
+        </div>
+      </div>
+      <ul class="lines" aria-label="The four service lines">
+        {
+          lines.map(({ key, platform }) => (
+            <li>
+              <a href={href(pages[key].path)} data-platform={platform}>
+                <span class="dot" aria-hidden="true" />
+                {platforms[platform].name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="needs-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Start here</b></p>
+          <h2 class="h2" id="needs-title">What do you need?</h2>
+        </div>
+        <p class="lead">
+          Pick the sentence that sounds like your problem. Each one goes to a page that explains the work, how it runs
+          and how to start.
+        </p>
+      </div>
+      <IntentRows />
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="line-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Where we work</b></p>
+          <h2 class="h2" id="line-title">One sale, from first call to shipped order.</h2>
+        </div>
+        <p class="lead">
+          CRM holds the customer. CPQ builds the offer. ERP fulfills the order. We work on the first two, and on the
+          handoffs between all three.
+        </p>
+      </div>
+      <Figure label="Figure 1" caption="A typical sales line and the system that holds each stretch. Yours may differ.">
+        <CustomerLine />
+      </Figure>
+    </div>
+  </section>
+
+  <section class="section accent-cpq" aria-labelledby="layers-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Oracle CPQ</b></p>
+          <h2 class="h2" id="layers-title">What a quote is made of.</h2>
+        </div>
+        <p class="lead">
+          A quote looks like one document. Behind it are five layers, and we build each of them in Oracle CPQ.
+        </p>
+      </div>
+      <div class="split">
+        <Figure label="Figure 2" caption="A quote in five layers, from the product model at the base to the document on top.">
+          <QuoteLayers />
+        </Figure>
+        <div class="stack">
+          <ol class="legend legend--roomy">
+            {
+              layers.map((layer) => (
+                <li>
+                  <strong>{layer.name}</strong>
+                  <p>{layer.text}</p>
+                </li>
+              ))
+            }
+          </ol>
+          <a class="go" href={href(pages.cpq.path)}><span>See all of Oracle CPQ</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep accent-staff" aria-labelledby="shortlist-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>IT Staffing</b></p>
+          <h2 class="h2" id="shortlist-title">A shortlist, not a stack of resumes.</h2>
+        </div>
+        <p class="lead">
+          Contract staffing and staff augmentation for enterprise applications, engineering, cloud, data and operations.
+          Four steps stand between your requirement and a shortlist.
+        </p>
+      </div>
+      <Figure label="Figure 3" caption="The four steps of a shortlist. An illustration: the number of candidates at each step varies with the role.">
+        <ShortlistFlow />
+        <Process label="How a shortlist is built" steps={shortlist} flush />
+      </Figure>
+      <a class="go staffing__go" href={href(pages.staff.path)}><span>See IT staffing</span></a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="proof-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Published work</b></p>
+          <h2 class="h2" id="proof-title">Two Oracle CPQ engagements.</h2>
+        </div>
+        <p class="lead">What the work involved, in our own published words.</p>
+      </div>
+      <Proof />
+      <a class="go proof__go" href={href(pages.caseStudies.path)}><span>Read both case studies</span></a>
+    </div>
+  </section>
+
+  <Closing
+    tone="magenta"
+    title="Bring us a project or an open role."
+    lead="A few lines are enough to start. Tell us what you need and we will reply by email or phone."
+    secondary={{ label: 'Request specialists', service: 'Contract specialists: Oracle CX, Salesforce, ERP or CRM' }}
+    service="Oracle CPQ implementation"
+  />
+</Page>
+
+<style>
+  .opening {
+    position: relative;
+    overflow: clip;
+    padding-block: clamp(2.5rem, 6vw, 5.5rem) clamp(3rem, 6vw, 5.5rem);
+  }
+
+  .opening > .wrap {
+    position: relative;
+    display: grid;
+    gap: clamp(1.75rem, 3.6vw, 3rem);
+  }
+
+  .opening__row {
+    display: grid;
+    gap: 1.5rem 3rem;
+    align-items: end;
+  }
+
+  @media (min-width: 62rem) {
+    .opening__row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+
+  .lines {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--hair);
+  }
+
+  .lines a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    font-weight: 560;
+    font-stretch: 104%;
+    text-decoration: none;
+  }
+
+  .lines a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--hair-strong);
+  }
+
+  .staffing__go {
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  /* ---- published work ---- */
+
+  .proof__go {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+</style>

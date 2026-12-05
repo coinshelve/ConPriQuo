@@ -1,0 +1,466 @@
+---
+/**
+ * One fictional product, a belt conveyor, drawn as a tree that reads from left to right: the
+ * product, the attributes it is chosen by, the options of each attribute, and the bill of
+ * materials lines that appear from the options picked. One rule links two choices.
+ *
+ * It is built in HTML and CSS, and not as a picture, so that its words are real text and so
+ * that it can turn vertical on a phone. Its four numbered marks point into the legend the
+ * page sets under it, which is where every part is explained. All of the values are made up.
+ */
+interface Option {
+  name: string;
+  picked?: boolean;
+  /** Taken off the list by the constraint. */
+  removed?: boolean;
+  /** Carries the constraint's mark. */
+  mark?: boolean;
+}
+
+interface Row {
+  attribute: string;
+  options: Option[];
+  part: string;
+  note: string;
+}
+
+const rows: Row[] = [
+  {
+    attribute: 'Length',
+    options: [{ name: '4 m' }, { name: '6 m', picked: true }, { name: '8 m' }],
+    part: 'Frame section, 2 m',
+    note: 'Quantity 3: 6 m in 2 m sections',
+  },
+  {
+    attribute: 'Belt width',
+    options: [{ name: '400 mm' }, { name: '600 mm', picked: true }],
+    part: 'Belt, 600 mm wide',
+    note: 'Quantity 1',
+  },
+  {
+    attribute: 'Drive',
+    options: [{ name: 'Fixed speed' }, { name: 'Variable speed', picked: true }],
+    part: 'Drive unit, variable speed',
+    note: 'Quantity 1',
+  },
+  {
+    attribute: 'Voltage',
+    options: [{ name: '230 V' }, { name: '400 V', picked: true, mark: true }],
+    part: 'Motor, 400 V',
+    note: 'Quantity 1',
+  },
+  {
+    attribute: 'Cable',
+    options: [{ name: 'Standard', removed: true, mark: true }, { name: 'Heavy-duty', picked: true }],
+    part: 'Cable, heavy-duty',
+    note: 'Quantity 1',
+  },
+];
+---
+
+<div
+  class="model"
+  role="group"
+  aria-label="A fictional belt conveyor as a product model: its attributes, the options of each, the bill of materials lines the chosen options add, and one constraint between two choices"
+>
+  <div class="model__heads">
+    <span><i class="pin" aria-hidden="true">1</i>Attributes</span>
+    <span><i class="pin" aria-hidden="true">2</i>Options</span>
+    <span><i class="pin" aria-hidden="true">3</i>Bill of materials</span>
+  </div>
+
+  <div class="model__root">
+    <span class="label">Product</span>
+    <b>Belt conveyor</b>
+    <span class="label">A fictional example</span>
+  </div>
+
+  <ol class="model__rows">
+    {
+      rows.map((row) => (
+        <li class="row">
+          <b class="row__attr">{row.attribute}</b>
+          <ul class="row__opts" aria-label={`Options for ${row.attribute}`}>
+            {row.options.map((option) => (
+              <li class:list={['opt', option.picked && 'opt--picked', option.removed && 'opt--removed']}>
+                {option.mark && (
+                  <i class="pin pin--chip" aria-hidden="true">
+                    4
+                  </i>
+                )}
+                {option.name}
+                {option.picked && <span class="visually-hidden">, chosen</span>}
+                {option.removed && <span class="visually-hidden">, not offered because of the constraint</span>}
+              </li>
+            ))}
+          </ul>
+          <p class="row__bom">
+            <i class="arrow" aria-hidden="true" />
+            <span>
+              <span class="visually-hidden">Adds </span>
+              <b>{row.part}</b>
+              <small>{row.note}</small>
+            </span>
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+
+  <p class="model__rule">
+    <i class="pin" aria-hidden="true">4</i>
+    <span class="label">Constraint</span>
+    <span class="mono">If Voltage is 400 V, hide the Standard cable.</span>
+  </p>
+</div>
+
+<style>
+  .model {
+    --trunk: 1.5rem;
+    --colgap: 1.5rem;
+    --cols: 8rem minmax(14rem, 22rem) minmax(0, 1fr);
+    display: grid;
+    gap: 1.4rem 0;
+    grid-template-areas: 'heads' 'root' 'rows' 'rule';
+    padding: 0.35rem 0.25rem 0.6rem;
+    color: var(--ink);
+  }
+
+  /* ---- the numbered marks, the same as the legend's ---- */
+  .pin {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    background: var(--ground-2);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .pin--chip {
+    position: absolute;
+    top: -0.8rem;
+    right: -0.7rem;
+    width: 1.45rem;
+    height: 1.45rem;
+    font-size: 0.7rem;
+  }
+
+  /* ---- the column names ---- */
+  .model__heads {
+    grid-area: heads;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.75rem;
+    font-family: var(--font-mono);
+    font-size: var(--step-label);
+    font-stretch: 96%;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .model__heads span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  /* ---- the product, at the root of the tree ---- */
+  .model__root {
+    grid-area: root;
+    position: relative;
+    display: grid;
+    gap: 0.4rem;
+    align-content: center;
+    justify-self: start;
+    min-width: 10rem;
+    padding: 1rem 1.25rem 1.1rem;
+    border: 1.5px solid var(--ink);
+    background: var(--raise);
+  }
+
+  .model__root b {
+    font-size: 1.4rem;
+    font-weight: 640;
+    font-stretch: 108%;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  /* ---- one attribute: its name, its options and what its choice adds ---- */
+  .model__rows {
+    grid-area: rows;
+    position: relative;
+    margin-left: 0.7rem;
+    padding-left: 1.5rem;
+    border-left: 1.5px solid var(--hair-strong);
+  }
+
+  .row {
+    position: relative;
+    display: grid;
+    gap: 0.7rem var(--colgap);
+    align-items: center;
+    padding-block: 1.05rem;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .row:last-child {
+    border-bottom: 0;
+  }
+
+  .row::before {
+    content: '';
+    position: absolute;
+    top: 1.55rem;
+    left: -1.85rem;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  .row__attr {
+    font-size: 1.2rem;
+    font-weight: 620;
+    font-stretch: 106%;
+    letter-spacing: -0.012em;
+    line-height: 1.15;
+  }
+
+  .row__opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.2rem;
+    padding: 0.25rem 0.85rem;
+    border: 1.5px solid var(--hair-strong);
+    font-size: 0.98rem;
+    line-height: 1.2;
+    color: var(--ink-3);
+  }
+
+  /* The option chosen in this example carries the logo's bar. */
+  .opt--picked {
+    padding-left: 0.7rem;
+    border-color: var(--accent);
+    font-weight: 640;
+    color: var(--ink);
+  }
+
+  .opt--picked::before {
+    content: '';
+    flex: none;
+    width: 1.1rem;
+    height: 0.4rem;
+    border-radius: 0.4rem;
+    background: var(--accent);
+  }
+
+  /* An option the rule has taken off the list. */
+  .opt--removed {
+    border-style: dashed;
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+  }
+
+  .row__bom {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 0.9rem;
+    align-items: start;
+  }
+
+  .row__bom > span {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .row__bom b {
+    font-size: 1.04rem;
+    font-weight: 600;
+    font-stretch: 104%;
+    line-height: 1.25;
+  }
+
+  .row__bom small {
+    font-family: var(--font-mono);
+    font-size: var(--step-label);
+    font-stretch: 96%;
+    line-height: 1.4;
+    color: var(--ink-3);
+  }
+
+  /* The arrow is drawn, so that it does not depend on a font having the glyph. */
+  .arrow {
+    position: relative;
+    width: 1.8rem;
+    height: 1.25rem;
+    color: var(--ink-3);
+  }
+
+  .arrow::before,
+  .arrow::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+  }
+
+  .arrow::before {
+    left: 0;
+    right: 1px;
+    height: 1.5px;
+    background: currentColor;
+    transform: translateY(-50%);
+  }
+
+  .arrow::after {
+    right: 1px;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-top: 1.5px solid currentColor;
+    border-right: 1.5px solid currentColor;
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  /* ---- the rule that links two choices, in plain language ---- */
+  .model__rule {
+    grid-area: rule;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    padding: 0.9rem 1.1rem;
+    border-left: 3px solid var(--accent);
+    background: var(--wash);
+  }
+
+  .model__rule .mono {
+    font-size: 0.9rem;
+  }
+
+  /* The root's line down to the trunk, on a phone. */
+  .model__root::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0.7rem;
+    height: 1.4rem;
+    border-left: 1.5px solid var(--hair-strong);
+  }
+
+  /* On a phone the tree runs down the page: the product, then each attribute with its
+     options, then the part its choice adds. On a tablet the part sits beside them. */
+  @media (min-width: 40rem) and (max-width: 61.99rem) {
+    .row {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      grid-template-areas:
+        'attr bom'
+        'opts bom';
+      column-gap: 2rem;
+    }
+
+    .row__attr {
+      grid-area: attr;
+      align-self: end;
+    }
+
+    .row__opts {
+      grid-area: opts;
+      align-self: start;
+    }
+
+    .row__bom {
+      grid-area: bom;
+      align-self: center;
+    }
+  }
+
+  /* Wide enough, the tree reads across: the product, a trunk with a branch to each
+     attribute, then its options and the part they add. */
+  @media (min-width: 62rem) {
+    .model {
+      grid-template-columns: max-content minmax(0, 1fr);
+      grid-template-areas:
+        '. heads'
+        'root rows'
+        'rule rule';
+      column-gap: calc(var(--trunk) * 2);
+    }
+
+    .model__heads {
+      display: grid;
+      grid-template-columns: var(--cols);
+      column-gap: var(--colgap);
+      padding-left: 0;
+    }
+
+    .model__root {
+      align-self: center;
+    }
+
+    .model__root::after {
+      top: 50%;
+      left: 100%;
+      width: var(--trunk);
+      height: 0;
+      border-left: 0;
+      border-top: 1.5px solid var(--hair-strong);
+    }
+
+    .model__rows {
+      margin-left: 0;
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .row {
+      grid-template-columns: var(--cols);
+    }
+
+    .row::before {
+      top: 50%;
+      left: calc(var(--trunk) * -1);
+      width: var(--trunk);
+      height: 0;
+      border-radius: 0;
+      border-top: 1.5px solid var(--hair-strong);
+      background: none;
+      transform: none;
+    }
+
+    /* The trunk: one length for every row, so it is unbroken, and half a length
+       at the first and the last. */
+    .row::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(var(--trunk) * -1);
+      border-left: 1.5px solid var(--hair-strong);
+    }
+
+    .row:first-child::after {
+      top: 50%;
+    }
+
+    .row:last-child::after {
+      bottom: 50%;
+    }
+  }
+</style>

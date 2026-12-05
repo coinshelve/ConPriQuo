@@ -1,0 +1,475 @@
+---
+import Page from '../../layouts/Page.astro';
+import Masthead from '../../components/Masthead.astro';
+import Figure from '../../components/Figure.astro';
+import Ledger from '../../components/Ledger.astro';
+import Process from '../../components/Process.astro';
+import Faq from '../../components/Faq.astro';
+import IntentRows from '../../components/IntentRows.astro';
+import Closing from '../../components/Closing.astro';
+import OwnershipTrail from '../../components/figures/OwnershipTrail.astro';
+import { company, pages } from '../../data/site';
+import { href } from '../../lib/url';
+
+// The moments a buyer recognizes, in their own voice. Generic on purpose: they describe
+// situations, not clients.
+const moments = [
+  'We won the deal, and fulfillment heard about it from a forwarded email.',
+  'A service request moves from team to team, and each one assumes it belongs to another.',
+  'Sales has one version of the customer, and the order system has another.',
+  'The customer calls support and has to explain the whole deal again.',
+];
+
+// The three rows of the Oracle CX practice. The first sentence of each is the company's own.
+const configure = [
+  {
+    name: 'Sales processes',
+    text: [
+      'Account, opportunity and handoff workflows, configured around the way your sales teams work.',
+      'The stages, the information each stage needs and the point where a won deal passes to fulfillment are agreed with the people who use them.',
+    ],
+  },
+  {
+    name: 'Service processes',
+    text: [
+      'We review service requests, routing and escalation to clarify ownership and follow-up.',
+      'A request needs one clear owner at a time. We look at how it arrives, how it is routed to a team, when it escalates and who follows up with the customer, then improve the workflow in Oracle CX.',
+    ],
+  },
+  {
+    name: 'Enterprise integration',
+    text: [
+      'We map records and handoffs between Oracle CX and the enterprise systems that support fulfillment.',
+      'When a deal is won, the account, the order details and the customer contact have to reach the systems that deliver it, and service has to see the result. Each record is mapped field by field, with its direction and its owner agreed.',
+    ],
+  },
+];
+
+// The four handoffs in Figure 1: the numbers match the marks in the drawing.
+const handoffs = [
+  {
+    name: 'Sales to Fulfillment',
+    text: 'The won opportunity becomes an order. Fulfillment needs the account, what was agreed and who the customer contact is. This handoff crosses from Oracle CX into the fulfillment systems.',
+  },
+  {
+    name: 'Fulfillment to Service desk',
+    text: 'After delivery, questions come to service. The service desk needs to see the account and what was ordered, so the customer does not explain it again. This handoff crosses back into Oracle CX.',
+  },
+  {
+    name: 'Service desk to Specialists',
+    text: 'Routing sends the request to the team that can resolve it. The rule that decides who gets which request is written down, not remembered.',
+  },
+  {
+    name: 'Specialists to Service lead',
+    text: 'Escalation moves a request that is stuck to someone who can decide. The trigger, the new owner and who follows up with the customer are agreed in advance.',
+  },
+];
+
+// The four phases of a project, as the company describes them.
+const steps = [
+  { name: 'Discover', text: 'Confirm goals, scope, system dependencies and what a successful release looks like.' },
+  { name: 'Design and build', text: 'Review the design with your teams, then configure, develop and demonstrate the solution.' },
+  { name: 'Test and release', text: 'Validate key scenarios, support user acceptance and agree on the cutover plan.' },
+  { name: 'Handover', text: 'Document the solution, train users or support teams and agree on post-launch ownership.' },
+];
+
+const faq = [
+  {
+    q: 'What does Oracle CX cover in sales and service?',
+    a: 'Oracle CX is the set of Oracle applications for customer-facing work. On the sales side it holds accounts, contacts and opportunities. On the service side it holds service requests and how they are routed and escalated. Our work covers how those records are set up, who owns them at each step and where they connect to other systems.',
+  },
+  {
+    q: 'How does Oracle CX connect to fulfillment systems?',
+    a: 'Through integration. The records that pass between them, such as an account, an order or a customer contact, are mapped field by field, and each handoff is agreed: what moves, in which direction and who owns the record afterward. Whether an exchange is immediate or scheduled is decided for each integration.',
+  },
+  {
+    q: 'Do you only configure Oracle CX, or also integrate it?',
+    a: 'Both. We configure account, opportunity and service workflows, and we map records and handoffs between Oracle CX and the enterprise systems that support fulfillment.',
+  },
+  {
+    q: 'Can you add specialists to our team?',
+    a: 'Yes. Oracle technical or functional specialists are part of our contract staffing and staff augmentation, alongside Salesforce, ERP and CRM specialists. We agree the must-have skills first, then source, screen and shortlist against them.',
+  },
+];
+---
+
+<Page
+  page="cx"
+  schema={{
+    faq,
+    service: {
+      name: 'Oracle CX consulting',
+      serviceType: 'Oracle CX consulting for sales and service',
+      description:
+        'Design and improvement of sales and service workflows in Oracle CX: account, opportunity and handoff workflows, service requests with routing and escalation, and records mapped to the enterprise systems that support fulfillment.',
+    },
+  }}
+>
+  <Masthead
+    page="cx"
+    tag="Oracle CX"
+    title={['Oracle CX consulting', { light: 'from account to escalation.' }]}
+    lead="Oracle CX is where sales and service teams keep the customer. We configure the account, opportunity and handoff workflows, review how service requests are routed and escalated, and map the records that pass to the systems that fulfill the order."
+    glance={{
+      rows: [
+        ['Practice', 'Design and improve workflows across the sales and service lifecycle'],
+        ['Sales', 'Account, opportunity and handoff workflows'],
+        ['Service', 'Service requests, routing and escalation'],
+        ['Connects to', 'The enterprise systems that support fulfillment'],
+      ],
+    }}
+  >
+    <a slot="actions" class="btn btn--accent" href={company.mailto} data-enquiry data-enquiry-service={pages.cx.service}>
+      Discuss an Oracle CX project
+    </a>
+    <a slot="actions" class="go" href="#ownership"><span>See who owns a record, step by step</span></a>
+  </Masthead>
+
+  <section class="section section--deep" aria-labelledby="moments-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>In your words</b></p>
+          <h2 class="h2" id="moments-title">When nobody is sure who owns it.</h2>
+        </div>
+        <p class="lead">If one of these sounds like your week, the Oracle CX work below is aimed at it.</p>
+      </div>
+      <ul class="situations">
+        {moments.map((moment) => <li>{moment}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="configure-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Oracle CX</b></p>
+          <h2 class="h2" id="configure-title">What we configure in Oracle CX.</h2>
+        </div>
+        <p class="lead">Three areas of work, from the way your sales teams work to the systems that fulfill the order.</p>
+      </div>
+      <Ledger rows={configure} />
+    </div>
+  </section>
+
+  <section class="section section--deep" id="ownership" aria-labelledby="ownership-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>One customer record</b></p>
+          <h2 class="h2" id="ownership-title">Who owns this now?</h2>
+        </div>
+        <p class="lead">
+          Follow one record from account to escalation. At every step one team owns it, and every change of owner is a
+          handoff to agree.
+        </p>
+      </div>
+      <Figure label="Figure 1" caption="An example of one customer record and who owns it at each step. Your teams and steps will differ.">
+        <OwnershipTrail />
+      </Figure>
+      <ol class="legend trail-legend" aria-label="The four handoffs in Figure 1">
+        {
+          handoffs.map((handoff) => (
+            <li>
+              <strong>{handoff.name}</strong>
+              <p>{handoff.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="process-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>How we work</b></p>
+          <h2 class="h2" id="process-title">How a project runs.</h2>
+        </div>
+        <p class="lead">
+          We agree deliverables and acceptance criteria at the start of each workstream. The work then moves through four
+          phases.
+        </p>
+      </div>
+      <Process label="The four phases of an Oracle CX project" steps={steps} />
+      <a class="go section__go" href={href(pages.howWeWork.path)}><span>See how we work, in full</span></a>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="fit-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Oracle CX and Oracle CPQ</b></p>
+          <h2 class="h2" id="fit-title">A quote starts in Oracle&nbsp;CX and comes back to it.</h2>
+        </div>
+        <p class="lead">
+          Where a company runs both, the opportunity sits in Oracle CX and the quote is built in Oracle CPQ. We work on
+          both, and on the handoff between them.
+        </p>
+      </div>
+      <div class="pair">
+        <div class="pair__side" data-platform="cx">
+          <h3 class="pair__name"><span class="dot" aria-hidden="true"></span>Oracle CX</h3>
+          <p>Holds the account, the contacts and the opportunity. Sales and service teams work in it.</p>
+        </div>
+        <div class="pair__link">
+          <p class="way way--out">
+            <span>Opportunity</span>
+            <i aria-hidden="true"></i>
+          </p>
+          <p class="way way--back">
+            <span>Finished quote</span>
+            <i aria-hidden="true"></i>
+          </p>
+        </div>
+        <div class="pair__side" data-platform="cpq">
+          <h3 class="pair__name"><span class="dot" aria-hidden="true"></span>Oracle CPQ</h3>
+          <p>Builds the quote for that opportunity: the configuration, the price, the approvals and the quote document.</p>
+        </div>
+      </div>
+      <div class="fit__text">
+        <p>
+          The quote and the order are the two places these systems meet. Each is mapped field by field and agreed with you
+          before it is built. The Oracle CPQ pages cover the quote side in full.
+        </p>
+        <div class="fit__links">
+          <a class="go" href={href(pages.cpq.path)}><span>See Oracle CPQ</span></a>
+          <a class="go" href={href(pages.cpqIntegration.path)}><span>See how CPQ connects to CRM and ERP</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <Faq title="Questions about Oracle CX" items={faq} />
+      <div class="related">
+        <p class="label intent-group__label">A role to fill</p>
+        <IntentRows keys={['staff']} />
+      </div>
+    </div>
+  </section>
+
+  <Closing
+    title="Tell us where a record loses its owner."
+    lead="Describe your sales and service teams and the systems they hand work to. A few lines are enough to start."
+    label="Discuss an Oracle CX project"
+    secondary={{ label: 'Request Oracle CX specialists', service: 'Contract specialists: Oracle CX, Salesforce, ERP or CRM' }}
+    service={pages.cx.service}
+  />
+</Page>
+
+<style>
+  .section__go {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  /* The legend under the swimlane runs in two columns: four handoffs, two to a row. */
+  .trail-legend {
+    margin-top: clamp(1.75rem, 3.5vw, 3rem);
+  }
+
+  .trail-legend li {
+    align-content: start;
+  }
+
+  @media (min-width: 52rem) {
+    .trail-legend {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(2rem, 5vw, 5rem);
+    }
+
+    .trail-legend li:nth-child(3) {
+      border-bottom: 1px solid var(--hair);
+    }
+  }
+
+  /* ---- Oracle CX and Oracle CPQ: the two names, and what passes between them ---- */
+  .pair {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.5rem) clamp(1.5rem, 4vw, 4rem);
+    padding-top: clamp(1.5rem, 3vw, 2.5rem);
+    border-top: 2px solid var(--ink);
+  }
+
+  @media (min-width: 52rem) {
+    .pair {
+      grid-template-columns: minmax(0, 1fr) minmax(9rem, 0.5fr) minmax(0, 1fr);
+    }
+  }
+
+  .pair__side {
+    display: grid;
+    gap: 0.9rem;
+    align-content: start;
+  }
+
+  .pair__side p {
+    max-width: 24em;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  .pair__name {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-size: clamp(2rem, 1.2rem + 3.2vw, 3.7rem);
+    font-weight: 640;
+    font-stretch: 112%;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+  }
+
+  .pair__name .dot {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  /* What passes between the two: one arrow each way, named. Across on a wide screen, down
+     and up on a phone. */
+  .pair__link {
+    display: grid;
+    align-content: start;
+    gap: 1.1rem;
+    padding-top: 0.5rem;
+  }
+
+  .way {
+    display: grid;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: var(--step-label);
+    font-stretch: 96%;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+
+  .way i {
+    position: relative;
+    display: block;
+    height: 1rem;
+  }
+
+  .way i::before,
+  .way i::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+  }
+
+  .way i::before {
+    left: 0;
+    right: 1px;
+    border-top: 2px solid currentColor;
+    transform: translateY(-50%);
+  }
+
+  .way i::after {
+    width: 0.62rem;
+    height: 0.62rem;
+    border-top: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+  }
+
+  .way--out i::after {
+    right: 1px;
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .way--back i::after {
+    left: 1px;
+    transform: translateY(-50%) rotate(-135deg);
+  }
+
+  .way--back {
+    text-align: right;
+  }
+
+  @media (max-width: 51.99rem) {
+    .pair__link {
+      grid-auto-flow: column;
+      justify-content: start;
+      gap: 2.5rem;
+      padding-block: 0.25rem;
+    }
+
+    .way {
+      grid-template-columns: auto auto;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .way--back {
+      text-align: left;
+    }
+
+    /* The label sits after the arrow, and the arrow points down or up. */
+    .way i {
+      grid-column: 1;
+      grid-row: 1;
+      width: 1rem;
+      height: 2.4rem;
+    }
+
+    .way span {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .way i::before {
+      top: 0;
+      bottom: 1px;
+      left: 50%;
+      right: auto;
+      border-top: 0;
+      border-left: 2px solid currentColor;
+      transform: translateX(-50%);
+    }
+
+    .way--out i::after {
+      top: auto;
+      right: auto;
+      bottom: 1px;
+      left: 50%;
+      transform: translate(-50%, 0) rotate(135deg);
+    }
+
+    .way--back i::after {
+      top: 1px;
+      right: auto;
+      left: 50%;
+      transform: translate(-50%, 0) rotate(-45deg);
+    }
+  }
+
+  .fit__text {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+    padding-top: clamp(1.25rem, 2.4vw, 2rem);
+    border-top: 1px solid var(--hair);
+  }
+
+  .fit__text p {
+    max-width: 38em;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  .fit__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 2.5rem;
+  }
+
+  /* ---- a role to fill, under the questions ---- */
+  .related {
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+</style>

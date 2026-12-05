@@ -1,0 +1,189 @@
+---
+/**
+ * An exploded view of what a configure, price, quote system is made of: five plates,
+ * the product model at the base and the quote document on top. Each plate is drawn flat
+ * in its own coordinates (u and v, both from -1 to 1) and tilted onto the page with one
+ * matrix, so every drawing keeps the same line weight whatever the angle.
+ *
+ * The drawing has no words of its own. Its numbered marks point into a legend that the
+ * page sets beside it, and that legend is where the layers are explained.
+ */
+const CX = 215; // center line of the plates
+const A = 190; // half the width of a plate
+const B = 66; // half its depth, as it is seen from above at a low angle
+const T = 14; // the plate's thickness
+const STEP = 132; // distance between plates
+const TOP = 84; // center of the top plate
+const MARK_X = 520;
+
+// Layer 1 is the base. The top plate is drawn last so it overlaps the one below it.
+const plates = [1, 2, 3, 4, 5].map((n) => ({ n, cy: TOP + (5 - n) * STEP }));
+const draw = [...plates].sort((p, q) => q.cy - p.cy);
+
+const face = (cy: number) => `matrix(${A / 2} ${B / 2} ${-A / 2} ${B / 2} ${CX} ${cy})`;
+const topFace = (cy: number) => `${CX},${cy - B} ${CX + A},${cy} ${CX},${cy + B} ${CX - A},${cy}`;
+const leftFace = (cy: number) => `${CX - A},${cy} ${CX},${cy + B} ${CX},${cy + B + T} ${CX - A},${cy + T}`;
+const rightFace = (cy: number) => `${CX},${cy + B} ${CX + A},${cy} ${CX + A},${cy + T} ${CX},${cy + B + T}`;
+
+const HEIGHT = TOP + 4 * STEP + B + T + 18;
+
+// 1. Product model: five attributes, three options each, one option chosen per attribute.
+const chosen = [1, 0, 2, 1, 0];
+const cells = chosen.flatMap((pick, column) =>
+  [0, 1, 2].map((row) => ({ x: -0.82 + column * 0.34, y: -0.66 + row * 0.46, on: pick === row })),
+);
+
+// 2. Rules: options as nodes, the constraints between them as lines. One pair conflicts.
+const nodes: Record<string, [number, number]> = {
+  a: [-0.68, -0.42],
+  b: [-0.05, -0.56],
+  c: [0.62, -0.3],
+  d: [-0.5, 0.42],
+  e: [0.18, 0.3],
+  f: [0.7, 0.55],
+};
+const edges = [
+  ['a', 'b'],
+  ['b', 'c'],
+  ['a', 'd'],
+  ['b', 'e'],
+  ['d', 'e'],
+  ['e', 'f'],
+  ['c', 'f'],
+];
+---
+
+<svg
+  class="drawing quote-layers"
+  viewBox={`0 0 560 ${HEIGHT}`}
+  role="img"
+  aria-labelledby="quote-layers-title quote-layers-desc"
+>
+  <title id="quote-layers-title">An exploded view of a quote in five layers</title>
+  <desc id="quote-layers-desc">
+    Five flat plates stacked with space between them. From the base up: the product model, rules, pricing, approvals
+    and the quote document. Each plate is numbered one to five, and the numbers match the list beside the drawing.
+  </desc>
+
+  <!-- guide lines that keep the plates aligned, left and right -->
+  {
+    plates.slice(0, -1).map((plate) => (
+      <>
+        <line class="ln ln--soft ln--thin guide" x1={CX - A} y1={plate.cy + STEP + T} x2={CX - A} y2={plate.cy} />
+        <line class="ln ln--soft ln--thin guide" x1={CX + A} y1={plate.cy + STEP + T} x2={CX + A} y2={plate.cy} />
+      </>
+    ))
+  }
+
+  {
+    draw.map(({ n, cy }) => (
+      <g>
+        <polygon class="ln fl fl--2" points={leftFace(cy)} />
+        <polygon class="ln fl fl--2" points={rightFace(cy)} />
+        <polygon class:list={['ln', 'fl', n === 5 && 'sheet']} points={topFace(cy)} />
+
+        <g transform={face(cy)}>
+          {n === 1 &&
+            cells.map((cell) => (
+              <rect
+                class:list={['ln', 'ln--thin', cell.on ? 'fl fl--accent' : 'fl fl--none']}
+                x={cell.x}
+                y={cell.y}
+                width="0.28"
+                height="0.4"
+              />
+            ))}
+
+          {n === 2 && (
+            <>
+              {edges.map(([from, to]) => (
+                <line class="ln ln--soft" x1={nodes[from][0]} y1={nodes[from][1]} x2={nodes[to][0]} y2={nodes[to][1]} />
+              ))}
+              <line class="ln ln--accent guide-dash" x1={nodes.c[0]} y1={nodes.c[1]} x2={nodes.e[0]} y2={nodes.e[1]} />
+              <path class="ln ln--accent" d="M0.34 -0.07 L0.46 0.07 M0.34 0.07 L0.46 -0.07" />
+              {Object.values(nodes).map(([x, y]) => (
+                <circle class="ln fl" cx={x} cy={y} r="0.085" />
+              ))}
+            </>
+          )}
+
+          {n === 3 && (
+            <>
+              <line class="ln ln--soft ln--thin" x1="0.8" y1="-0.28" x2="0.8" y2="-0.12" />
+              <line class="ln ln--soft ln--thin" x1="0.3" y1="0.12" x2="0.3" y2="0.28" />
+              <rect class="ln fl fl--none" x="-0.8" y="-0.52" width="1.6" height="0.24" />
+              <rect class="ln ln--thin fl fl--accent" x="0.3" y="-0.12" width="0.5" height="0.24" />
+              <rect class="ln fl fl--ink" x="-0.8" y="0.28" width="1.1" height="0.24" />
+            </>
+          )}
+
+          {n === 4 && (
+            <>
+              <path class="ln ln--soft guide-dash" d="M-0.62 -0.14 V-0.5 H0.62 V-0.14" />
+              <line class="ln" x1="-0.49" y1="0" x2="-0.13" y2="0" />
+              <line class="ln" x1="0.13" y1="0" x2="0.49" y2="0" />
+              <circle class="ln fl" cx="-0.62" cy="0" r="0.13" />
+              <circle class="ln fl" cx="0" cy="0" r="0.13" />
+              <circle class="ln fl fl--accent" cx="0.62" cy="0" r="0.13" />
+            </>
+          )}
+
+          {n === 5 && (
+            <>
+              <rect class="fl fl--accent" x="-0.7" y="-0.72" width="0.5" height="0.13" />
+              <line class="sheet-ln" x1="-0.7" y1="-0.42" x2="0.7" y2="-0.42" />
+              <line class="sheet-ln" x1="-0.7" y1="-0.26" x2="0.5" y2="-0.26" />
+              <line class="sheet-ln" x1="-0.7" y1="-0.1" x2="0.7" y2="-0.1" />
+              <line class="sheet-ln" x1="-0.7" y1="0.06" x2="0.25" y2="0.06" />
+              <line class="sheet-ln" x1="-0.7" y1="0.5" x2="-0.1" y2="0.5" />
+              <rect class="fl fl--accent" x="0.05" y="0.38" width="0.65" height="0.24" />
+            </>
+          )}
+        </g>
+      </g>
+    ))
+  }
+
+  {
+    plates.map(({ n, cy }) => (
+      <>
+        <line class="ln ln--soft ln--thin" x1={CX + A + 10} y1={cy} x2={MARK_X - 24} y2={cy} />
+        <circle class="mark" cx={MARK_X} cy={cy} r="17" />
+        <text class="mark-text" x={MARK_X} y={cy}>
+          {n}
+        </text>
+      </>
+    ))
+  }
+</svg>
+
+<style>
+  .quote-layers {
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+
+  .quote-layers .mark-text {
+    font-size: 20px;
+  }
+
+  .quote-layers .guide {
+    stroke-dasharray: 3 5;
+  }
+
+  .quote-layers .guide-dash {
+    stroke-dasharray: 5 4;
+  }
+
+  /* The top plate is paper: white, with navy lines, whichever theme the page is on. */
+  .drawing.quote-layers .sheet {
+    fill: var(--sheet);
+  }
+
+  .quote-layers .sheet-ln {
+    stroke: var(--navy);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+</style>

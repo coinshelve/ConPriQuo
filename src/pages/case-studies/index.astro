@@ -1,0 +1,177 @@
+---
+import Page from '../../layouts/Page.astro';
+import Masthead from '../../components/Masthead.astro';
+import Figure from '../../components/Figure.astro';
+import Faq from '../../components/Faq.astro';
+import IntentRows from '../../components/IntentRows.astro';
+import Closing from '../../components/Closing.astro';
+import LayerMap from '../../components/figures/LayerMap.astro';
+import { company, pages, published } from '../../data/site';
+import { href } from '../../lib/url';
+
+// The two engagements the company has published, each with the scope as its capabilities
+// portfolio words it (src/data/site.ts). Nothing is added to either.
+const engagements = published.map((item, index) => ({ label: `Engagement ${index + 1}`, ...item }));
+
+const faq = [
+  {
+    q: 'What is the difference between an Oracle CPQ rollout and an implementation?',
+    a: 'In general terms, an implementation builds and configures the system: product models, rules, pricing and quote documents. A rollout takes a system that already exists to more teams, regions or product lines. This answer explains the two words in general. It is not a description of either engagement.',
+  },
+  {
+    q: 'Can I hear more about either engagement?',
+    a: 'Yes. Tell us which layer of a quote matters for your project and we will talk it through. Detail beyond what is on this page is for a conversation.',
+  },
+];
+---
+
+<Page page="caseStudies" schema={{ type: 'CollectionPage', faq }}>
+  <Masthead
+    page="caseStudies"
+    tag="Oracle CPQ"
+    title={['Oracle CPQ case studies,', { light: 'Terex ProAll and Terex Fuchs.' }]}
+    lead="Two Oracle CPQ engagements: a global rollout for Terex ProAll and an implementation for Terex Fuchs. This is what each involved, and the part of a quote it touches."
+    glance={{
+      rows: [
+        ['Engagements', 'Terex ProAll, a rollout, and Terex Fuchs, an implementation'],
+        ['Platform', 'Oracle CPQ'],
+        ['Shown here', 'The scope of each, and the layer of a quote it touches'],
+        ['Beyond this page', 'Shared in a conversation'],
+      ],
+    }}
+  >
+    <a slot="actions" class="btn btn--accent" href={company.mailto} data-enquiry data-enquiry-service={pages.caseStudies.service}>
+      Discuss an Oracle CPQ project
+    </a>
+    <a slot="actions" class="go" href={href(pages.cpqImplementation.path)}><span>See Oracle CPQ implementation</span></a>
+  </Masthead>
+
+  <section class="section section--deep" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Published work</b></p>
+          <h2 class="h2" id="work-title">Two engagements, in our own words.</h2>
+        </div>
+        <p class="lead">
+          Each sheet gives the scope of one engagement, as we describe it.
+        </p>
+      </div>
+      <div class="engagements">
+        {
+          engagements.map((item, index) => (
+            <article class="glance sheet" aria-labelledby={`engagement-${index + 1}`}>
+              <p class="label">{item.label}</p>
+              <h3 class="sheet__name" id={`engagement-${index + 1}`}>
+                {item.client}
+              </h3>
+              <dl>
+                <div>
+                  <dt>Engagement</dt>
+                  <dd>{item.kind}</dd>
+                </div>
+                <div>
+                  <dt>Scope</dt>
+                  <dd class="sheet__scope">{item.scope}</dd>
+                </div>
+              </dl>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="layers-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Layer by layer</b></p>
+          <h2 class="h2" id="layers-title">Which part of a quote each engagement covers.</h2>
+        </div>
+        <p class="lead">
+          A quote is made of five layers, and the work also runs across them through integrations and the quote workflow.
+          The table sets each phrase of the scope against the layer it belongs to.
+        </p>
+      </div>
+      <Figure
+        label="Figure 1"
+        caption="Each phrase of the scope, placed under the layer it most closely belongs to. A filled mark quotes our wording. An empty mark means our wording does not mention that layer."
+      >
+        <LayerMap />
+      </Figure>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="beyond-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Beyond the page</b></p>
+          <h2 class="h2" id="beyond-title">What is not here is for a conversation.</h2>
+        </div>
+        <div class="stack">
+          <p class="lead">
+            This page repeats what we have published and no more. If a layer of a quote matters to your project and is
+            not mentioned here, tell us and we will talk it through.
+          </p>
+          <a class="go" href={company.mailto} data-enquiry data-enquiry-service={pages.caseStudies.service}>
+            <span>Ask about a layer of a quote</span>
+          </a>
+        </div>
+      </div>
+      <h3 class="label intent-group__label">Each kind of work, in general terms</h3>
+      <IntentRows keys={['cpqImplementation', 'cpqIntegration', 'cpqSupport']} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap"><Faq title="Questions about these case studies" items={faq} /></div>
+  </section>
+
+  <Closing
+    title="Start the next one."
+    lead="Tell us what you sell and which systems your quotes touch. A few lines are enough to start."
+    label="Discuss an Oracle CPQ implementation"
+    service={pages.caseStudies.service}
+  />
+</Page>
+
+<style>
+  /* ---- the two engagements, each as a specification sheet ---- */
+  .engagements {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    align-items: start;
+  }
+
+  @media (min-width: 56rem) {
+    .engagements {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .sheet {
+    padding: clamp(1.4rem, 3vw, 2.2rem);
+  }
+
+  .sheet__name {
+    margin-block: 0.5rem 1.4rem;
+    font-size: clamp(2rem, 1.2rem + 3.2vw, 3.7rem);
+    font-weight: 640;
+    font-stretch: 112%;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+  }
+
+  .sheet dd {
+    text-wrap: pretty;
+  }
+
+  /* The scope as published is the sheet's one statement, so it is set larger than the rest. */
+  .sheet__scope {
+    font-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.35rem);
+    font-weight: 540;
+    line-height: 1.38;
+  }
+</style>

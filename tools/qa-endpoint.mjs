@@ -97,7 +97,7 @@ const server = createServer((req, res) => {
 await new Promise((ready) => server.listen(PORT, '127.0.0.1', ready));
 
 // ---------------------------------------------------------------- the checks
-const browser = await launch({ webgl: false });
+const browser = await launch();
 try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 800 });

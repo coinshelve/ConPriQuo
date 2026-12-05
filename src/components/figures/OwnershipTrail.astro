@@ -1,0 +1,435 @@
+---
+/**
+ * Who owns this now? One customer record, followed from account to escalation and drawn as
+ * a swimlane. Along the top are the six steps the record passes through. Down the side are
+ * the five teams that hold it. In the lane of whoever owns the record at a step there is a
+ * pill, the logo's bar, that runs for as long as that team owns it, so the owner at any step
+ * is the pill under it.
+ *
+ * Where one pill ends and the next begins a lane lower, the owner changes. That is a handoff,
+ * and the point is marked with a number that the page's legend explains. A solid pill is a
+ * record held in Oracle CX. The hollow pill is a record held in the enterprise systems that
+ * support fulfillment, so the first two handoffs also cross between systems.
+ *
+ * It is built in HTML and CSS because its words matter and so that it can turn into a list on
+ * a narrow screen. The steps are an ordered list in reading order, each with its owner in
+ * words. The lane bands, the guide lines and the pills are drawn by the stylesheet. The page's
+ * legend explains every handoff, and its caption says that the teams and steps are an example.
+ */
+interface Lane {
+  name: string;
+  /** Held outside Oracle CX, in the systems that support fulfillment. */
+  outside?: boolean;
+}
+
+const lanes: Lane[] = [
+  { name: 'Sales' },
+  { name: 'Fulfillment', outside: true },
+  { name: 'Service desk' },
+  { name: 'Specialists' },
+  { name: 'Service lead' },
+];
+
+const steps = [
+  { name: 'Account', note: 'Who the customer is', lane: 0 },
+  { name: 'Opportunity', note: 'A sale to win', lane: 0 },
+  { name: 'Handoff to fulfillment', note: 'The won deal becomes an order', lane: 1 },
+  { name: 'Service request', note: 'A question or a problem', lane: 2 },
+  { name: 'Routing', note: 'Sent to the right team', lane: 3 },
+  { name: 'Escalation', note: 'Moved up when it is stuck', lane: 4 },
+];
+
+// Grid line 1 of the board is the row of step names, so lane j sits in grid row j + 2. A pill
+// starts at a step whose owner differs from the step before it, and runs to the last step in a
+// row with the same owner. A handoff sits across the two lanes it joins, at the left edge of the
+// step where the new owner takes over.
+let handoffs = 0;
+const items = steps.map((step, index) => {
+  const before = steps[index - 1];
+  const from = before?.lane ?? step.lane;
+  const changed = from !== step.lane;
+  const start = index === 0 || changed;
+  let span = 1;
+  if (start) while (steps[index + span]?.lane === step.lane) span += 1;
+  return {
+    ...step,
+    col: index + 1,
+    row: step.lane + 2,
+    span,
+    start,
+    owner: lanes[step.lane],
+    handoff: changed
+      ? {
+          n: (handoffs += 1),
+          from: lanes[from].name,
+          to: lanes[step.lane].name,
+          top: Math.min(from, step.lane) + 2,
+          bottom: Math.max(from, step.lane) + 3,
+        }
+      : null,
+  };
+});
+---
+
+<div class="trail" role="group" aria-label="One customer record from account to escalation, and the team that owns it at each step">
+  <div class="trail__board">
+    {
+      lanes.map((lane, index) => (
+        <span
+          class:list={['band', index % 2 === 0 && 'band--odd', lane.outside && 'band--outside']}
+          style={`--row:${index + 2}`}
+          aria-hidden="true"
+        />
+      ))
+    }
+
+    <ol class="trail__steps" role="list">
+      {
+        items.map((item) => (
+          <li
+            class:list={['step', item.owner.outside && 'step--outside']}
+            role="listitem"
+            style={`--col:${item.col};--row:${item.row};--span:${item.span};--lane:${item.lane}`}
+          >
+            {
+              item.handoff && (
+                <span class="handoff" style={`--top:${item.handoff.top};--bottom:${item.handoff.bottom}`}>
+                  <i class="mk" aria-hidden="true">
+                    {item.handoff.n}
+                  </i>
+                  <span class="handoff__text">
+                    <span class="visually-hidden">Handoff {item.handoff.n}: </span>
+                    {item.handoff.from} to {item.handoff.to}
+                  </span>
+                </span>
+              )
+            }
+            <span class="step__head">
+              <b>{item.name}</b>
+              <span class="visually-hidden">. </span>
+              <span class="step__note">{item.note}</span>
+              <span class="visually-hidden">. </span>
+            </span>
+            <span class:list={['owner', item.start ? 'owner--start' : 'owner--cont', item.owner.outside && 'owner--outside']}>
+              <span class="visually-hidden">Owned by </span>
+              {item.owner.name}
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  <ul class="trail__key" aria-label="How to read the drawing">
+    <li><i class="key-pill" aria-hidden="true"></i>Held in Oracle CX</li>
+    <li><i class="key-pill key-pill--outside" aria-hidden="true"></i>Held in the fulfillment systems</li>
+    <li><i class="mk" aria-hidden="true">1</i>A handoff: the owner changes</li>
+  </ul>
+</div>
+
+<style>
+  .trail {
+    --lane-h: 3.4rem;
+    --pill-h: 2.15rem;
+    --inset: 0.4rem;
+    --line: 1.5px;
+    display: grid;
+    gap: 1.6rem;
+  }
+
+  /* A numbered circle: the mark that the page's legend uses for each handoff. */
+  .mk {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.7rem;
+    height: 1.7rem;
+    border: var(--line) solid var(--ink);
+    border-radius: 50%;
+    background: var(--ground-2);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .band {
+    display: none;
+  }
+
+  /* ---- Narrow screens: a list. Each step has a small vertical pill, solid in Oracle CX and
+          hollow outside it, and the pill steps in with each owner, so that the staircase of the
+          wide drawing is still there. The owner is named at the right, and each handoff is a
+          line above the step where the new owner takes over ---- */
+  .trail__board {
+    padding-top: 0.9rem;
+  }
+
+  .trail__steps {
+    display: grid;
+  }
+
+  .step {
+    --indent: 0.9rem;
+    display: grid;
+    grid-template-columns: 0.5rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      'handoff handoff handoff'
+      'bar name owner'
+      'bar note note';
+    column-gap: 0.9rem;
+    row-gap: 0.2rem;
+    align-items: baseline;
+    padding: 0.9rem 0 0.9rem calc(var(--lane) * var(--indent));
+    border-top: 1px solid var(--hair);
+  }
+
+  .step:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .step::before {
+    content: '';
+    grid-area: bar;
+    align-self: stretch;
+    border: 2px solid var(--accent);
+    border-radius: 0.5rem;
+    background: var(--accent);
+  }
+
+  .step--outside::before {
+    background: transparent;
+  }
+
+  .step__head {
+    display: contents;
+  }
+
+  .step__head b {
+    grid-area: name;
+    font-size: 1.15rem;
+    font-weight: 620;
+    font-stretch: 104%;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+
+  .step__note {
+    grid-area: note;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--ink-3);
+  }
+
+  .owner {
+    grid-area: owner;
+    font-family: var(--font-mono);
+    font-size: var(--step-label);
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+
+  /* The pill in the key: the logo's bar, solid in Oracle CX and hollow outside it. */
+  .key-pill {
+    flex: none;
+    width: 1.7rem;
+    height: 0.62rem;
+    border: 2px solid var(--accent);
+    border-radius: 0.62rem;
+    background: var(--accent);
+  }
+
+  .key-pill--outside {
+    background: transparent;
+  }
+
+  .handoff {
+    grid-area: handoff;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 0.7rem;
+  }
+
+  .handoff__text {
+    font-size: 0.95rem;
+    font-weight: 560;
+    font-stretch: 104%;
+    color: var(--ink-2);
+  }
+
+  .trail__key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem 2rem;
+    padding-block: 1.1rem 0.7rem;
+    border-top: 1px solid var(--hair);
+    font-size: 0.9rem;
+    line-height: 1.35;
+    color: var(--ink-2);
+  }
+
+  .trail__key li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  /* ---- Wide screens: the swimlane. Six step columns and five lanes ---- */
+  @media (min-width: 62rem) {
+    .trail__board {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-rows: auto repeat(5, var(--lane-h));
+      padding-top: 0;
+    }
+
+    .trail__steps,
+    .step {
+      display: contents;
+    }
+
+    .step::before {
+      content: none;
+    }
+
+    /* The lane bands: alternate lanes are shaded, and the lane held outside Oracle CX has
+       dashed edges. */
+    .band {
+      display: block;
+      grid-column: 1 / -1;
+      grid-row: var(--row);
+      border-top: 1px solid var(--hair);
+    }
+
+    .band--odd {
+      background: var(--wash);
+    }
+
+    .band--outside,
+    .band--outside + .band {
+      border-top: 1px dashed var(--hair-strong);
+    }
+
+    .band:last-of-type {
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .step__head {
+      position: relative;
+      display: grid;
+      grid-column: var(--col);
+      grid-row: 1;
+      align-content: start;
+      gap: 0.3rem;
+      padding: 0 var(--inset) 1.2rem;
+    }
+
+    .step__head b {
+      grid-area: auto;
+      font-size: clamp(0.95rem, 0.58rem + 0.5vw, 1.1rem);
+    }
+
+    .step__note {
+      grid-area: auto;
+      font-size: 0.84rem;
+    }
+
+    /* A guide line down each column's left edge, so that a pill can be read against the step
+       names above it. */
+    .step__head::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 100%;
+      height: calc(5 * var(--lane-h));
+      border-left: 1px dashed var(--hair-strong);
+    }
+
+    .step:first-child .step__head::after {
+      display: none;
+    }
+
+    .owner--start {
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      grid-column: var(--col) / span var(--span);
+      grid-row: var(--row);
+      align-self: center;
+      min-height: var(--pill-h);
+      margin-inline: var(--inset);
+      padding: 0.2rem 1.1rem;
+      border: 2px solid var(--accent);
+      border-radius: var(--pill-h);
+      background: var(--accent);
+      font-family: var(--font-sans);
+      font-size: 0.98rem;
+      font-weight: 640;
+      font-stretch: 104%;
+      letter-spacing: -0.005em;
+      line-height: 1.1;
+      text-transform: none;
+      color: var(--navy);
+    }
+
+    /* The pill held outside Oracle CX is hollow. */
+    .owner--start.owner--outside {
+      background: transparent;
+      color: var(--ink);
+    }
+
+    /* A step that continues the same owner has no pill of its own: the pill before it runs
+       under it. The owner is still read out. */
+    .owner--cont {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* The handoff: a numbered circle on the guide line, between the two pills it joins. */
+    .handoff {
+      z-index: 2;
+      grid-column: var(--col);
+      grid-row: var(--top) / var(--bottom);
+      align-self: center;
+      justify-self: start;
+      padding: 0;
+      transform: translateX(-50%);
+    }
+
+    .handoff__text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .trail__key {
+      padding-block: 1.25rem 0;
+    }
+  }
+
+  /* In a forced-colors theme the solid pills keep their own colors, so that solid and hollow
+     still differ; the hollow ones take the theme's colors. */
+  @media (forced-colors: active) {
+    .owner--start:not(.owner--outside),
+    .step:not(.step--outside)::before,
+    .key-pill:not(.key-pill--outside) {
+      forced-color-adjust: none;
+    }
+  }
+</style>

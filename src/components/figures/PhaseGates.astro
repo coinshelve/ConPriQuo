@@ -1,0 +1,164 @@
+---
+/**
+ * The four phases of a project along one line, with a diamond at the end of each phase
+ * where something is agreed or confirmed. Every statement is from the company's
+ * capabilities deck: what each phase does, and what it ends with. Built in HTML and CSS
+ * so the line can run down the page on a phone.
+ */
+const phases = [
+  {
+    name: 'Discover',
+    does: 'Confirm goals, scope, system dependencies and what a successful release looks like.',
+    agreed: 'Goals, scope and what success looks like, confirmed',
+  },
+  {
+    name: 'Design and build',
+    does: 'Review the design with client teams, then configure, develop and demonstrate the solution.',
+    agreed: 'The solution, demonstrated',
+  },
+  {
+    name: 'Test and release',
+    does: 'Validate key scenarios, support user acceptance and agree on the cutover plan.',
+    agreed: 'The cutover plan, agreed',
+  },
+  {
+    name: 'Handover',
+    does: 'Document the solution, train users or support teams and agree on post-launch ownership.',
+    agreed: 'Post-launch ownership, agreed',
+  },
+];
+---
+
+<ol class="gates" aria-label="The four phases of a project and what each one ends with">
+  {
+    phases.map((phase, index) => (
+      <li class="gate">
+        <span class="label">{String(index + 1).padStart(2, '0')}</span>
+        <h3>{phase.name}</h3>
+        <p>{phase.does}</p>
+        <p class="gate__agreed">
+          <span class="label">Ends with</span>
+          {phase.agreed}
+        </p>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .gates {
+    display: grid;
+    gap: 2rem 0;
+  }
+
+  @media (min-width: 52rem) {
+    .gates {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: 0.7rem;
+      row-gap: 0;
+    }
+  }
+
+  /* Number, name, what the phase does, what it ends with. */
+  .gate {
+    position: relative;
+    display: grid;
+    gap: 0.7rem;
+    align-content: start;
+    padding-top: 2.1rem;
+  }
+
+  /* Side by side, the four phases share their rows, so the names, the descriptions and the
+     "ends with" rules each sit on one line across the figure, whatever the length of the words
+     in them. Where subgrid is missing the phases are simply stacked as above. */
+  @supports (grid-template-rows: subgrid) {
+    @media (min-width: 52rem) {
+      .gate {
+        grid-row: span 4;
+        grid-template-rows: subgrid;
+      }
+    }
+  }
+
+  /* One length of the line, with a diamond where the phase ends. */
+  .gate::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0.35rem;
+    height: 0.5rem;
+    border-radius: 0.5rem;
+    background: var(--accent);
+  }
+
+  .gate::after {
+    content: '';
+    position: absolute;
+    top: 0.1rem;
+    right: 0.35rem;
+    width: 1rem;
+    height: 1rem;
+    border: 3px solid var(--ink);
+    background: var(--ground-2);
+    transform: rotate(45deg);
+  }
+
+  .gate h3 {
+    font-size: clamp(1.45rem, 1.1rem + 1.4vw, 2.2rem);
+    font-weight: 600;
+    font-stretch: 110%;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+  }
+
+  .gate p {
+    font-size: var(--step-small);
+    line-height: 1.55;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  .gate__agreed {
+    display: grid;
+    align-content: start;
+    gap: 0.3rem;
+    margin-top: 0.6rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--hair-strong);
+    font-size: 1.02rem;
+    font-weight: 540;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  @media (max-width: 51.99rem) {
+    .gate {
+      padding-left: 2.6rem;
+      padding-top: 0;
+    }
+
+    .gate::before {
+      left: 0.45rem;
+      right: auto;
+      top: 0;
+      bottom: -2rem;
+      width: 0.4rem;
+      height: auto;
+    }
+
+    .gate:last-child::before {
+      bottom: 0;
+    }
+
+    .gate::after {
+      top: 0.25rem;
+      right: auto;
+      left: 0;
+    }
+
+    .gate > .label {
+      margin-top: 0.1rem;
+    }
+  }
+</style>

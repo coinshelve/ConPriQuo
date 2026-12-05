@@ -1,0 +1,29 @@
+---
+/**
+ * Questions and their answers, all visible. The same pairs go into the page's FAQPage
+ * structured data, so what a crawler reads is what a visitor reads.
+ */
+interface Props {
+  title?: string;
+  items: readonly { q: string; a: string }[];
+}
+
+const { title = 'Questions people ask', items } = Astro.props;
+---
+
+<div class="faq">
+  <div>
+    <p class="tag"><b>Answers</b></p>
+    <h2 class="h2" id="faq-title">{title}</h2>
+  </div>
+  <dl>
+    {
+      items.map((item) => (
+        <div>
+          <dt>{item.q}</dt>
+          <dd>{item.a}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</div>

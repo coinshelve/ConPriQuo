@@ -1,0 +1,426 @@
+---
+import Page from '../../layouts/Page.astro';
+import Masthead from '../../components/Masthead.astro';
+import SubNav from '../../components/SubNav.astro';
+import Figure from '../../components/Figure.astro';
+import Ledger from '../../components/Ledger.astro';
+import Faq from '../../components/Faq.astro';
+import Closing from '../../components/Closing.astro';
+import FieldMap from '../../components/figures/FieldMap.astro';
+import { company, pages } from '../../data/site';
+import { href } from '../../lib/url';
+
+const moments = [
+  'The quote says one price and the order says another, and someone has to find out why.',
+  'We type the same customer into the CRM, the quote and the order.',
+  'The discount was approved in CPQ, and the ERP never saw it.',
+  'Prices are kept in two places by two teams, and the two lists drift apart.',
+  'When a deal closes in the CRM, someone rebuilds it as a quote by hand.',
+];
+
+const moves = [
+  {
+    name: 'Account',
+    from: 'CRM',
+    to: 'CPQ',
+    both: false,
+    text: 'The customer a quote is for, with its contacts and addresses, comes from the CRM. Nobody types it again.',
+  },
+  {
+    name: 'Opportunity',
+    from: 'CRM',
+    to: 'CPQ',
+    both: true,
+    text: 'The opportunity opens the quote. The finished quote updates the opportunity with its value and status.',
+  },
+  {
+    name: 'Quote',
+    from: 'CPQ',
+    to: 'CRM',
+    both: false,
+    text: 'Totals, status and a reference to the quote document go back, so that the CRM shows what was offered.',
+  },
+  {
+    name: 'Order',
+    from: 'CPQ',
+    to: 'ERP',
+    both: false,
+    text: 'The accepted quote becomes an order in the system that fulfills it, with lines, quantities and prices as quoted.',
+  },
+  {
+    name: 'Customer data',
+    from: 'ERP',
+    to: 'CPQ',
+    both: false,
+    text: 'Which system owns each piece of customer data is decided per integration. Where the ERP does, the quote reads customer numbers, ship-to addresses and payment terms from it.',
+  },
+  {
+    name: 'Pricing data',
+    from: 'Pricing system',
+    to: 'CPQ',
+    both: false,
+    text: 'Where list prices and discount limits live in an enterprise pricing system, CPQ reads them instead of keeping a second copy that drifts.',
+  },
+];
+
+const rules = [
+  { name: 'copy', gate: false, text: 'The value moves as it is.' },
+  { name: 'calculate', gate: false, text: 'The value is worked out from other fields, such as an order value from its line totals.' },
+  {
+    name: 'look up',
+    gate: false,
+    text: 'The value is found in a table or in another system, such as a price list for a region or a ship-to ID in the customer master.',
+  },
+  {
+    name: 'only when approved',
+    gate: true,
+    text: 'The value moves only once the quote has been approved, so a discount nobody has agreed to cannot reach the order.',
+  },
+];
+
+const decisions = [
+  {
+    name: 'Which system owns each field',
+    text: 'A field has one source. When two systems both let people edit it, one of them has to win, and the field map says which.',
+  },
+  {
+    name: 'When the data moves',
+    text: 'Some data moves at the moment a user acts, such as sending a quote for approval. Some moves on a schedule, such as a refreshed price list. Which is right depends on the data and on the systems at both ends, so it is decided for each integration.',
+  },
+  {
+    name: 'What happens when a record does not arrive',
+    text: 'A record can fail to move: a required field is empty, or a system is down. Who is told, and who corrects it, is agreed before launch.',
+  },
+  {
+    name: 'Who maintains it afterwards',
+    text: 'Ownership of the connection is agreed at handover, and the solution is documented so that its owner can follow it. It can sit with your team or with ours.',
+    page: 'cpqSupport',
+    go: 'Support after launch',
+  },
+] as const;
+
+const faq = [
+  {
+    q: 'Which CRM can Oracle CPQ connect to?',
+    a: 'We work with Oracle CX and Salesforce, and we design how quote, order and customer data move between either of them and Oracle CPQ. For any other CRM, what matters is how the system can send and receive data. We confirm that in Discover, before anything is promised.',
+  },
+  {
+    q: 'Does the data move in real time or on a schedule?',
+    a: 'Either can be right. A quote that opens from an opportunity needs data at the moment the user acts. A refreshed price list can wait for a schedule. We decide this for each integration and write it into the field map.',
+  },
+  {
+    q: 'What if our systems are old?',
+    a: 'Age matters less than whether a system can send and receive data in some form: a web service, files or a database. We find out what yours can do in Discover. If it cannot do enough, we say so before the build starts.',
+  },
+  {
+    q: 'Who maintains the integration after launch?',
+    a: 'Ownership is agreed at handover, and the solution is documented so that the owner can follow it. It can be your team, or ConPriQuo under a support arrangement. The choice is made for each project.',
+  },
+];
+---
+
+<Page
+  page="cpqIntegration"
+  schema={{
+    trail: ['cpq'],
+    faq,
+    service: {
+      name: 'Oracle CPQ integration with CRM and ERP',
+      serviceType: 'Oracle CPQ integration',
+      description:
+        'Connecting Oracle CPQ to CRM, ERP and enterprise pricing systems, with quote, order, customer and pricing data mapped and agreed field by field.',
+    },
+  }}
+>
+  <Masthead
+    page="cpqIntegration"
+    trail={['cpq']}
+    tag="Oracle CPQ"
+    title={['Oracle CPQ integration', { light: 'with CRM and ERP.' }]}
+    lead="Oracle CPQ integration connects the quote to the CRM that holds the opportunity and the ERP that fulfills the order. We map every field, agree the rule for each, then build the connection."
+    glance={{
+      rows: [
+        ['Connects', 'Oracle CPQ to your CRM, your ERP and enterprise pricing systems'],
+        ['CRM products', 'Oracle CX and Salesforce'],
+        ['Agreed first', 'Which fields move, in which direction and under what rule'],
+        ['Begins with', 'Discover: your goals, scope and system dependencies'],
+      ],
+    }}
+  >
+    <a slot="actions" class="btn btn--accent" href={company.mailto} data-enquiry data-enquiry-service={pages.cpqIntegration.service}>
+      Discuss an integration
+    </a>
+    <a slot="actions" class="go" href="#field-map"><span>See an example field map</span></a>
+  </Masthead>
+
+  <SubNav label="Oracle CPQ pages" items={['cpq', 'cpqImplementation', 'cpqBml', 'cpqIntegration', 'cpqSupport']} current="cpqIntegration" />
+
+  <section class="section" aria-labelledby="moments-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>In your words</b></p>
+          <h2 class="h2" id="moments-title">The order does not match the quote.</h2>
+        </div>
+        <p class="lead">Each of these is a handoff between two systems that has no defined rule.</p>
+      </div>
+      <ul class="situations">
+        {moments.map((moment) => <li>{moment}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="moves-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Record by record</b></p>
+          <h2 class="h2" id="moves-title">What moves, and which way.</h2>
+        </div>
+        <p class="lead">
+          These are the records a quote usually touches. Which of them move in your case, and which system is the source of
+          each, is agreed with you in Discover.
+        </p>
+      </div>
+
+      <ul class="moves">
+        {
+          moves.map((move) => (
+            <li>
+              <h3 class="moves__name">{move.name}</h3>
+              <p class="dir">
+                <span>{move.from}</span>
+                <span class="visually-hidden">{move.both ? ' and ' : ' to '}</span>
+                <i class:list={['dir__arrow', move.both && 'dir__arrow--both']} aria-hidden="true">
+                  <b />
+                </i>
+                <span>{move.to}</span>
+                {move.both && <span class="visually-hidden">, both ways</span>}
+              </p>
+              <p class="moves__text">{move.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="field-map" aria-labelledby="map-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Field mapping</b></p>
+          <h2 class="h2" id="map-title">Every field has a source, a target and a rule.</h2>
+        </div>
+        <p class="lead">
+          The field map is the working document of an integration. It lists each field, where it comes from, where it goes
+          and what happens to it on the way.
+        </p>
+      </div>
+
+      <Figure label="Figure 1" caption="An example. Your fields and rules are agreed with you in Discover.">
+        <FieldMap />
+      </Figure>
+
+      <div class="split mapkey">
+        <div class="stack">
+          <p class="body">
+            Each row answers three questions: where the value comes from, where it goes and what happens to it on the way.
+            In this example, the last answer is one of four rules.
+          </p>
+          <p class="body">
+            On the CRM side we work with <a class="link" href={href(pages.cx.path)}>Oracle CX</a> and
+            <a class="link" href={href(pages.sf.path)}>Salesforce</a>. On the ERP side it is whichever system fulfills your
+            orders: we ask how it can send and receive data, not which brand it is.
+          </p>
+        </div>
+
+        <dl class="rulekey" aria-label="The four rules used in this example">
+          {
+            rules.map((rule) => (
+              <div class:list={[rule.gate && 'is-gate']}>
+                <dt class="mono">{rule.name}</dt>
+                <dd>{rule.text}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="decisions-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Before the build</b></p>
+          <h2 class="h2" id="decisions-title">Four things settled before the first build.</h2>
+        </div>
+        <p class="lead">
+          None of these has a single right answer. Each is decided for your systems, written into the field map and checked
+          in testing.
+        </p>
+      </div>
+      <Ledger rows={decisions} />
+      <a class="go decisions__go" href={href(pages.cpqImplementation.path)}><span>How an implementation runs</span></a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap"><Faq items={faq} /></div>
+  </section>
+
+  <Closing
+    title="Tell us which systems need to agree."
+    lead="Name the CRM, the ERP and where prices are kept."
+    label="Discuss an integration"
+    service={pages.cpqIntegration.service}
+  />
+</Page>
+
+<style>
+  /* ---- what moves: the record, the direction and what it means ---- */
+  .moves {
+    border-top: 2px solid var(--ink);
+  }
+
+  .moves li {
+    display: grid;
+    gap: 0.5rem clamp(1.5rem, 4vw, 4rem);
+    padding: clamp(1.1rem, 2vw, 1.6rem) 0;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  @media (min-width: 52rem) {
+    .moves li {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.9fr) minmax(0, 1.5fr);
+      align-items: baseline;
+    }
+  }
+
+  .moves__name {
+    font-size: var(--step-h3);
+    font-weight: 600;
+    font-stretch: 106%;
+    letter-spacing: -0.018em;
+    line-height: 1.15;
+  }
+
+  .moves__text {
+    max-width: 38em;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  /* The direction: the system the record comes from, an arrow, the system it goes to. */
+  .dir {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-stretch: 96%;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  /* The arrow is drawn, so that it does not depend on a font having the glyph. */
+  .dir__arrow {
+    position: relative;
+    width: 2.2rem;
+    height: 1rem;
+    color: var(--accent);
+  }
+
+  .dir__arrow::before,
+  .dir__arrow::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+  }
+
+  .dir__arrow::before {
+    left: 1px;
+    right: 1px;
+    height: 2px;
+    background: currentColor;
+    transform: translateY(-50%);
+  }
+
+  .dir__arrow::after {
+    right: 1px;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-top: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  .dir__arrow b {
+    display: none;
+  }
+
+  .dir__arrow--both b {
+    position: absolute;
+    top: 50%;
+    left: 1px;
+    display: block;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-bottom: 2px solid currentColor;
+    border-left: 2px solid currentColor;
+    transform: translateY(-50%) rotate(45deg);
+  }
+
+  /* ---- the four rules of a field map ---- */
+  .rulekey {
+    border-top: 2px solid var(--ink);
+  }
+
+  .rulekey > div {
+    display: grid;
+    gap: 0.3rem 1.5rem;
+    padding: 0.95rem 0;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  @media (min-width: 40rem) {
+    .rulekey > div {
+      grid-template-columns: 13rem minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+
+  .rulekey dt {
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+
+  .rulekey .is-gate dt::before {
+    content: '';
+    display: inline-block;
+    width: 0.9rem;
+    height: 0.34rem;
+    margin-right: 0.45rem;
+    border-radius: 0.34rem;
+    background: var(--magenta);
+    vertical-align: 0.12em;
+  }
+
+  .rulekey dd {
+    font-size: var(--step-small);
+    line-height: 1.5;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  .mapkey {
+    margin-top: clamp(2.25rem, 4.5vw, 4rem);
+  }
+
+  .decisions__go {
+    margin-top: clamp(1.25rem, 2.4vw, 2rem);
+  }
+</style>

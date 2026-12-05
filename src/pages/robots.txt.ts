@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { PRODUCTION_ORIGIN as PRODUCTION } from '../lib/origin.mjs';
 
 /**
  * robots.txt, generated so the sitemap line always matches the configured site URL.
@@ -8,8 +9,6 @@ import type { APIRoute } from 'astro';
  * describe and cite the company. Blocking model-training crawlers (GPTBot, ClaudeBot,
  * Google-Extended) is a separate business decision; add Disallow groups here to opt out.
  */
-const PRODUCTION = 'https://conpriquo-solutions.in';
-
 export const GET: APIRoute = ({ site }) => {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   const origin = (site ?? new URL(PRODUCTION)).href.replace(/\/$/, '');

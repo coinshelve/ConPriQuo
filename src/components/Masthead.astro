@@ -1,0 +1,76 @@
+---
+/**
+ * A page's title block. A statement, one sentence and the page at a glance, over the
+ * lattice. There is no banner and no picture: the opening of a page is typography and
+ * a plain table of what the page covers.
+ */
+import Crumbs from './Crumbs.astro';
+import Lattice from './Lattice.astro';
+import { pages } from '../data/site';
+import type { PageKey } from '../data/site';
+
+/** A value in the table: plain text, or a link such as an email address or a phone number. */
+type GlanceValue = string | { text: string; href: string };
+
+interface Props {
+  page: PageKey;
+  trail?: readonly PageKey[];
+  /** The page's chapter name in the system voice: "Oracle CPQ", "Staffing". */
+  tag: string;
+  /** The statement, a line at a time. `{ light }` sets a line in the lighter weight. */
+  title: readonly (string | { light: string })[];
+  lead: string;
+  /** The "at a glance" table: label and value pairs. */
+  glance?: { title?: string; rows: readonly (readonly [string, GlanceValue])[] };
+  lattice?: 'right' | 'top-right';
+}
+
+const { page, trail = [], tag, title, lead, glance, lattice = 'top-right' } = Astro.props;
+
+// The breadcrumb above already names the page, so a label that only repeats it is left out.
+// A label that names the chapter the page belongs to ("Oracle CPQ" over "Implementation") stays.
+const showTag = tag.trim().toLowerCase() !== pages[page].label.trim().toLowerCase();
+---
+
+<section class="masthead" aria-labelledby="page-title">
+  <Lattice from={lattice} />
+  <div class="wrap">
+    <Crumbs page={page} trail={trail} />
+    <div class="masthead__grid">
+      <div class="masthead__text">
+        {showTag && <p class="tag"><b>{tag}</b></p>}
+        <h1 class="h1" id="page-title">
+          {
+            title.map((line, i) => {
+              // A space after every line but the last, so the heading reads as one sentence
+              // wherever its lines are not stacked (a search result, a text-only reader).
+              const gap = i < title.length - 1 ? ' ' : '';
+              return typeof line === 'string' ? (
+                <span>{line + gap}</span>
+              ) : (
+                <span class="is-light">{line.light + gap}</span>
+              );
+            })
+          }
+        </h1>
+        <p class="lead">{lead}</p>
+        {Astro.slots.has('actions') && <div class="actions"><slot name="actions" /></div>}
+      </div>
+      {
+        glance && (
+          <aside class="glance" aria-labelledby="glance-title">
+            <h2 class="label glance__title" id="glance-title">{glance.title ?? 'At a glance'}</h2>
+            <dl>
+              {glance.rows.map(([name, value]) => (
+                <div>
+                  <dt>{name}</dt>
+                  <dd>{typeof value === 'string' ? value : <a href={value.href}>{value.text}</a>}</dd>
+                </div>
+              ))}
+            </dl>
+          </aside>
+        )
+      }
+    </div>
+  </div>
+</section>

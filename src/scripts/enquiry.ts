@@ -279,7 +279,7 @@ export function initEnquiry() {
         autoNote = '';
         showDone('Request sent.', `Thank you, ${firstName}. We have your details and will reply by email or phone.`);
       } catch (error) {
-        console.warn('Enquiry could not be delivered.', error);
+        console.warn('Inquiry could not be delivered.', error);
         status.textContent = `This could not be sent right now. ${otherWays}`;
       } finally {
         window.clearTimeout(timer);

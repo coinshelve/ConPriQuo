@@ -26,42 +26,9 @@ export function findBrowser() {
   return executablePath;
 }
 
-/**
- * Launch options:
- *   gpu               use the real graphics hardware (needed for meaningful frame
- *                     timings). The default is a software renderer chosen on purpose,
- *                     so captures match on any machine; Chrome does not report that
- *                     as a performance caveat, and the page's 3D stage starts.
- *   softwareFallback  the graphics hardware is unusable and Chrome has fallen back to
- *                     software by itself. This is the case the page refuses to draw
- *                     3D on, and shows posters instead.
- *   webgl             false simulates a device with no 3D support at all.
- */
-export function launch({ gpu = false, webgl = true, softwareFallback = false } = {}) {
-  const args = ['--hide-scrollbars', '--force-color-profile=srgb'];
-  if (!webgl) args.push('--disable-gpu', '--disable-3d-apis');
-  else if (softwareFallback) args.push('--disable-gpu', '--enable-unsafe-swiftshader');
-  else if (gpu) args.push('--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=d3d11');
-  else args.push('--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--use-angle=swiftshader');
-  return puppeteer.launch({ executablePath: findBrowser(), headless: true, args });
-}
-
-/**
- * The site refuses to start its 3D stage where WebGL comes with a major performance
- * caveat (it asks for a context with failIfMajorPerformanceCaveat) and shows posters
- * instead. The default launch above does not trip that, but a headless setup that
- * does would leave the capture tools with nothing to capture, so they lift the
- * refusal for their own page. Call before navigating.
- */
-export async function allowSoftwareWebGL(page) {
-  await page.evaluateOnNewDocument(() => {
-    const original = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function getContext(type, attributes) {
-      const relaxed =
-        attributes && attributes.failIfMajorPerformanceCaveat ? { ...attributes, failIfMajorPerformanceCaveat: false } : attributes;
-      return original.call(this, type, relaxed);
-    };
-  });
+/** Launches the browser headless, with a fixed color profile so captures match on any machine. */
+export function launch() {
+  return puppeteer.launch({ executablePath: findBrowser(), headless: true, args: ['--hide-scrollbars', '--force-color-profile=srgb'] });
 }
 
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -74,3 +41,19 @@ export function option(name, fallback) {
 }
 
 export const flag = (name) => process.argv.slice(2).includes(`--${name}`);
+
+/**
+ * Scrolls the page from top to bottom and back so that images set to load lazily are
+ * fetched before a full-page capture or an image check.
+ */
+export async function loadEverything(page) {
+  await page.evaluate(async () => {
+    const step = Math.max(200, Math.round(window.innerHeight * 0.8));
+    for (let y = 0; y <= document.documentElement.scrollHeight; y += step) {
+      window.scrollTo({ top: y, behavior: 'instant' });
+      await new Promise((r) => setTimeout(r, 60));
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    await Promise.all(Array.from(document.images).map((img) => (img.complete ? null : img.decode().catch(() => {}))));
+  });
+}

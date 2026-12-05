@@ -1,0 +1,449 @@
+---
+import Page from '../../layouts/Page.astro';
+import Masthead from '../../components/Masthead.astro';
+import SubNav from '../../components/SubNav.astro';
+import Figure from '../../components/Figure.astro';
+import Ledger from '../../components/Ledger.astro';
+import Faq from '../../components/Faq.astro';
+import Closing from '../../components/Closing.astro';
+import ProductModel from '../../components/figures/ProductModel.astro';
+import { company, pages } from '../../data/site';
+import { href } from '../../lib/url';
+
+const moments = [
+  'Salespeople can pick a combination that cannot be built, and we find out at the order desk.',
+  'Every new variant is a new item in the catalog, and the list keeps growing.',
+  'We added one product and the prices went wrong somewhere we did not expect.',
+  'One engineer knows why each rule exists, and nobody wants to change one without them.',
+  'The same limit is copied into several scripts, and one copy always gets missed.',
+];
+
+const legend = [
+  {
+    name: 'Attributes',
+    text: 'The questions the model asks about the product. Length, belt width, drive, voltage and cable are attributes, and each has a fixed list of answers.',
+  },
+  {
+    name: 'Options',
+    text: 'The answers on offer. The marked option is the choice made in this example. An option that a rule has taken off the list is shown crossed out.',
+  },
+  {
+    name: 'Bill of materials lines',
+    text: 'Each choice adds the parts it needs, and an attribute can set the quantity: a 6 m length calls for three 2 m frame sections.',
+  },
+  {
+    name: 'A constraint',
+    text: 'A rule that links two choices. Here a 400 V supply takes the standard cable off the list, so only the heavy-duty cable can be picked.',
+  },
+];
+
+const guidance = [
+  {
+    name: 'Constraint rules',
+    text: 'A constraint rule stops what cannot be built or sold. It hides an option, blocks a step or shows a message, so a salesperson cannot finish a configuration that engineering would reject. It protects the integrity of the configuration.',
+  },
+  {
+    name: 'Recommendation rules',
+    text: 'A recommendation rule suggests and does not forbid. It highlights or preselects the option that usually fits the choices already made, and the person configuring can still change it.',
+  },
+  {
+    name: 'Guided selling',
+    text: 'Guided selling asks a few questions about the customer’s need, then proposes a configuration. People who do not know the product’s internals still reach a valid quote.',
+  },
+];
+
+const rules = [
+  {
+    kind: 'Constraint',
+    rule: 'If Voltage is 400 V, then hide the Standard cable.',
+    result: 'Only the heavy-duty cable can be picked.',
+  },
+  {
+    kind: 'Recommendation',
+    rule: 'If Length is 8 m, then suggest the Variable speed drive.',
+    result: 'The drive is preselected, and the salesperson can change it.',
+  },
+  {
+    kind: 'Price rule',
+    rule: 'If the order has 10 or more units, then use the volume tier from the price table.',
+    result: 'The unit price comes from that tier.',
+  },
+];
+
+const habits = [
+  {
+    name: 'Names',
+    text: 'Attributes, options and rules are named in one style, so a rule reads like a sentence and a support person can find it.',
+  },
+  {
+    name: 'Reuse',
+    text: 'A limit that applies to many products is written once and reused, not copied into each rule.',
+  },
+  {
+    name: 'Notes',
+    text: 'Each rule records what it is for and who agreed it. The solution is documented at handover.',
+  },
+  {
+    name: 'Scenarios',
+    text: 'Key scenarios are kept as examples, so that a change can be checked against the cases that matter.',
+  },
+];
+
+const faq = [
+  {
+    q: 'What is BML in Oracle CPQ?',
+    a: 'BML, short for BigMachines Language, is the scripting language of Oracle CPQ. It is used for pricing, validation and workflow logic: the parts of a quote that a form on its own cannot decide. BMQL, the BigMachines Query Language, is its query language for reading data tables.',
+  },
+  {
+    q: 'What is the difference between a constraint rule and a recommendation rule?',
+    a: 'A constraint rule prevents a choice that cannot be built or sold, by hiding an option or blocking a step. A recommendation rule only suggests an option that usually fits, and leaves the decision to the person configuring.',
+  },
+  {
+    q: 'What makes a product model easy to maintain?',
+    a: 'Consistent names, rules written once and reused, a note on why each rule exists, and key scenarios to test a change against. These are habits more than features. They are worth agreeing at the start of a project, and the solution is documented at handover.',
+  },
+  {
+    q: 'Can you add to an existing product model?',
+    a: 'Yes. We read the existing model and its rules first, so that the addition follows the way the model is already built, and then we test it against the scenarios that matter. Changes to a live system are covered on the support and enhancements page.',
+  },
+];
+---
+
+<Page
+  page="cpqBml"
+  schema={{
+    trail: ['cpq'],
+    faq,
+    service: {
+      name: 'Oracle CPQ BML scripting and configuration modeling',
+      serviceType: 'Oracle CPQ configuration modeling and BML scripting',
+      description:
+        'Attribute-driven product models, constraint and recommendation rules, guided selling, and BML and BMQL logic for Oracle CPQ.',
+    },
+  }}
+>
+  <Masthead
+    page="cpqBml"
+    trail={['cpq']}
+    tag="Oracle CPQ"
+    title={['Oracle CPQ BML scripting', { light: 'and configuration.' }]}
+    lead="BML is the scripting language inside Oracle CPQ, used for pricing, validation and workflow logic. Configuration modeling is the other half: we model what you sell as attributes and options, then write the rules and the BML that stop combinations that cannot be built."
+    glance={{
+      rows: [
+        ['Covers', 'Product models, constraint and recommendation rules, guided selling, BML and BMQL'],
+        ['For', 'Companies that sell configurable products through Oracle CPQ'],
+        ['Works on', 'New models, and additions to a model that is already live'],
+        ['Begins with', 'Discover: your goals, scope and system dependencies'],
+      ],
+    }}
+  >
+    <a slot="actions" class="btn btn--accent" href={company.mailto} data-enquiry data-enquiry-service={pages.cpqBml.service}>
+      Discuss a configuration project
+    </a>
+    <a slot="actions" class="go" href="#product-model"><span>See an example model</span></a>
+  </Masthead>
+
+  <SubNav label="Oracle CPQ pages" items={['cpq', 'cpqImplementation', 'cpqBml', 'cpqIntegration', 'cpqSupport']} current="cpqBml" />
+
+  <section class="section" aria-labelledby="moments-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>In your words</b></p>
+          <h2 class="h2" id="moments-title">The rules live in one person’s head.</h2>
+        </div>
+        <p class="lead">If one of these sounds familiar, the product model and its rules are the place to look.</p>
+      </div>
+      <ul class="situations">
+        {moments.map((moment) => <li>{moment}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--deep" id="product-model" aria-labelledby="model-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Configuration modeling</b></p>
+          <h2 class="h2" id="model-title">From a product to a model.</h2>
+        </div>
+        <p class="lead">
+          A product model describes what can be chosen, what each choice adds to the bill of materials and which choices
+          cannot go together. The example is a fictional conveyor.
+        </p>
+      </div>
+
+      <Figure label="Figure 1" caption="A fictional belt conveyor as a product model. An illustration: the product and its values are made up.">
+        <ProductModel />
+      </Figure>
+
+      <ol class="legend legend--cols" aria-label="What the numbered marks in Figure 1 mean">
+        {
+          legend.map((item) => (
+            <li>
+              <strong>{item.name}</strong>
+              <p>{item.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="guides">
+        <h3 class="h3">How a model guides the choice</h3>
+        <Ledger rows={guidance} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rules-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>BML and BMQL</b></p>
+          <h2 class="h2" id="rules-title">A rule starts as a sentence.</h2>
+        </div>
+        <p class="lead">
+          Before anything is configured or scripted, each rule is agreed in plain words that sales, engineering and finance
+          can all read.
+        </p>
+      </div>
+
+      <div class="split rules-split">
+        <div class="stack">
+          <p class="body">
+            BML, short for BigMachines Language, is the scripting language of Oracle CPQ. It carries logic that a form
+            cannot: calculating a price, validating a quote before it goes forward, deciding what happens at each step of a
+            workflow. BMQL, the BigMachines Query Language, reads data tables, such as prices or discount limits, from
+            inside that logic.
+          </p>
+          <p class="body">
+            We review the rules with your team in plain language first, then configure and script them. Where a rule needs
+            logic, such as a price calculation, BML carries it.
+          </p>
+          <a class="go" href={href(pages.cpqImplementation.path)}><span>How an implementation runs</span></a>
+        </div>
+
+        <table class="rules" role="table">
+          <caption>
+            <span class="label">Illustrative: three rules for the fictional conveyor</span>
+          </caption>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Kind</th>
+              <th role="columnheader" scope="col">Rule, in plain language</th>
+              <th role="columnheader" scope="col">What the salesperson sees</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {
+              rules.map((item) => (
+                <tr role="row">
+                  <th role="rowheader" scope="row">{item.kind}</th>
+                  <td role="cell" class="mono">{item.rule}</td>
+                  <td role="cell">{item.result}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="habits-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>For the people who support it</b></p>
+          <h2 class="h2" id="habits-title">A model someone else can maintain.</h2>
+        </div>
+        <p class="lead">
+          A live CPQ gets changed: products are added, limits move, rules are corrected. A model built with that in mind is
+          easier to change safely.
+        </p>
+      </div>
+
+      <dl class="habits">
+        {
+          habits.map((habit) => (
+            <div>
+              <dt class="label">{habit.name}</dt>
+              <dd>{habit.text}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <a class="go habits__go" href={href(pages.cpqSupport.path)}><span>How support and enhancements work</span></a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap"><Faq items={faq} /></div>
+  </section>
+
+  <Closing
+    title="Bring us the product and its rules."
+    lead="Tell us what you sell, how a customer chooses it and where the rules live today."
+    label="Discuss a configuration project"
+    service={pages.cpqBml.service}
+  />
+</Page>
+
+<style>
+  /* ---- the figure's legend, in two columns under it ---- */
+  .legend--cols {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  @media (min-width: 52rem) {
+    .legend--cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(2rem, 5vw, 5rem);
+    }
+
+    .legend--cols li:nth-last-child(2) {
+      border-bottom: 1px solid var(--hair);
+    }
+  }
+
+  .guides {
+    display: grid;
+    gap: clamp(1.25rem, 2.4vw, 2rem);
+    margin-top: clamp(3rem, 6vw, 5.5rem);
+  }
+
+  /* ---- the rules table ---- */
+  .rules {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .rules-split {
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+
+  @media (min-width: 62rem) {
+    .rules-split {
+      grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+    }
+  }
+
+  .rules caption {
+    padding-bottom: 0.9rem;
+    text-align: left;
+  }
+
+  .rules th,
+  .rules td {
+    padding: 0.95rem 1rem 0.95rem 0;
+    vertical-align: top;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .rules thead th {
+    padding-top: 0;
+    padding-bottom: 0.7rem;
+    border-bottom: 2px solid var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--step-label);
+    font-stretch: 96%;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .rules tbody th {
+    font-size: 1.05rem;
+    font-weight: 620;
+    font-stretch: 106%;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+
+  .rules td {
+    font-size: var(--step-small);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .rules td.mono {
+    font-size: 0.82rem;
+    color: var(--ink);
+  }
+
+  /* On a phone each rule is a block: its kind, the rule, then what is seen. */
+  @media (max-width: 47.99rem) {
+    .rules thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .rules,
+    .rules tbody,
+    .rules tr,
+    .rules th,
+    .rules td,
+    .rules caption {
+      display: block;
+    }
+
+    .rules tr {
+      display: grid;
+      gap: 0.35rem;
+      padding-block: 1rem;
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .rules tr:first-child {
+      border-top: 2px solid var(--ink);
+    }
+
+    .rules th,
+    .rules td {
+      padding: 0;
+      border-bottom: 0;
+    }
+  }
+
+  /* ---- habits: a short name in the system voice, and one sentence ---- */
+  .habits {
+    border-top: 2px solid var(--ink);
+  }
+
+  .habits > div {
+    display: grid;
+    gap: 0.4rem clamp(1.5rem, 4vw, 4rem);
+    padding: clamp(1rem, 1.8vw, 1.4rem) 0;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  @media (min-width: 52rem) {
+    .habits > div {
+      grid-template-columns: minmax(0, 0.5fr) minmax(0, 1.5fr);
+      align-items: baseline;
+    }
+  }
+
+  .habits dt {
+    font-size: 0.8rem;
+    color: var(--ink-2);
+  }
+
+  .habits dd {
+    max-width: 40em;
+    font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  .habits__go {
+    margin-top: clamp(1.25rem, 2.4vw, 2rem);
+  }
+</style>

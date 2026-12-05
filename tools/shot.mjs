@@ -11,13 +11,14 @@
  *
  * Options: --wait <ms> settle time, --eval "<js>" run in page before capture,
  *          --at "<selector>" scroll that element to the top of the viewport first,
- *          --reduced-motion, --gpu (real graphics hardware), --console,
- *          --no-webgl (a device with no 3D support),
- *          --strict (do not lift the page's refusal of software WebGL)
+ *          --reduced-motion, --console
+ *
+ * A full-page capture (--full) scrolls through the page first, so images set to load
+ * lazily are in the picture.
  */
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { allowSoftwareWebGL, flag, launch, option, wait } from './lib/browser.mjs';
+import { flag, launch, loadEverything, option, wait } from './lib/browser.mjs';
 
 const url = option('url');
 const out = resolve(option('out', 'shots/shot'));
@@ -41,12 +42,11 @@ const isMobile = flag('mobile');
 
 mkdirSync(dirname(out), { recursive: true });
 
-const browser = await launch({ gpu: flag('gpu'), webgl: !flag('no-webgl') });
+const browser = await launch();
 
 try {
   const page = await browser.newPage();
   await page.setViewport({ width, height, deviceScaleFactor: dpr, isMobile, hasTouch: isMobile });
-  if (!flag('strict')) await allowSoftwareWebGL(page);
   if (flag('reduced-motion')) {
     await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   }
@@ -59,6 +59,7 @@ try {
   await page.evaluate(() => document.fonts.ready);
   await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; } astro-dev-toolbar { display: none !important; }' });
   await wait(settle);
+  if (flag('full')) await loadEverything(page);
   if (at) {
     await page.evaluate((sel) => {
       const el = document.querySelector(sel);

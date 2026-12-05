@@ -1,0 +1,305 @@
+---
+/**
+ * The shape of an implementation plan. The four phases are the columns and five
+ * workstreams are the rows. A capsule bar, the logo's bar, shows when a workstream is
+ * active, an outlined bar shows the documentation and training of Handover, and a diamond
+ * at the end of each phase marks what is agreed before the next one starts.
+ *
+ * It is an example and says so: the page's caption reads "An example plan shape. Each
+ * plan is agreed per project." The meaning of every row and every diamond is also set in
+ * lists under the drawing, so nothing lives only in the picture.
+ *
+ * Built in HTML and CSS because its words matter. On a phone the row names move above
+ * their bars, so the four columns keep the full width of the screen.
+ */
+const phases = [
+  { n: '01', name: 'Discover' },
+  { n: '02', name: 'Design and build' },
+  { n: '03', name: 'Test and release' },
+  { n: '04', name: 'Handover' },
+];
+
+// When each workstream is active, counted in phases from the start of Discover (0) to the
+// end of Handover (4). The staggered shape is the point: the product model comes first and
+// the quote document last, because it shows everything beneath it.
+const workstreams = [
+  { name: 'Product model', from: 0.55, to: 2.45 },
+  { name: 'Rules', from: 1.0, to: 2.8 },
+  { name: 'Pricing', from: 1.25, to: 2.9 },
+  { name: 'Approvals', from: 1.5, to: 2.95 },
+  { name: 'Documents', from: 1.9, to: 3.0 },
+];
+
+// In Handover every workstream is documented and its users or support team trained.
+const handover = { from: 3.08, to: 3.82 };
+
+// One milestone at the end of each phase.
+const signoffs = ['Goals and scope', 'Demonstration', 'Cutover plan', 'Post-launch ownership'];
+---
+
+<div
+  class="plan"
+  role="group"
+  aria-label="An example plan: five workstreams across four phases, showing how each phase ends"
+>
+  <ol class="plan__phases" aria-label="Phases">
+    {
+      phases.map((phase) => (
+        <li>
+          <span class="plan__n">{phase.n}</span>
+          <b>{phase.name}</b>
+        </li>
+      ))
+    }
+  </ol>
+
+  <ul class="plan__rows" aria-label="Workstreams">
+    {
+      workstreams.map((row) => (
+        <li class="row">
+          <span class="row__name">{row.name}</span>
+          <span class="track">
+            {phases.map(() => <i class="cell" aria-hidden="true" />)}
+            <span class="bar" style={`--from:${row.from};--to:${row.to}`} aria-hidden="true" />
+            <span class="bar bar--outline" style={`--from:${handover.from};--to:${handover.to}`} aria-hidden="true" />
+          </span>
+        </li>
+      ))
+    }
+    <li class="row">
+      <span class="row__name">Ends with</span>
+      <span class="track">
+        {phases.map(() => <i class="cell" aria-hidden="true" />)}
+        {
+          signoffs.map((name, index) => (
+            <span class="sign" style={`--at:${index + 1}`}>
+              <i class="dia" aria-hidden="true" />
+              <span class="sign__name">{name}</span>
+            </span>
+          ))
+        }
+      </span>
+    </li>
+  </ul>
+
+  <ul class="plan__key" aria-label="Key">
+    <li><i class="key-bar" aria-hidden="true" />Solid bar: the workstream is active</li>
+    <li><i class="key-bar key-bar--outline" aria-hidden="true" />Outlined bar: documentation and training</li>
+    <li><i class="key-dia" aria-hidden="true" />Diamond: how a phase ends</li>
+  </ul>
+</div>
+
+<style>
+  .plan {
+    --label: 0rem;
+    --bar: 1rem;
+    --dia: 0.9rem;
+    display: grid;
+  }
+
+  @media (min-width: 52rem) {
+    .plan {
+      --label: 8.5rem;
+      --bar: 1.15rem;
+      --dia: 1rem;
+    }
+  }
+
+  /* ---- the four phases, as the columns ---- */
+  .plan__phases {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-left: var(--label);
+  }
+
+  .plan__phases li {
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+    padding: 0 0.15rem 0.9rem 0.45rem;
+    border-left: 1px solid var(--hair);
+  }
+
+  .plan__n {
+    font-family: var(--font-mono);
+    font-size: var(--step-label);
+    letter-spacing: 0.09em;
+    color: var(--ink-3);
+  }
+
+  /* On a phone the four columns share the screen, so the names scale down with it until the
+     longest word, "Handover", still fits its column on the narrowest screens. */
+  .plan__phases b {
+    font-size: clamp(0.7rem, 3.4vw, 0.85rem);
+    font-weight: 620;
+    font-stretch: 104%;
+    letter-spacing: -0.005em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 52rem) {
+    .plan__phases li {
+      padding: 0 0.8rem 1rem;
+    }
+
+    .plan__phases b {
+      font-size: clamp(1rem, 0.62rem + 0.8vw, 1.35rem);
+      letter-spacing: -0.015em;
+    }
+  }
+
+  /* ---- the workstreams, as the rows ---- */
+  .plan__rows {
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .row {
+    border-top: 1px solid var(--hair);
+  }
+
+  .row__name {
+    display: block;
+    padding: 0.85rem 0 0.35rem;
+    font-size: 0.98rem;
+    font-weight: 600;
+    font-stretch: 104%;
+    letter-spacing: -0.005em;
+  }
+
+  .track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    min-height: 2.3rem;
+  }
+
+  .cell {
+    border-left: 1px solid var(--hair);
+  }
+
+  .cell:nth-child(4) {
+    border-right: 1px solid var(--hair);
+  }
+
+  @media (min-width: 52rem) {
+    .row {
+      display: grid;
+      grid-template-columns: var(--label) minmax(0, 1fr);
+    }
+
+    .row__name {
+      align-self: center;
+      padding: 0 1rem 0 0;
+      font-size: 1.05rem;
+    }
+
+    .track {
+      min-height: 3.3rem;
+    }
+  }
+
+  /* The bars: the logo's capsule. Left and width come from the phase counts above. */
+  .bar {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--from) / 4 * 100%);
+    width: calc((var(--to) - var(--from)) / 4 * 100%);
+    height: var(--bar);
+    border-radius: var(--bar);
+    background: var(--accent);
+    transform: translateY(-50%);
+  }
+
+  .bar--outline {
+    border: 1.5px solid var(--ink);
+    background: transparent;
+  }
+
+  /* The diamonds sit on the line between one phase and the next. */
+  .sign {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--at) * 25%);
+    width: 0;
+  }
+
+  .dia {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: var(--dia);
+    height: var(--dia);
+    background: var(--ink);
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  /* What each diamond stands for is named beside it where the columns are wide enough, and
+     is always in the lists under the drawing. */
+  .sign__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (min-width: 62rem) {
+    .sign__name {
+      top: 50%;
+      right: 1.1rem;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
+      color: var(--ink-2);
+      font-size: 0.9rem;
+      transform: translateY(-50%);
+    }
+  }
+
+  /* ---- the key ---- */
+  .plan__key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.75rem;
+    margin-top: 1.4rem;
+    padding-block: 1.1rem 0.7rem;
+    border-top: 1px solid var(--hair);
+    color: var(--ink-2);
+    font-size: 0.92rem;
+    line-height: 1.35;
+  }
+
+  .plan__key li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .key-bar {
+    flex: none;
+    width: 1.7rem;
+    height: 0.7rem;
+    border-radius: 0.7rem;
+    background: var(--accent);
+  }
+
+  .key-bar--outline {
+    border: 1.5px solid var(--ink);
+    background: transparent;
+  }
+
+  .key-dia {
+    flex: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-inline: 0.3rem;
+    background: var(--ink);
+    transform: rotate(45deg);
+  }
+</style>

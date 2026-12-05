@@ -1,0 +1,31 @@
+---
+/**
+ * Breadcrumbs: the pages between Home and this one, then this page. Styles live in
+ * global.css (.crumbs). The same trail goes into the page's structured data.
+ */
+import { pages } from '../data/site';
+import type { PageKey } from '../data/site';
+import { href } from '../lib/url';
+
+interface Props {
+  page: PageKey;
+  /** Pages between Home and this page, as keys. */
+  trail?: readonly PageKey[];
+}
+
+const { page, trail = [] } = Astro.props;
+const parents: readonly PageKey[] = ['home', ...trail];
+---
+
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    {
+      parents.map((key) => (
+        <li>
+          <a href={href(pages[key].path)}>{pages[key].label}</a>
+        </li>
+      ))
+    }
+    <li><span aria-current="page">{pages[page].label}</span></li>
+  </ol>
+</nav>

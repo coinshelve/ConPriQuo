@@ -1,0 +1,292 @@
+---
+/**
+ * How a net price is built, drawn as a waterfall: the list price, a volume rule, a customer
+ * rule, a manual override and the net price. Each step is a bar from the price before it to
+ * the price after it. One step is flagged: the first where the running price parts from the
+ * price the sales rep expected, which is where tracing a wrong number leads.
+ *
+ * It is built in HTML and CSS, so that its words are real text and the bars share the width of
+ * the page on every screen. The amounts are made up, and the caption the page gives it says so.
+ * The page's legend explains each numbered step.
+ */
+const SCALE = 1000;
+const at = (value: number) => `${(value / SCALE) * 100}%`;
+
+type Kind = 'start' | 'step' | 'flag' | 'end';
+
+interface Step {
+  n: number;
+  name: string;
+  source: string;
+  kind: Kind;
+  /** The lower and the upper end of the bar, on a scale from 0 to the list price. */
+  low: number;
+  high: number;
+  change: string;
+  running?: string;
+  /** Where the price was expected to stand after this step. */
+  expected?: { value: number; text: string };
+}
+
+const steps: Step[] = [
+  { n: 1, name: 'List price', source: 'From the price list', kind: 'start', low: 0, high: 1000, change: '1,000.00' },
+  { n: 2, name: 'Volume rule', source: 'A rule', kind: 'step', low: 900, high: 1000, change: '100.00 off', running: '900.00' },
+  {
+    n: 3,
+    name: 'Customer rule',
+    source: 'A rule',
+    kind: 'flag',
+    low: 750,
+    high: 900,
+    change: '150.00 off',
+    running: '750.00',
+    expected: { value: 800, text: 'Expected 100.00 off, and a running price of 800.00' },
+  },
+  { n: 4, name: 'Manual override', source: 'Typed by a user', kind: 'step', low: 700, high: 750, change: '50.00 off', running: '700.00' },
+  {
+    n: 5,
+    name: 'Net price',
+    source: 'Quoted to the customer',
+    kind: 'end',
+    low: 0,
+    high: 700,
+    change: '700.00',
+    expected: { value: 750, text: 'Expected 750.00' },
+  },
+];
+---
+
+<div class="trace" role="group" aria-label="An illustration of how a net price is built in five steps, with the step that first parts from the expected price flagged">
+  <ol class="trace__steps">
+    {
+      steps.map((step) => (
+        <li class:list={['step', `step--${step.kind}`, step.expected && 'step--noted']}>
+          <span class="step__node" aria-hidden="true">
+            {step.n}
+          </span>
+          <span class="step__name">
+            <b>{step.name}</b>
+            <small>{step.source}</small>
+          </span>
+          <span class="step__track" aria-hidden="true">
+            <i class="bar" style={`left:${at(step.low)};width:${at(step.high - step.low)}`} />
+            {step.expected && <i class="marker" style={`left:${at(step.expected.value)}`} />}
+          </span>
+          <span class="step__value">
+            <b>{step.change}</b>
+            {step.running && <small>Running price {step.running}</small>}
+          </span>
+          {step.expected && (
+            <span class="step__note">
+              {step.kind === 'flag' && <span class="flag">Flagged</span>}
+              {step.expected.text}
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .trace {
+    color: var(--ink);
+  }
+
+  .trace__steps {
+    position: relative;
+    display: grid;
+  }
+
+  /* The trace line runs down the numbered steps, in the order they ran. */
+  .trace__steps::before {
+    content: '';
+    position: absolute;
+    top: 1.9rem;
+    bottom: 1.9rem;
+    left: 1.05rem;
+    border-left: 1.5px solid var(--hair-strong);
+  }
+
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.1rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      'node name value'
+      'node track track';
+    gap: 0.5rem 1rem;
+    align-items: center;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .step:last-child {
+    border-bottom: 0;
+  }
+
+  .step--noted {
+    grid-template-areas:
+      'node name value'
+      'node track track'
+      'node note note';
+  }
+
+  .step__node {
+    grid-area: node;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    align-self: start;
+    width: 2.1rem;
+    height: 2.1rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    background: var(--ground-2);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  /* The flagged step: a ring in the page's accent, and a thicker one. */
+  .step--flag .step__node {
+    border: 3px solid var(--accent);
+  }
+
+  .step__name {
+    grid-area: name;
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .step__name b {
+    font-size: 1.12rem;
+    font-weight: 620;
+    font-stretch: 106%;
+    letter-spacing: -0.012em;
+    line-height: 1.2;
+  }
+
+  .step small {
+    font-family: var(--font-mono);
+    font-size: var(--step-label);
+    font-stretch: 96%;
+    line-height: 1.4;
+    color: var(--ink-3);
+  }
+
+  .step__value {
+    grid-area: value;
+    display: grid;
+    gap: 0.1rem;
+    justify-items: end;
+    text-align: right;
+  }
+
+  .step__value b {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 500;
+    font-stretch: 92%;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* ---- the bars ---- */
+  .step__track {
+    grid-area: track;
+    position: relative;
+    height: 1.4rem;
+    background: var(--wash);
+  }
+
+  .bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    min-width: 4px;
+    background: var(--ink-3);
+  }
+
+  .step--start .bar,
+  .step--end .bar {
+    background: var(--ink);
+  }
+
+  .step--flag .bar {
+    background: var(--accent);
+  }
+
+  /* Where the price was expected to stand: a dashed stroke through the track. */
+  .marker {
+    position: absolute;
+    top: -0.3rem;
+    bottom: -0.3rem;
+    border-left: 2px dashed var(--ink);
+  }
+
+  .step__note {
+    grid-area: note;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-stretch: 92%;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .flag::before {
+    content: '';
+    width: 1.1rem;
+    height: 0.4rem;
+    border-radius: 0.4rem;
+    background: var(--accent);
+  }
+
+  /* Wide enough, the name, the bar and the amount share one line. */
+  @media (min-width: 52rem) {
+    .trace__steps::before {
+      top: 2.2rem;
+      bottom: 2.2rem;
+    }
+
+    .step,
+    .step--noted {
+      grid-template-columns: 2.1rem minmax(10rem, 13rem) minmax(0, 1fr) minmax(10.5rem, 12rem);
+      grid-template-areas: 'node name track value';
+      gap: 0.4rem clamp(1rem, 2.4vw, 2rem);
+      padding-block: 1.1rem;
+    }
+
+    .step--noted {
+      grid-template-areas:
+        'node name track value'
+        'node . note note';
+    }
+
+    .step__node {
+      align-self: center;
+    }
+
+    .step__track {
+      height: 1.7rem;
+    }
+
+    .step__note {
+      padding-top: 0.2rem;
+    }
+  }
+</style>

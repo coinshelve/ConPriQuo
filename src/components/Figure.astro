@@ -1,0 +1,25 @@
+---
+/**
+ * A drawing in a frame with corner marks, captioned like a plate in a manual. The
+ * drawing goes in the slot; whatever it says must also be in the page's text, because
+ * a drawing is an aid and not the only place a fact lives.
+ */
+interface Props {
+  /** "Figure 1", in the system voice. */
+  label: string;
+  caption: string;
+}
+
+const { label, caption } = Astro.props;
+---
+
+<figure class="figure">
+  <div class="figure__frame">
+    <i></i><i></i><i></i><i></i>
+    <slot />
+  </div>
+  <figcaption class="figure__caption">
+    <span class="label">{label}</span>
+    <span>{caption}</span>
+  </figcaption>
+</figure>

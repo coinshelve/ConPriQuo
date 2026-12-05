@@ -1,0 +1,167 @@
+---
+/**
+ * The two ways to work with ConPriQuo, side by side as two vertical rails of four
+ * stations each: a project to deliver and a role to fill. The steps are the company's
+ * own, from its capabilities deck. Built in HTML and CSS: it is already vertical, so a
+ * phone shows the two rails one after the other.
+ */
+interface Rail {
+  id: string;
+  label: string;
+  kicker: string;
+  tone: 'project' | 'role';
+  steps: { name: string; text: string }[];
+}
+
+const rails: Rail[] = [
+  {
+    id: 'rail-project',
+    label: 'A project to deliver',
+    kicker: 'Four phases',
+    tone: 'project',
+    steps: [
+      { name: 'Discover', text: 'Confirm goals, scope, system dependencies and what a successful release looks like.' },
+      { name: 'Design and build', text: 'Review the design with your teams, then configure, develop and demonstrate the solution.' },
+      { name: 'Test and release', text: 'Validate key scenarios, support user acceptance and agree on the cutover plan.' },
+      { name: 'Handover', text: 'Document the solution, train users or support teams and agree on post-launch ownership.' },
+    ],
+  },
+  {
+    id: 'rail-role',
+    label: 'A role to fill',
+    kicker: 'Four steps',
+    tone: 'role',
+    steps: [
+      { name: 'Align', text: 'Agree on mandatory skills, role scope, location, start date and commercial terms.' },
+      { name: 'Source', text: 'Search for people with relevant project experience and confirm their interest and availability.' },
+      { name: 'Screen', text: 'Assess hands-on experience against the must-haves and flag gaps to verify in interviews.' },
+      { name: 'Coordinate', text: 'Share a focused shortlist and coordinate interviews, feedback and onboarding.' },
+    ],
+  },
+];
+---
+
+<div class="rails">
+  {
+    rails.map((rail) => (
+      <div class={`rail rail--${rail.tone}`} role="group" aria-labelledby={rail.id}>
+        <div class="rail__head">
+          <h3 class="label" id={rail.id}>{rail.label}</h3>
+          <span class="label rail__kicker">{rail.kicker}</span>
+        </div>
+        <ol>
+          {rail.steps.map((step, index) => (
+            <li>
+              <span class="label">{String(index + 1).padStart(2, '0')}</span>
+              <b>{step.name}</b>
+              <p>{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .rails {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 5rem);
+  }
+
+  @media (min-width: 52rem) {
+    .rails {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .rail {
+    --rail: var(--magenta);
+  }
+
+  .rail--role {
+    --rail: var(--ink);
+  }
+
+  .rail__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .rail__head h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: var(--ink);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+  }
+
+  .rail__head h3::before {
+    content: '';
+    width: 2.1rem;
+    height: 0.5rem;
+    border-radius: 0.5rem;
+    background: var(--rail);
+  }
+
+  .rail ol {
+    position: relative;
+  }
+
+  /* the rail itself, running through every station */
+  .rail ol::before {
+    content: '';
+    position: absolute;
+    left: 0.4rem;
+    top: 2rem;
+    bottom: 2rem;
+    width: 0.4rem;
+    border-radius: 0.4rem;
+    background: var(--hair-strong);
+  }
+
+  .rail li {
+    position: relative;
+    display: grid;
+    gap: 0.3rem;
+    padding: 1.4rem 0 1.4rem 2.6rem;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  /* The frame closes the list, so its last item needs no rule under it. */
+  .rail li:last-child {
+    border-bottom: 0;
+  }
+
+  .rail li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.55rem;
+    width: 1.2rem;
+    height: 1.2rem;
+    border: 3px solid var(--rail);
+    border-radius: 50%;
+    background: var(--ground);
+  }
+
+  .rail b {
+    font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem);
+    font-weight: 620;
+    font-stretch: 110%;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+  }
+
+  .rail p {
+    max-width: 30em;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+</style>

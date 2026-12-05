@@ -1,0 +1,39 @@
+---
+/**
+ * The frame of every page: head, header, the page itself, footer and the enquiry
+ * dialog. A page names itself by its key in src/data/site.ts, which supplies its title,
+ * description and canonical address, and says what to add to its structured data.
+ */
+import Base from './Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Enquiry from '../components/Enquiry.astro';
+import { pages } from '../data/site';
+import type { PageKey, Platform } from '../data/site';
+import { pageGraph } from '../lib/schema';
+import type { GraphOptions } from '../lib/schema';
+
+interface Props {
+  page: PageKey;
+  /** Extra structured data for this page: its type, a service, its breadcrumb trail. */
+  schema?: Omit<GraphOptions, 'key'>;
+  /** Overrides the accent color, which otherwise comes from the page's service line. */
+  accent?: Platform;
+}
+
+const { page: key, schema = {}, accent } = Astro.props;
+const info = pages[key];
+const platform = accent ?? info.platform;
+---
+
+<Base title={info.title} description={info.description} path={info.path} structuredData={pageGraph({ key, ...schema })}>
+  <Header current={key} />
+  <main id="main" class:list={[platform && `accent-${platform}`]}>
+    <slot />
+  </main>
+  <Footer />
+  <Enquiry />
+  <script>
+    import '../scripts/main.ts';
+  </script>
+</Base>

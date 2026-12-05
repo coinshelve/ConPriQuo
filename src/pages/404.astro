@@ -1,34 +1,32 @@
 ---
 /**
  * The page a visitor gets for an address that does not exist. It carries the logo, one
- * line and the way back, and nothing that needs scripting. Hosts that serve a 404.html
- * file (GitHub Pages does) use it automatically.
+ * line and the ways back, and nothing that needs scripting. Hosts that serve a 404.html
+ * file (GitHub Pages and Vercel do) use it automatically.
  */
 import { Image } from 'astro:assets';
 import logo from '../assets/brand/conpriquo-solutions-logo.png';
 import Base from '../layouts/Base.astro';
-import { company } from '../data/site';
-
-const home = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+import { company, pages } from '../data/site';
+import { href } from '../lib/url';
 ---
 
 <Base title="Page not found | ConPriQuo" description="This page does not exist on the ConPriQuo Solutions website." path="/404" noindex>
   <header class="lost-header theme-light">
     <div class="wrap">
-      <a class="lost-header__logo" href={home} aria-label="ConPriQuo Solutions, homepage">
+      <a class="lost-header__logo" href={href('/')} aria-label="ConPriQuo Solutions, home">
         <Image src={logo} alt="ConPriQuo Solutions" widths={[176, 352]} sizes="176px" loading="eager" format="png" />
       </a>
     </div>
   </header>
   <main class="lost wrap" id="main">
-    <p class="tag"><span>Page not found</span></p>
+    <p class="tag"><b>Page not found</b></p>
     <h1 class="lost__title">This page is not here.</h1>
-    <p class="lead lost__lead">
-      The address may be mistyped, or the page may not be built yet. The homepage has everything published so far.
-    </p>
+    <p class="lead lost__lead">The address may be mistyped, or the page may have moved. These are the places to start.</p>
     <div class="lost__actions">
-      <a class="btn btn--accent" href={home}>Go to the homepage</a>
-      <a class="btn btn--line" href={`mailto:${company.email}`}>Email us</a>
+      <a class="btn btn--accent" href={href('/')}>Go to the home page</a>
+      <a class="btn btn--line" href={href(pages.services.path)}>See the services</a>
+      <a class="btn btn--line" href={company.mailto}>Email us</a>
     </div>
   </main>
 </Base>

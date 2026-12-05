@@ -1,0 +1,364 @@
+---
+import Page from '../../layouts/Page.astro';
+import Masthead from '../../components/Masthead.astro';
+import SubNav from '../../components/SubNav.astro';
+import Figure from '../../components/Figure.astro';
+import Ledger from '../../components/Ledger.astro';
+import Process from '../../components/Process.astro';
+import Faq from '../../components/Faq.astro';
+import IntentRows from '../../components/IntentRows.astro';
+import Closing from '../../components/Closing.astro';
+import RequirementSheet from '../../components/figures/RequirementSheet.astro';
+import { company, pages } from '../../data/site';
+import { href } from '../../lib/url';
+
+// The moments a buyer recognizes, in their own voice. Generic on purpose: they describe
+// situations, not clients.
+const moments = [
+  'The project ramps up next month, and there is no time to run a hiring search.',
+  'We need one niche skill, and nobody on the team has it.',
+  'The resumes from our vendor do not match the must-haves we gave them.',
+];
+
+// The two names, explained in general terms. Nothing here says what ConPriQuo's contracts
+// contain: the commercial terms are agreed with each client in the first step of a shortlist.
+const ways = [
+  {
+    label: 'Way 1',
+    name: 'Contract staffing',
+    text: 'A contractor is engaged for a defined piece of work or for a defined period, such as a release, a ramp-up or one phase of a project. The work has a clear start and a clear end.',
+    suits: 'Work with a defined scope or a known end date.',
+  },
+  {
+    label: 'Way 2',
+    name: 'Staff augmentation',
+    text: 'Specialists join your existing team and work as part of it, under your direction. You set the priorities and review the work, as you would for your own people.',
+    suits: 'A team that already exists and has a gap in skills or in capacity.',
+  },
+];
+
+// The four groups of the staffing practice, as the company describes them, each with a plain
+// explanation of the kind of role it names.
+const groups = [
+  {
+    name: 'Enterprise applications',
+    text: 'Oracle, Salesforce, ERP and CRM technical or functional specialists. Technical specialists build, configure and integrate the system. Functional specialists work out how it should support the business process.',
+    page: 'cpqConsultants',
+    go: 'Oracle CPQ consultants and BML developers',
+  },
+  {
+    name: 'Engineering and integration',
+    text: 'Application developers, middleware specialists, API engineers and testers. Middleware and APIs carry data between systems, and testers check that the pieces work together.',
+  },
+  {
+    name: 'Cloud, data and operations',
+    text: 'Cloud and DevOps engineers, data specialists and production support talent. Production support keeps a live system running and finds the cause when something breaks.',
+  },
+  {
+    name: 'Project ramp-ups',
+    text: 'When a project needs to add people, we prioritize skill fit, availability and start dates when building the shortlist.',
+  },
+] as const;
+
+// What each line of the requirement sheet is for. The numbers match the sheet in Figure 1.
+const agreed = [
+  {
+    name: 'Mandatory skills',
+    text: 'The skills a person must have for the role to work. Every candidate is screened against them, so the list stays short.',
+  },
+  {
+    name: 'Role scope',
+    text: 'What the person will do, and what they will not. A clear scope is how a good match is told from a near miss.',
+  },
+  { name: 'Location', text: 'Where the person works, and any hours that have to overlap with your team.' },
+  { name: 'Start date', text: 'When the person needs to start. Each candidate’s availability is confirmed against it.' },
+  {
+    name: 'Commercial terms',
+    text: 'How the engagement is paid for, and for how long. Agreed in the first step, so the later steps start from settled terms.',
+  },
+];
+
+// The four steps of a shortlist, as the company describes them.
+const shortlist = [
+  { name: 'Align', text: 'Agree mandatory skills, role scope, location, start date and commercial terms.' },
+  { name: 'Source', text: 'Search for people with relevant project experience and confirm their interest and availability.' },
+  { name: 'Screen', text: 'Assess hands-on experience against the must-haves and flag gaps to verify in interviews.' },
+  { name: 'Coordinate', text: 'Share a focused shortlist and coordinate interviews, feedback and onboarding.' },
+];
+
+const faq = [
+  {
+    q: 'What is the difference between contract staffing and staff augmentation?',
+    a: 'In contract staffing, a contractor is engaged for a defined piece of work or period. In staff augmentation, specialists join your existing team and work under your direction. The names overlap in everyday use, so we agree which one you mean, with the commercial terms, before the search starts.',
+  },
+  {
+    q: 'How is a shortlist built?',
+    a: 'In four steps. Align: we agree mandatory skills, role scope, location, start date and commercial terms. Source: we search for candidates with relevant project experience and confirm their interest and availability. Screen: we assess hands-on experience against the must-haves and flag gaps to verify in interviews. Coordinate: we share a focused shortlist and coordinate interviews, feedback and onboarding.',
+  },
+  {
+    q: 'What does must-have mean?',
+    a: 'A must-have is a skill the role cannot work without, as opposed to one that would only be helpful. We agree the must-haves with you before the search, screen each candidate’s hands-on experience against them, and flag any gap for you to verify in interviews.',
+  },
+  {
+    q: 'What do you need from us to start?',
+    a: 'The skills the role must have, what the person will do, where they will work, when they should start and the commercial terms. A short project brief or a list of skills is enough to begin. We agree the rest with you before we search.',
+  },
+  {
+    q: 'Can you place people outside Oracle CPQ?',
+    a: 'Yes. Our staffing covers enterprise applications (Oracle, Salesforce, ERP and CRM specialists), engineering and integration (application developers, middleware specialists, API engineers and testers), and cloud, data and operations (cloud and DevOps engineers, data specialists and production support talent).',
+  },
+];
+---
+
+<Page
+  page="staff"
+  schema={{
+    faq,
+    service: {
+      name: 'Specialized IT staffing',
+      serviceType: 'Contract staffing and staff augmentation',
+      description:
+        'Contract staffing and staff augmentation of technical and functional specialists for enterprise applications, engineering and integration, and cloud, data and operations. Candidates are shortlisted in four steps: align, source, screen, coordinate.',
+    },
+  }}
+>
+  <Masthead
+    page="staff"
+    tag="IT Staffing"
+    title={['IT contract staffing', { light: 'and staff augmentation.' }]}
+    lead="We add technical and functional specialists to your delivery work, as contract staff or as part of your own team. Share the skills you need, and we build a shortlist against them."
+    glance={{
+      rows: [
+        ['Two ways to add people', 'Contract staffing and staff augmentation'],
+        ['Specialists', 'Technical and functional, across enterprise platforms and IT skill sets'],
+        ['Where they come from', 'Enterprise applications; engineering and integration; cloud, data and operations'],
+        ['What you receive', 'A focused shortlist, with interviews, feedback and onboarding coordinated'],
+      ],
+    }}
+  >
+    <a slot="actions" class="btn btn--accent" href={company.mailto} data-enquiry data-enquiry-service={pages.staff.service}>
+      Request IT specialists
+    </a>
+    <a slot="actions" class="go" href={href(pages.cpqConsultants.path)}><span>See Oracle CPQ consultants</span></a>
+  </Masthead>
+
+  <SubNav label="IT Staffing pages" items={['staff', 'cpqConsultants']} current="staff" />
+
+  <section class="section" aria-labelledby="moments-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>In your words</b></p>
+          <h2 class="h2" id="moments-title">When the work is ready and the people are not.</h2>
+        </div>
+        <p class="lead">
+          These are the moments that lead teams to add specialists. Each one starts the same way, with a plain list of the
+          skills the work needs.
+        </p>
+      </div>
+      <ul class="situations">
+        {moments.map((moment) => <li>{moment}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="ways-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>How people join</b></p>
+          <h2 class="h2" id="ways-title">Two ways to add people.</h2>
+        </div>
+        <p class="lead">
+          The two names are often used for the same thing. In plain terms, they differ in how the work is organized.
+        </p>
+      </div>
+      <div class="ways">
+        {
+          ways.map((way) => (
+            <article class="way">
+              <p class="label">{way.label}</p>
+              <h3 class="way__name">{way.name}</h3>
+              <p class="way__text">{way.text}</p>
+              <dl>
+                <div>
+                  <dt>Suits</dt>
+                  <dd>{way.suits}</dd>
+                </div>
+              </dl>
+            </article>
+          ))
+        }
+      </div>
+      <p class="ways__note">
+        Whichever you choose, the role scope, start date and commercial terms are agreed with you before the search starts.
+        If you are not sure which one fits, describe the work when you contact us and we will help you choose.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="groups-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Specialists</b></p>
+          <h2 class="h2" id="groups-title">Where the specialists come from.</h2>
+        </div>
+        <p class="lead">
+          Four groups, from enterprise applications to cloud and operations. Staffing covers technical and functional
+          roles across the platforms and skill sets your delivery depends on.
+        </p>
+      </div>
+      <Ledger rows={groups} />
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="align-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Step 1: Align</b></p>
+          <h2 class="h2" id="align-title">What we agree before we search.</h2>
+        </div>
+        <p class="lead">
+          Every shortlist starts from a requirement sheet. Five things are written down and agreed with you first, because
+          every later step is judged against them.
+        </p>
+      </div>
+      <div class="split">
+        <Figure label="Figure 1" caption="What we agree before we search. The values are examples.">
+          <RequirementSheet />
+        </Figure>
+        <ol class="legend legend--roomy" aria-label="What each line of the requirement sheet is for">
+          {
+            agreed.map((item) => (
+              <li>
+                <strong>{item.name}</strong>
+                <p>{item.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="shortlist-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Four steps</b></p>
+          <h2 class="h2" id="shortlist-title">From a requirement sheet to a shortlist.</h2>
+        </div>
+        <p class="lead">
+          The sheet is the reference for everything after it. Candidates are sourced, screened and put forward against it.
+        </p>
+      </div>
+      <Process label="How a shortlist is built" steps={shortlist} />
+      <a class="go section__go" href={href(pages.howWeWork.path)}><span>See how we work, in full</span></a>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="related-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Oracle CPQ</b></p>
+          <h2 class="h2" id="related-title">One kind of role has its own page.</h2>
+        </div>
+        <p class="lead">
+          Oracle CPQ consultants and BML developers need specific skills: configuration modeling, BML scripting, pricing
+          logic, integration and support. That page shows how a CPQ requirement is written.
+        </p>
+      </div>
+      <IntentRows keys={['cpqConsultants']} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap"><Faq title="Questions about IT staffing" items={faq} /></div>
+  </section>
+
+  <Closing
+    tone="magenta"
+    title="Share the skills your team needs."
+    lead="A few lines are enough to start: the role, the must-have skills and when the person should begin."
+    label="Request IT specialists"
+    secondary={{ label: 'Request a CPQ consultant', service: pages.cpqConsultants.service }}
+    service={pages.staff.service}
+  />
+</Page>
+
+<style>
+  .section__go {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  /* ---- two ways to add people: two statements under one heavy rule ---- */
+  .ways {
+    display: grid;
+    gap: clamp(2.25rem, 4vw, 4rem);
+    border-top: 2px solid var(--ink);
+    padding-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  @media (min-width: 52rem) {
+    .ways {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .way {
+    display: grid;
+    gap: 1.1rem;
+    align-content: start;
+  }
+
+  .way__name {
+    font-size: clamp(2rem, 1.1rem + 3vw, 3.4rem);
+    font-weight: 640;
+    font-stretch: 112%;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+  }
+
+  .way__text {
+    max-width: 30em;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  .way dl {
+    max-width: 30em;
+    border-top: 1px solid var(--hair);
+  }
+
+  .way dl > div {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .way dt {
+    font-family: var(--font-mono);
+    font-size: var(--step-label);
+    font-stretch: 96%;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .way dd {
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+
+  .ways__note {
+    max-width: 40em;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+</style>

@@ -1,0 +1,140 @@
+---
+import Page from '../../layouts/Page.astro';
+import Masthead from '../../components/Masthead.astro';
+import Figure from '../../components/Figure.astro';
+import Ledger from '../../components/Ledger.astro';
+import Process from '../../components/Process.astro';
+import Faq from '../../components/Faq.astro';
+import Closing from '../../components/Closing.astro';
+import PhaseGates from '../../components/figures/PhaseGates.astro';
+import ShortlistFlow from '../../components/figures/ShortlistFlow.astro';
+import { company } from '../../data/site';
+
+const shortlist = [
+  { name: 'Align', text: 'Agree mandatory skills, role scope, location, start date and commercial terms.' },
+  { name: 'Source', text: 'Search for people with relevant project experience and confirm their interest and availability.' },
+  { name: 'Screen', text: 'Assess hands-on experience against the must-haves and flag gaps to verify in interviews.' },
+  { name: 'Coordinate', text: 'Share a focused shortlist and coordinate interviews, feedback and onboarding.' },
+];
+
+const faq = [
+  {
+    q: 'How long does a project take?',
+    a: 'It depends on the scope. Discover is where goals, scope and system dependencies are confirmed, before design and build begin.',
+  },
+  {
+    q: 'Who accepts the work?',
+    a: 'Acceptance criteria are agreed with you at the start of each workstream, and user acceptance is part of Test and release.',
+  },
+  {
+    q: 'What do you need from us to start a shortlist?',
+    a: 'The mandatory skills, the scope of the role, the location, the start date and the commercial terms. If you are not sure of all five, we agree them with you in the Align step.',
+  },
+  {
+    q: 'Do you stay involved after launch?',
+    a: 'Post-launch ownership is agreed at Handover. For Oracle CPQ, ConPriQuo also offers support after launch: troubleshooting production issues, tuning performance and releasing enhancements.',
+  },
+];
+---
+
+<Page page="howWeWork" schema={{ faq }}>
+  <Masthead
+    page="howWeWork"
+    tag="How we work"
+    title={['How we deliver', { light: 'projects and shortlists.' }]}
+    lead="A project agrees deliverables and acceptance criteria at the start of each workstream. A shortlist starts from the must-have skills, and gaps are flagged for the interview."
+    glance={{
+      rows: [
+        ['Projects', 'Four phases: Discover, Design and build, Test and release, Handover'],
+        ['Shortlists', 'Four steps: Align, Source, Screen, Coordinate'],
+        ['Agreed with you', 'Deliverables, acceptance criteria, must-have skills, start dates and commercial terms'],
+      ],
+    }}
+  >
+    <a slot="actions" class="btn btn--accent" href={company.mailto} data-enquiry>Discuss a project</a>
+  </Masthead>
+
+  <section class="section" aria-labelledby="project-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>A project to deliver</b></p>
+          <h2 class="h2" id="project-title">Four phases, each ending with something you can check.</h2>
+        </div>
+        <p class="lead">
+          Deliverables and acceptance criteria are agreed at the start of each workstream, so the check at the end is
+          against something you have already seen.
+        </p>
+      </div>
+      <Figure label="Figure 1" caption="The four phases of a project, and what each one ends with.">
+        <PhaseGates />
+      </Figure>
+    </div>
+  </section>
+
+  <section class="section section--deep accent-staff" aria-labelledby="shortlist-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>A role to fill</b></p>
+          <h2 class="h2" id="shortlist-title">Four steps from requirement to shortlist.</h2>
+        </div>
+        <p class="lead">
+          Skill fit, availability and start dates come first. Gaps against the must-haves are flagged, so the interview
+          can check them.
+        </p>
+      </div>
+      <Figure label="Figure 2" caption="The four steps of a shortlist. An illustration: the number of candidates at each step varies with the role.">
+        <ShortlistFlow />
+        <Process label="How a shortlist is built" steps={shortlist} flush />
+      </Figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="same-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Habits</b></p>
+          <h2 class="h2" id="same-title">Three habits behind the work.</h2>
+        </div>
+        <p class="lead">Each one is described on the page where it applies.</p>
+      </div>
+      <Ledger
+        rows={[
+          {
+            name: 'Agree before building',
+            text: 'Deliverables and acceptance criteria are agreed at the start of each workstream, and the cutover plan is agreed before release.',
+            page: 'cpqImplementation',
+            go: 'See it in an Oracle CPQ implementation',
+          },
+          {
+            name: 'Name the gaps',
+            text: 'Where a candidate falls short of a must-have, the gap is flagged so it can be verified in interviews, not discovered later.',
+            page: 'cpqConsultants',
+            go: 'See it in a CPQ consultant search',
+          },
+          {
+            name: 'Hand over cleanly',
+            text: 'The solution is documented, users or support teams are trained and post-launch ownership is agreed.',
+            page: 'cpqSupport',
+            go: 'What support after launch covers',
+          },
+        ]}
+      />
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="faq-title">
+    <div class="wrap">
+      <Faq title="Questions about how we work." items={faq} />
+    </div>
+  </section>
+
+  <Closing
+    tone="magenta"
+    title="Start with a brief or a requirement."
+    lead="A project starts in Discover and a search starts in Align. Either way, the first step is to tell us what you need."
+    secondary={{ label: 'Request specialists', service: 'Contract specialists: Oracle CX, Salesforce, ERP or CRM' }}
+  />
+</Page>

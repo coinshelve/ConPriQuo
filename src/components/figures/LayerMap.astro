@@ -1,0 +1,395 @@
+---
+/**
+ * Which part of a quote each published engagement covers. A quote is made of five layers
+ * (the same five the Home page lists); the engagements are also described by two things that
+ * run across the layers, integrations and the quote workflow. For every layer, and for each
+ * engagement, the table says either "Published", with the phrase from the company's own
+ * published wording that falls under that layer, or "Not published".
+ *
+ * Nothing is inferred. A layer is marked published only where a published phrase names it,
+ * and the phrase is shown. A layer the published wording does not mention says so, which is
+ * not a statement that the work was or was not done. Built as a real table, in HTML, so that
+ * every word is text and so that each row can fold for a phone.
+ */
+interface Cell {
+  /** The published phrase that falls under this layer. Absent when nothing is published. */
+  says?: string;
+}
+
+interface Row {
+  name: string;
+  note: string;
+  proall: Cell;
+  fuchs: Cell;
+}
+
+const none: Cell = {};
+const says = (text: string): Cell => ({ says: text });
+
+const stack: Row[] = [
+  {
+    name: 'Product model',
+    note: 'The attributes and options of what is sold, and the bill of materials each choice produces.',
+    proall: none,
+    fuchs: none,
+  },
+  {
+    name: 'Rules',
+    note: 'Constraints that stop combinations that cannot be built, and recommendations that guide the choice.',
+    proall: none,
+    fuchs: says('product rules'),
+  },
+  {
+    name: 'Pricing',
+    note: 'How prices and discounts are calculated.',
+    proall: says('automated pricing'),
+    fuchs: says('dynamic pricing'),
+  },
+  {
+    name: 'Approvals',
+    note: 'Who has to agree to a price or a term, and in what order.',
+    proall: none,
+    fuchs: none,
+  },
+  {
+    name: 'Quote document',
+    note: 'The offer the customer receives, built from the layers beneath it.',
+    proall: none,
+    fuchs: none,
+  },
+];
+
+const across: Row[] = [
+  {
+    name: 'Integrations',
+    note: 'Connections from CPQ to other systems.',
+    proall: says('system integrations'),
+    fuchs: none,
+  },
+  {
+    name: 'Quote workflow',
+    note: 'How a quote is created, tracked and sent.',
+    proall: says('quoting workflows'),
+    fuchs: says('quote management'),
+  },
+];
+
+const groups = [
+  { label: '', marks: ['1', '2', '3', '4', '5'], rows: stack },
+  { label: 'Across the layers', marks: ['A', 'B'], rows: across },
+];
+
+const clients = [
+  { id: 'proall', name: 'Terex ProAll', kind: 'Oracle CPQ rollout' },
+  { id: 'fuchs', name: 'Terex Fuchs', kind: 'Oracle CPQ implementation' },
+] as const;
+---
+
+<div class="map">
+  <table class="map__table" role="table">
+    <caption class="visually-hidden">
+      The five layers of a quote and two things that run across them, with the published wording for Terex ProAll and
+      for Terex Fuchs that falls under each, or a note that nothing is published
+    </caption>
+    <thead role="rowgroup">
+      <tr role="row">
+        <th role="columnheader" scope="col" class="map__corner">Layer of a quote</th>
+        {
+          clients.map((client) => (
+            <th role="columnheader" scope="col" class="map__client">
+              <span class="map__who">{client.name}</span>
+              <span class="map__kind">{client.kind}</span>
+            </th>
+          ))
+        }
+      </tr>
+    </thead>
+    {
+      groups.map((group) => (
+        <tbody role="rowgroup">
+          {group.label && (
+            <tr role="row" class="map__grouprow">
+              <td role="cell" colspan="3" class="map__group">
+                {group.label}
+              </td>
+            </tr>
+          )}
+          {group.rows.map((row, index) => (
+            <tr role="row">
+              <th role="rowheader" scope="row" class="map__layer">
+                <span class="map__layer-in">
+                  <span class="map__n" aria-hidden="true">
+                    {group.marks[index]}
+                  </span>
+                  <span class="map__text">
+                    <strong>{row.name}</strong>
+                    <span>{row.note}</span>
+                  </span>
+                </span>
+              </th>
+              {clients.map((client) => {
+                const cell = row[client.id];
+                return (
+                  <td role="cell" data-label={client.name} class:list={['map__cell', cell.says && 'is-published']}>
+                    <span class="state">
+                      <i class="state__bar" aria-hidden="true" />
+                      <b class="state__word">{cell.says ? 'Published' : 'Not published'}</b>
+                    </span>
+                    {cell.says && <span class="state__says">&ldquo;{cell.says}&rdquo;</span>}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      ))
+    }
+  </table>
+</div>
+
+<style>
+  .map {
+    padding-bottom: 0.3rem;
+  }
+
+  .map__table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .map__corner,
+  .map__kind,
+  .map__group,
+  .state__word {
+    font-family: var(--font-mono);
+    font-size: var(--step-label);
+    font-stretch: 96%;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    line-height: 1.35;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .map__corner,
+  .map__client {
+    padding: 0 1.25rem 0.95rem;
+    border-bottom: 2px solid var(--ink);
+    vertical-align: bottom;
+  }
+
+  .map__corner {
+    padding-left: 0;
+  }
+
+  .map__who {
+    display: block;
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.7rem);
+    font-weight: 620;
+    font-stretch: 108%;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .map__kind {
+    display: block;
+    margin-top: 0.35rem;
+  }
+
+  .map__group {
+    padding: 2rem 0 0.7rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .map__layer {
+    width: 36%;
+    padding: 1.1rem 1.25rem 1.1rem 0;
+    border-bottom: 1px solid var(--hair);
+    font-weight: 400;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .map__layer-in {
+    display: flex;
+    gap: 0.95rem;
+    align-items: flex-start;
+  }
+
+  /* A layer's number, as in the list on the Home page; the two that run across are lettered. */
+  .map__n {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    margin-top: 0.05rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+  }
+
+  .map__text strong {
+    display: block;
+    font-size: 1.15rem;
+    font-weight: 600;
+    font-stretch: 106%;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  .map__text span {
+    display: block;
+    margin-top: 0.25rem;
+    max-width: 26em;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: var(--ink-3);
+    text-wrap: pretty;
+  }
+
+  .map__cell {
+    padding: 1.1rem 1.25rem;
+    border-bottom: 1px solid var(--hair);
+    border-left: 1px solid var(--hair);
+    vertical-align: top;
+  }
+
+  .map__cell.is-published {
+    background: var(--wash);
+  }
+
+  /* The state of a cell: the logo's bar, filled when something is published and empty when not.
+     The word is always shown beside the bar, so an empty bar is never left to be guessed at. */
+  .state {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .state__bar {
+    flex: none;
+    width: 1.7rem;
+    height: 0.5rem;
+    border: 1.5px solid var(--hair-strong);
+    border-radius: 0.5rem;
+  }
+
+  .is-published .state__bar {
+    background: var(--magenta);
+    border-color: var(--magenta);
+  }
+
+  .is-published .state__word {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .state__says {
+    display: block;
+    margin-top: 0.55rem;
+    font-size: 1.12rem;
+    font-weight: 540;
+    font-stretch: 104%;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+
+  /* On a phone each layer folds: its name and note on top, then one line for each engagement,
+     with the engagement named at the left. */
+  @media (max-width: 47.99rem) {
+    .map__table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* Stacked as blocks, so that no heading is wider than the 1px box that hides them. */
+    .map__table thead tr,
+    .map__table thead th {
+      display: block;
+    }
+
+    .map__table,
+    .map__table tbody {
+      display: block;
+    }
+
+    .map__table tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 1rem;
+      border-bottom: 1px solid var(--hair);
+    }
+
+    .map__table tbody:first-of-type tr:first-child {
+      border-top: 2px solid var(--ink);
+    }
+
+    .map__table tbody .map__grouprow {
+      display: block;
+      padding-block: 0;
+      border-bottom: 0;
+    }
+
+    .map__group {
+      display: block;
+      padding: 2rem 0 0.7rem;
+    }
+
+    .map__layer {
+      display: block;
+      width: auto;
+      padding: 0 0 0.8rem;
+      border-bottom: 0;
+    }
+
+    .map__cell {
+      display: grid;
+      grid-template-columns: 6.9rem minmax(0, 1fr);
+      column-gap: 0.9rem;
+      align-items: baseline;
+      padding: 0.75rem 0.8rem;
+      border-bottom: 0;
+      border-left: 0;
+    }
+
+    .map__cell + .map__cell {
+      margin-top: 0.35rem;
+    }
+
+    .map__cell::before {
+      content: attr(data-label);
+      grid-row: 1 / span 2;
+      font-family: var(--font-mono);
+      font-size: var(--step-label);
+      font-stretch: 96%;
+      font-weight: 500;
+      letter-spacing: 0.09em;
+      line-height: 1.35;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .state__says {
+      margin-top: 0.4rem;
+      font-size: 1.05rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .is-published .state__bar {
+      background: Highlight;
+      border-color: Highlight;
+      forced-color-adjust: none;
+    }
+  }
+</style>

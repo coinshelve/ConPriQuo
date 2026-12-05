@@ -1,0 +1,296 @@
+---
+import Page from '../../layouts/Page.astro';
+import Masthead from '../../components/Masthead.astro';
+import SubNav from '../../components/SubNav.astro';
+import Figure from '../../components/Figure.astro';
+import Ledger from '../../components/Ledger.astro';
+import Process from '../../components/Process.astro';
+import Faq from '../../components/Faq.astro';
+import IntentRows from '../../components/IntentRows.astro';
+import Closing from '../../components/Closing.astro';
+import SkillGrid from '../../components/figures/SkillGrid.astro';
+import { company, pages } from '../../data/site';
+import { href } from '../../lib/url';
+
+// The moments a buyer recognizes, in their own voice. Generic on purpose: they describe
+// situations, not clients.
+const moments = [
+  'Our CPQ release is booked, and we are one person short who knows BML.',
+  'The one developer who understands our pricing rules is moving on.',
+  'We run the project ourselves and need a consultant, not a whole team.',
+  'Every resume says Oracle CPQ, and none says what the person actually built.',
+];
+
+// The roles, described by the work they do in Oracle CPQ. BML and BMQL are explained as the
+// product's own scripting and query languages; nothing here says how many people the
+// company has placed or for how long.
+const roles = [
+  {
+    name: 'Oracle CPQ consultant',
+    text: [
+      'Works with your team on the configuration and commerce side of Oracle CPQ: product models with attributes and options, rules, guided selling, pricing and discount logic, approvals and quote documents.',
+      'Some requests lean toward integration with a CRM or an ERP, or toward supporting a system that is already live. The requirement says which.',
+    ],
+  },
+  {
+    name: 'BML developer',
+    text: 'Writes and maintains BML, the scripting language of Oracle CPQ used for pricing, validation and workflow logic, and BMQL, its query language for data tables. The work is usually a change to how a price is calculated, how a quote is checked or how it moves through a workflow.',
+  },
+  {
+    name: 'Oracle, Salesforce, ERP and CRM specialists',
+    text: 'Technical and functional specialists across Oracle, Salesforce, ERP and CRM are placed as well, beyond the CPQ area.',
+    page: 'staff',
+    go: 'See all IT staffing',
+  },
+] as const;
+
+// What the three columns of the grid in Figure 1 mean.
+const levels = [
+  {
+    name: 'Must have',
+    text: 'A skill the person must bring for the role to work. Candidates are screened against these first, and any gap is flagged for you to verify in interviews.',
+  },
+  { name: 'Helpful', text: 'A skill that improves a match but would not rule a candidate out on its own.' },
+  { name: 'Not needed', text: 'A skill the work does not touch. Saying so keeps it out of the search.' },
+];
+
+// The four steps of a shortlist, as the company describes them.
+const shortlist = [
+  { name: 'Align', text: 'Agree mandatory skills, role scope, location, start date and commercial terms.' },
+  { name: 'Source', text: 'Search for people with relevant project experience and confirm their interest and availability.' },
+  { name: 'Screen', text: 'Assess hands-on experience against the must-haves and flag gaps to verify in interviews.' },
+  { name: 'Coordinate', text: 'Share a focused shortlist and coordinate interviews, feedback and onboarding.' },
+];
+
+const faq = [
+  {
+    q: 'How should I describe the Oracle CPQ role I need?',
+    a: 'List the skill areas the work touches: configuration modeling, BML scripting, pricing and discounting logic, integration with CRM or ERP, and production support. Mark each one as a must-have, helpful or not needed. Add what the person will build or fix and when they should start.',
+  },
+  {
+    q: 'Is this contract staffing or staff augmentation?',
+    a: 'Either. Contract staffing engages a consultant for a defined piece of work or period. Staff augmentation adds the consultant to your team, working under your direction. We agree which one fits, together with the commercial terms, in the first step of the shortlist.',
+  },
+  {
+    q: 'What do you need from us to start?',
+    a: 'The must-have skills, the scope of the role, the location, the start date and the commercial terms. A short description of the project and the systems involved is enough to begin. We agree the rest with you before we search.',
+  },
+  {
+    q: 'Do you place consultants on projects you are not running?',
+    a: 'Yes. Bringing a skill requirement to fill is one of the two ways to work with us, and the project stays yours. The consultant joins your team or your workstream.',
+  },
+  {
+    q: 'Do you place people for Oracle CX or Salesforce as well?',
+    a: 'Yes. Technical and functional specialists across Oracle, Salesforce, ERP and CRM are part of our staffing, along with engineering, integration, cloud, data and operations roles. The IT staffing page lists the four groups we place.',
+  },
+];
+---
+
+<Page
+  page="cpqConsultants"
+  schema={{
+    trail: ['staff'],
+    faq,
+    service: {
+      name: 'Oracle CPQ consultants and BML developers',
+      serviceType: 'Contract staffing and staff augmentation for Oracle CPQ',
+      description:
+        'Oracle CPQ consultants and BML developers on contract or added to an existing team. The must-have skills are agreed first, then candidates are sourced, screened and shortlisted against them.',
+    },
+  }}
+>
+  <Masthead
+    page="cpqConsultants"
+    trail={['staff']}
+    tag="IT Staffing"
+    title={['Hire Oracle CPQ consultants', { light: 'and BML developers.' }]}
+    lead="We source Oracle CPQ consultants and BML developers on contract, or to join your own team. You give us the must-have skills, and we search, screen and shortlist against them."
+    glance={{
+      rows: [
+        ['Roles', 'Oracle CPQ consultant and BML developer'],
+        ['Also placed', 'Technical and functional specialists across Oracle, Salesforce, ERP and CRM'],
+        ['Ways to engage', 'Contract staffing or staff augmentation'],
+        ['Starts with', 'Your must-have skills, agreed before the search'],
+      ],
+    }}
+  >
+    <a slot="actions" class="btn btn--accent" href={company.mailto} data-enquiry data-enquiry-service={pages.cpqConsultants.service}>
+      Request a CPQ consultant
+    </a>
+    <a slot="actions" class="go" href={href(pages.staff.path)}><span>See how IT staffing works</span></a>
+  </Masthead>
+
+  <SubNav label="IT Staffing pages" items={['staff', 'cpqConsultants']} current="cpqConsultants" />
+
+  <section class="section" aria-labelledby="moments-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>In your words</b></p>
+          <h2 class="h2" id="moments-title">When you are one CPQ skill short.</h2>
+        </div>
+        <p class="lead">You own the project and need a person, not a project partner. That is a staffing request.</p>
+      </div>
+      <ul class="situations">
+        {moments.map((moment) => <li>{moment}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="roles-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>The roles</b></p>
+          <h2 class="h2" id="roles-title">The roles you can request.</h2>
+        </div>
+        <p class="lead">Two roles for Oracle CPQ, and a line for everything else we place.</p>
+      </div>
+      <Ledger rows={roles} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="grid-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Describe the role</b></p>
+          <h2 class="h2" id="grid-title">Mark what the role needs, skill by skill.</h2>
+        </div>
+        <p class="lead">
+          A good requirement says which skills are must-haves, which are helpful and which are not needed. This grid is one
+          way to write it down. The marks are an example.
+        </p>
+      </div>
+      <div class="split">
+        <Figure label="Figure 1" caption="An example requirement. You set the marks; we search for the must-haves first.">
+          <SkillGrid />
+        </Figure>
+        <div class="stack">
+          <dl class="levels">
+            {
+              levels.map((level) => (
+                <div>
+                  <dt>{level.name}</dt>
+                  <dd>{level.text}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <p class="small">
+            In this example, the role is a BML developer for one pricing release. BML scripting and pricing logic are must-haves,
+            configuration modeling and integration are helpful, and production support is not needed.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="shortlist-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>How we shortlist</b></p>
+          <h2 class="h2" id="shortlist-title">From your requirement to a shortlist.</h2>
+        </div>
+        <p class="lead">
+          The same four steps apply to every role. For a CPQ role, the first step produces a grid like the one in Figure 1.
+        </p>
+      </div>
+      <Process label="How a shortlist is built" steps={shortlist} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="same-title">
+    <div class="wrap">
+      <div class="split split--even same">
+        <div class="stack">
+          <p class="tag"><b>Delivery and staffing</b></p>
+          <h2 class="h2" id="same-title">The same company delivers Oracle CPQ projects and screens for them.</h2>
+        </div>
+        <div class="stack">
+          <p class="body">
+            ConPriQuo delivers Oracle CPQ projects: implementations, integrations and support after launch. Two
+            engagements are published: Terex ProAll and Terex Fuchs.
+          </p>
+          <p class="body">
+            Because ConPriQuo also delivers Oracle CPQ projects, a candidate’s hands-on experience can be set against the
+            work an Oracle CPQ project involves: product models, BML pricing logic, approvals and integrations. Any gap
+            against your must-haves is flagged for you to verify in interviews.
+          </p>
+          <p class="actions same__links">
+            <a class="go" href={href(pages.caseStudies.path)}><span>Read the published work</span></a>
+            <a class="go" href={href(pages.cpq.path)}><span>See how we deliver Oracle CPQ projects</span></a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="project-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Delivery</b></p>
+          <h2 class="h2" id="project-title">Or hand over the whole project.</h2>
+        </div>
+        <p class="lead">
+          If you would rather have the work delivered than add people to it, these pages cover how a project runs and what it
+          includes.
+        </p>
+      </div>
+      <IntentRows keys={['cpqImplementation', 'cpqSupport']} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap"><Faq title="Questions about hiring a CPQ consultant" items={faq} /></div>
+  </section>
+
+  <Closing
+    title="Tell us which CPQ skills you are short of."
+    lead="Share the role, the must-have skills and when the person should start. A few lines are enough."
+    label="Request a CPQ consultant"
+    service={pages.cpqConsultants.service}
+  />
+</Page>
+
+<style>
+  /* ---- what the three levels of the grid mean ---- */
+  .levels {
+    border-top: 2px solid var(--ink);
+  }
+
+  .levels > div {
+    display: grid;
+    gap: 0.35rem;
+    padding: clamp(1rem, 2vw, 1.4rem) 0;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .levels dt {
+    font-size: var(--step-h3);
+    font-weight: 600;
+    font-stretch: 106%;
+    letter-spacing: -0.018em;
+    line-height: 1.15;
+  }
+
+  .levels dd {
+    max-width: 34em;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  /* ---- delivery and staffing from one company ---- */
+  .same .h2 {
+    max-width: 13em;
+  }
+
+  .same__links {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    margin-top: 0.4rem;
+  }
+</style>

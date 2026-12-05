@@ -1,0 +1,91 @@
+---
+/**
+ * Where ConPriQuo is, as a survey plate: a graticule with one crosshair on it, and the
+ * place, its coordinates and its time zone set beside it in the system voice. The
+ * coordinates are those of Belagavi, Karnataka, India (about 15.85 degrees north, 74.50
+ * degrees east); the time zone is India Standard Time, UTC+5:30. Both are public
+ * geography, not claims about the company.
+ */
+// Eleven lines each way, 0 to 400, so the grid is closed on every side.
+const lines = Array.from({ length: 11 }, (_, i) => i * 40);
+---
+
+<div class="plate">
+  <svg class="drawing plate__map" viewBox="0 0 400 400" role="img" aria-labelledby="plate-title plate-desc">
+    <title id="plate-title">A survey grid with a crosshair</title>
+    <desc id="plate-desc">A grid of fine lines with a crosshair near the middle, marking the location of Belagavi, India.</desc>
+    {lines.map((v) => <line class="ln ln--soft ln--thin" x1={v} y1="0" x2={v} y2="400" />)}
+    {lines.map((v) => <line class="ln ln--soft ln--thin" x1="0" y1={v} x2="400" y2={v} />)}
+    <line class="ln ln--accent ln--thin" x1="0" y1="200" x2="400" y2="200" />
+    <line class="ln ln--accent ln--thin" x1="240" y1="0" x2="240" y2="400" />
+    <circle class="ln ln--accent" cx="240" cy="200" r="34" fill="none" />
+    <circle class="fl fl--accent" cx="240" cy="200" r="10" />
+  </svg>
+
+  <dl class="plate__data">
+    <div>
+      <dt class="label">Place</dt>
+      <dd class="plate__place">Belagavi</dd>
+      <dd>Karnataka, India</dd>
+    </div>
+    <div>
+      <dt class="label">Coordinates</dt>
+      <dd class="mono plate__mono">15.85° N, 74.50° E</dd>
+    </div>
+    <div>
+      <dt class="label">Time zone</dt>
+      <dd class="mono plate__mono">India Standard Time, UTC+5:30</dd>
+    </div>
+  </dl>
+</div>
+
+<style>
+  .plate {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: center;
+  }
+
+  @media (min-width: 46rem) {
+    .plate {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    }
+  }
+
+  .plate__map {
+    max-width: 24rem;
+    margin-inline: auto;
+  }
+
+  .plate__data {
+    display: grid;
+  }
+
+  .plate__data > div {
+    display: grid;
+    gap: 0.3rem;
+    padding-block: 1.1rem;
+    border-top: 1px solid var(--hair);
+  }
+
+  .plate__data > div:first-child {
+    border-top: 2px solid var(--ink);
+  }
+
+  .plate__place {
+    font-size: clamp(2.2rem, 1.3rem + 3.4vw, 4rem);
+    font-weight: 640;
+    font-stretch: 112%;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+
+  .plate__data dd {
+    color: var(--ink-2);
+  }
+
+  .plate__mono {
+    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
+    color: var(--ink);
+  }
+</style>

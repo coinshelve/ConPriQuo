@@ -1,0 +1,455 @@
+---
+/**
+ * The life of one quote as a swimlane. Down the side are the five parties that act on it:
+ * the sales rep, the CPQ rules, an approver, the customer and the ERP. Along the top the
+ * eight statuses a quote passes through, each set in the lane of whoever sets it. A dashed
+ * loop shows a quote coming back to be revised.
+ *
+ * It is built in HTML and CSS because its words matter and so that it can turn vertical on
+ * a narrower screen. The statuses are an ordered list in reading order. The lane bands, the
+ * connectors and the loop are drawn by the stylesheet and are not read out: the page's
+ * legend explains the lanes and the loop, and its caption says that the statuses of a real
+ * quote are set per implementation.
+ */
+const lanes = ['Sales rep', 'CPQ rules', 'Approver', 'Customer', 'ERP'];
+const RULES = 1;
+
+// Every status in order, with the lane of whoever sets it. Each sits one column further
+// along than the one before, so the quote reads left to right and top to bottom.
+const flow = [
+  { name: 'Draft', lane: 0 },
+  { name: 'Configured', lane: 1 },
+  { name: 'Priced', lane: 1 },
+  { name: 'In approval', lane: 2 },
+  { name: 'Approved', lane: 2 },
+  { name: 'Sent', lane: 0 },
+  { name: 'Accepted', lane: 3 },
+  { name: 'Order', lane: 4 },
+];
+
+// Grid line 1 is the label column and grid row 1 is the loop, so a status in column i and
+// lane j sits at grid column i + 2 and grid row j + 2. The connector out of a status and
+// the arrowhead into the next one come from where the two sit relative to each other.
+const nodes = flow.map((step, index) => {
+  const next = flow[index + 1];
+  const prev = flow[index - 1];
+  const out = !next ? 'none' : next.lane === step.lane ? 'right' : next.lane > step.lane ? 'down' : 'up';
+  // The first status has no predecessor, but the revise loop comes back into its top edge.
+  const into = !prev ? 'top' : prev.lane === step.lane ? 'left' : prev.lane < step.lane ? 'top' : 'bottom';
+  return {
+    ...step,
+    col: index + 2,
+    row: step.lane + 2,
+    out,
+    into,
+    reach: next ? Math.abs(next.lane - step.lane) : 0,
+  };
+});
+
+// The loop runs from a sent quote back to the draft, across the top of the sales rep lane.
+const loop = {
+  from: nodes.find((node) => node.name === 'Draft')!.col,
+  to: nodes.find((node) => node.name === 'Sent')!.col,
+};
+const loopSpan = loop.to - loop.from + 1;
+---
+
+<div
+  class="life"
+  role="group"
+  aria-label="The life of one quote as a swimlane: eight statuses from draft to order, and who acts at each"
+>
+  <div class="life__board">
+    {
+      lanes.map((name, index) => (
+        <div
+          class:list={['lane', index === RULES && 'lane--rules', index % 2 === 0 && 'lane--odd', index === lanes.length - 1 && 'lane--last']}
+          style={`--row:${index + 2}`}
+          aria-hidden="true"
+        >
+          <span class="lane__label">
+            <i class="mk">{index + 1}</i>
+            {name}
+          </span>
+        </div>
+      ))
+    }
+
+    <ol class="life__nodes" role="list" aria-label="Statuses in order, and who acts at each">
+      {
+        nodes.map((node) => (
+          <li
+            class:list={['node', node.lane === RULES && 'node--rules', `in-${node.into}`, `out-${node.out}`]}
+            style={`--col:${node.col};--row:${node.row};--reach:${node.reach}`}
+          >
+            <b>{node.name}</b>
+            <span class="who">
+              <span class="visually-hidden">, </span>
+              <i class="mk" aria-hidden="true">{node.lane + 1}</i>
+              {lanes[node.lane]}
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="loop" style={`--from:${loop.from};--span:${loopSpan}`} aria-hidden="true">
+      <span class="loop__tag"><i class="mk">6</i>Revise</span>
+      <span class="loop__back">Back to Draft</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .life {
+    --label: 9.25rem;
+    --row-h: 4.4rem;
+    --node-h: 2.6rem;
+    --loop-h: 3rem;
+    --line: 1.5px;
+  }
+
+  /* A numbered circle, the same mark that the page's legend uses for each lane and for the loop. */
+  .mk {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: var(--line) solid var(--ink);
+    border-radius: 50%;
+    background: var(--ground-2);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-style: normal;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1;
+  }
+
+  .life__board {
+    display: grid;
+  }
+
+  .lane {
+    display: none;
+  }
+
+  /* ---- Narrow screens: the quote as a line of stations, the lane named beside each ---- */
+  @media (max-width: 71.99rem) {
+    .life__nodes {
+      position: relative;
+      display: grid;
+    }
+
+    .life__nodes::before {
+      content: '';
+      position: absolute;
+      left: 0.6rem;
+      top: 1.5rem;
+      bottom: 1.5rem;
+      width: 0.5rem;
+      border-radius: 0.5rem;
+      background: var(--hair-strong);
+    }
+
+    /* The lane sits in a fixed column, so the numbers line up down the right-hand side. */
+    .node {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.7rem minmax(0, 1fr) 7.5rem;
+      align-items: center;
+      column-gap: 0.85rem;
+      padding-block: 0.8rem;
+    }
+
+    .node::before {
+      content: '';
+      width: 1.2rem;
+      height: 1.2rem;
+      justify-self: center;
+      border: 3px solid var(--ink);
+      border-radius: 50%;
+      background: var(--ground-2);
+    }
+
+    /* The two statuses the rules set are marked in the page's accent. */
+    .node--rules::before {
+      border-color: var(--accent);
+    }
+
+    .node b {
+      font-size: 1.15rem;
+      font-weight: 620;
+      font-stretch: 104%;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+
+    /* Where there is room, the lane stays beside its status instead of at the far edge. */
+    @media (min-width: 40rem) {
+      .node {
+        grid-template-columns: 1.7rem 13rem minmax(0, 1fr);
+        column-gap: 1.25rem;
+      }
+    }
+
+    .who {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: var(--font-mono);
+      font-size: var(--step-label);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    /* On the narrowest phones the lane moves under its status, so that a longer status such
+       as "Configured" keeps its whole line. */
+    @media (max-width: 22.49rem) {
+      .life__nodes::before {
+        top: 2.2rem;
+        bottom: 2.2rem;
+      }
+
+      .node {
+        grid-template-columns: 1.7rem minmax(0, 1fr);
+        row-gap: 0.2rem;
+        padding-block: 0.7rem;
+      }
+
+      .node::before {
+        grid-row: 1 / span 2;
+      }
+
+      .node b,
+      .who {
+        grid-column: 2;
+      }
+
+      .who {
+        justify-self: start;
+      }
+    }
+
+    .loop {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem 1rem;
+      margin-top: 1.25rem;
+      padding: 0.85rem 1rem;
+      border: var(--line) dashed var(--ink);
+    }
+
+    .loop__tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 1.05rem;
+      font-weight: 620;
+      font-stretch: 104%;
+    }
+
+    .loop__back {
+      font-size: 0.95rem;
+      color: var(--ink-2);
+    }
+  }
+
+  /* ---- Wide screens: the swimlane. Eight status columns, five lanes and a row for the loop ---- */
+  @media (min-width: 72rem) {
+    .life__board {
+      grid-template-columns: var(--label) repeat(8, minmax(0, 1fr));
+      grid-template-rows: var(--loop-h) repeat(5, var(--row-h));
+    }
+
+    .life__nodes {
+      display: contents;
+    }
+
+    .lane {
+      position: relative;
+      display: flex;
+      align-items: center;
+      grid-column: 1 / -1;
+      grid-row: var(--row);
+      border-top: 1px solid var(--hair);
+    }
+
+    .lane--odd {
+      background: var(--wash);
+    }
+
+    .lane--last {
+      border-bottom: 1px solid var(--hair);
+    }
+
+    /* The lane of the CPQ rules carries the page's accent, as its two statuses do. */
+    .lane--rules::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      left: 0;
+      width: 0.3rem;
+      background: var(--accent);
+    }
+
+    .lane__label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      width: var(--label);
+      padding-left: 0.9rem;
+      font-family: var(--font-mono);
+      font-size: var(--step-label);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: var(--ink-2);
+    }
+
+    .node {
+      position: relative;
+      display: grid;
+      place-items: center;
+      grid-column: var(--col);
+      grid-row: var(--row);
+      align-self: center;
+      height: var(--node-h);
+      margin-inline: 0.5rem;
+      padding-inline: 0.25rem;
+      border: var(--line) solid var(--ink);
+      border-radius: 2px;
+      background: var(--raise);
+    }
+
+    .node--rules {
+      border-color: var(--accent);
+    }
+
+    .node b {
+      font-size: 0.88rem;
+      font-weight: 620;
+      font-stretch: 104%;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    /* The lane is named by the band behind the status; for assistive technology the status
+       still reads with it. */
+    .who {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .node::before,
+    .node::after {
+      content: '';
+      position: absolute;
+    }
+
+    /* Arrowheads: drawn on the status the line arrives at, touching its edge. */
+    .in-left::before {
+      top: 50%;
+      left: -8.5px;
+      border: 4.5px solid transparent;
+      border-left: 7px solid var(--ink);
+      border-right-width: 0;
+      transform: translateY(-50%);
+    }
+
+    .in-top::before {
+      top: -8.5px;
+      left: 50%;
+      border: 4.5px solid transparent;
+      border-top: 7px solid var(--ink);
+      border-bottom-width: 0;
+      transform: translateX(-50%);
+    }
+
+    .in-bottom::before {
+      bottom: -8.5px;
+      left: 50%;
+      border: 4.5px solid transparent;
+      border-bottom: 7px solid var(--ink);
+      border-top-width: 0;
+      transform: translateX(-50%);
+    }
+
+    /* Connectors: out of a status's right edge, straight on, or across to the next column
+       and then down or up to the edge of the status in its lane. */
+    .out-right::after {
+      top: calc(50% - 0.75px);
+      left: 100%;
+      width: calc(1rem + 3px);
+      border-top: var(--line) solid var(--ink);
+    }
+
+    .out-down::after,
+    .out-up::after {
+      left: 100%;
+      width: calc(50% + 1rem + 3.75px);
+      height: calc(var(--reach) * var(--row-h) - var(--node-h) / 2);
+      border-right: var(--line) solid var(--ink);
+    }
+
+    .out-down::after {
+      top: calc(50% - 0.75px);
+      border-top: var(--line) solid var(--ink);
+    }
+
+    .out-up::after {
+      bottom: calc(50% - 0.75px);
+      border-bottom: var(--line) solid var(--ink);
+    }
+
+    /* The loop: a dashed bracket over the sales rep lane, from the sent quote back to the
+       draft. Its sides drop to the top edges of the two statuses it joins. */
+    .loop {
+      position: relative;
+      display: block;
+      grid-column: var(--from) / span var(--span);
+      grid-row: 1;
+      align-self: stretch;
+      margin: 0.8rem calc(100% / (2 * var(--span))) calc((var(--node-h) - var(--row-h)) / 2);
+      border: var(--line) dashed var(--ink);
+      border-bottom: 0;
+      border-radius: 0.6rem 0.6rem 0 0;
+    }
+
+    .loop__tag {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding-inline: 0.7rem;
+      background: var(--ground-2);
+      font-size: 0.95rem;
+      font-weight: 620;
+      font-stretch: 104%;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+    }
+
+    .loop__back {
+      display: none;
+    }
+  }
+
+  @media (min-width: 90rem) {
+    .node b {
+      font-size: 1rem;
+    }
+  }
+</style>

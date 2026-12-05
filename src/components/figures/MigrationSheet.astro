@@ -1,0 +1,472 @@
+---
+/**
+ * A data migration plan, set out as a specification sheet in three columns: Map, Check and
+ * Cutover. A title block runs along the top, as on an engineering drawing, and the three
+ * columns read left to right in the order the work is done.
+ *
+ * Map is a small table of the records a company has and the Salesforce object each becomes.
+ * The objects are drawn as the tree they form: an account has contacts, opportunities and
+ * cases beneath it, and a lead stands alone until it is converted. That tree is also where
+ * the second column's orphan records come from. Check lists example data-quality checks.
+ * Cutover lists the steps that validate the load before go-live, as a short rail.
+ *
+ * It is plain HTML so that its words are real text and so that the three columns can stack
+ * on a narrow screen. Every line in it is an example, and the page's caption says so: a
+ * real plan is built from the customer's own data.
+ */
+const map = [
+  { source: 'Prospects', object: 'Lead', note: 'Stands alone until it is converted', child: false, rule: false },
+  { source: 'Companies', object: 'Account', note: 'A company you sell to', child: false, rule: true },
+  { source: 'People', object: 'Contact', note: 'Belongs to an account', child: true, rule: false },
+  { source: 'Deals', object: 'Opportunity', note: 'Belongs to an account', child: true, rule: false },
+  { source: 'Support tickets', object: 'Case', note: 'Belongs to an account and a contact', child: true, rule: false },
+];
+
+const checks = [
+  { name: 'Duplicates', text: 'Two accounts with the same name and address are found, then merged or flagged.' },
+  { name: 'Required fields', text: 'Every opportunity has an owner, a stage and a close date.' },
+  { name: 'Orphan records', text: 'A contact with no account, or a case with no contact, is listed for a decision.' },
+  { name: 'Format', text: 'Dates, phone numbers and country values are written one way.' },
+];
+
+const cutover = [
+  { name: 'Trial load', text: 'A copy of the data is loaded and compared with the source.' },
+  { name: 'Counts', text: 'The records loaded match the records in the source, object by object.' },
+  { name: 'Samples', text: 'A set of records is compared with the source, field by field.' },
+  { name: 'Scenarios', text: 'Users run key scenarios on the migrated data.' },
+  { name: 'Sign-off', text: 'The data owner approves the load, and the cutover plan runs.' },
+];
+---
+
+<div class="sheet" role="group" aria-label="An example data migration plan in three parts: map, check and cutover">
+  <dl class="sheet__title">
+    <div>
+      <dt>Plan</dt>
+      <dd>Data migration</dd>
+    </div>
+    <div>
+      <dt>From</dt>
+      <dd>Your current system</dd>
+    </div>
+    <div>
+      <dt>To</dt>
+      <dd>Salesforce</dd>
+    </div>
+  </dl>
+
+  <div class="sheet__parts">
+    <section class="part" aria-labelledby="migration-map">
+      <header class="part__head">
+        <span class="part__bar" aria-hidden="true"></span>
+        <h3 id="migration-map"><i class="mk" aria-hidden="true">1</i>Map</h3>
+        <p>Which source records become which Salesforce objects.</p>
+      </header>
+      <table class="map">
+        <thead>
+          <tr>
+            <th scope="col">Source record</th>
+            <th scope="col">Salesforce object</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            map.map((row, index) => (
+              <tr class:list={[row.child && 'child', row.child && !map[index + 1]?.child && 'last', row.rule && 'rule']}>
+                <td class="src">{row.source}</td>
+                <td class="obj">
+                  <b>{row.object}</b>
+                  <span>{row.note}</span>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section class="part" aria-labelledby="migration-check">
+      <header class="part__head">
+        <span class="part__bar" aria-hidden="true"></span>
+        <h3 id="migration-check"><i class="mk" aria-hidden="true">2</i>Check</h3>
+        <p>What is tested in the data, before it is loaded and after.</p>
+      </header>
+      <p class="colhead label">Example checks</p>
+      <ul class="checks">
+        {
+          checks.map((check) => (
+            <li>
+              <b>{check.name}</b>
+              <span>{check.text}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="part" aria-labelledby="migration-cutover">
+      <header class="part__head">
+        <span class="part__bar" aria-hidden="true"></span>
+        <h3 id="migration-cutover"><i class="mk" aria-hidden="true">3</i>Cutover</h3>
+        <p>How the load is validated before go-live.</p>
+      </header>
+      <p class="colhead label">Steps before go-live</p>
+      <ol class="cutover">
+        {
+          cutover.map((step) => (
+            <li>
+              <b>{step.name}</b>
+              <span>{step.text}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+  </div>
+</div>
+
+<style>
+  .sheet {
+    --pad: clamp(1.25rem, 2.2vw, 2rem);
+    --line: 1.5px;
+    display: grid;
+  }
+
+  /* The numbered circle: the same mark as the page's other figures. */
+  .mk {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.7rem;
+    height: 1.7rem;
+    border: var(--line) solid var(--ink);
+    border-radius: 50%;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  /* ---- The title block ---- */
+  .sheet__title {
+    display: grid;
+    border-bottom: 1px solid var(--hair-strong);
+  }
+
+  .sheet__title > div {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    padding-block: 0.7rem;
+    border-top: 1px solid var(--hair);
+  }
+
+  .sheet__title > div:first-child {
+    border-top: 0;
+  }
+
+  .sheet__title dt {
+    min-width: 3.4rem;
+    font-family: var(--font-mono);
+    font-size: var(--step-label);
+    font-stretch: 96%;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .sheet__title dd {
+    font-size: 1.05rem;
+    font-weight: 580;
+    font-stretch: 104%;
+    letter-spacing: -0.01em;
+  }
+
+  /* ---- The three parts ---- */
+  .sheet__parts {
+    display: grid;
+  }
+
+  .part {
+    display: grid;
+    align-content: start;
+    gap: 1.1rem;
+    padding-block: 1.75rem 0.5rem;
+    border-top: 1px solid var(--hair);
+  }
+
+  .sheet__parts > .part:first-child {
+    border-top: 0;
+    padding-top: 1.5rem;
+  }
+
+  .part__head {
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  /* The logo's bar above each column: the three together are the order of the work. */
+  .part__bar {
+    width: 2.1rem;
+    height: 0.5rem;
+    margin-bottom: 0.3rem;
+    border-radius: 0.5rem;
+    background: var(--accent);
+  }
+
+  .part__head h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: clamp(1.5rem, 1.15rem + 1.2vw, 2rem);
+    font-weight: 600;
+    font-stretch: 110%;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+  }
+
+  .part__head p {
+    max-width: 24em;
+    font-size: var(--step-small);
+    line-height: 1.5;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  /* The head of every column's list, so that the three lists start on one line. */
+  .colhead {
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  /* ---- 1. Map ---- */
+  .map {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+  }
+
+  .map th {
+    padding: 0 0.6rem 0.6rem 0;
+    border-bottom: 2px solid var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--step-label);
+    font-stretch: 96%;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .map td {
+    padding: 0.7rem 0.6rem 0.7rem 0;
+    vertical-align: top;
+  }
+
+  .map tr.rule td {
+    border-top: 1px solid var(--hair);
+  }
+
+  .map .src {
+    position: relative;
+    width: 44%;
+    padding-right: 2.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-stretch: 92%;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  /* The arrow from a source record to its object: drawn, so that it does not depend on a
+     font having the glyph. */
+  .map .src::before,
+  .map .src::after {
+    content: '';
+    position: absolute;
+    top: 1.38rem;
+    right: 0.8rem;
+  }
+
+  .map .src::before {
+    width: 1.3rem;
+    border-top: var(--line) solid var(--ink-3);
+  }
+
+  .map .src::after {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-top: var(--line) solid var(--ink-3);
+    border-right: var(--line) solid var(--ink-3);
+    transform: translate(-0.02rem, -50%) rotate(45deg);
+  }
+
+  .map .obj {
+    position: relative;
+  }
+
+  .map .obj b {
+    display: block;
+    font-size: 1.08rem;
+    font-weight: 620;
+    font-stretch: 104%;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+
+  .map .obj span {
+    display: block;
+    font-size: 0.84rem;
+    line-height: 1.4;
+    color: var(--ink-3);
+    text-wrap: pretty;
+  }
+
+  /* The objects that hang from an account: a line down its left side with a branch to each. */
+  .map .child .obj {
+    padding-left: 1.9rem;
+  }
+
+  .map .child .obj::before,
+  .map .child .obj::after {
+    content: '';
+    position: absolute;
+    left: 0.55rem;
+  }
+
+  .map .child .obj::before {
+    top: 0;
+    bottom: 0;
+    border-left: var(--line) solid var(--hair-strong);
+  }
+
+  .map .child.last .obj::before {
+    bottom: auto;
+    height: 1.38rem;
+  }
+
+  .map .child .obj::after {
+    top: 1.38rem;
+    width: 0.95rem;
+    border-top: var(--line) solid var(--hair-strong);
+  }
+
+  /* ---- 2. Check: a hollow box for each check that is to be run ---- */
+  .checks li,
+  .cutover li {
+    position: relative;
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.85rem 0 0.85rem 2rem;
+  }
+
+  .checks li + li {
+    border-top: 1px solid var(--hair);
+  }
+
+  .checks li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.1rem;
+    width: 0.95rem;
+    height: 0.95rem;
+    border: var(--line) solid var(--accent);
+  }
+
+  .checks b,
+  .cutover b {
+    font-size: 1.08rem;
+    font-weight: 620;
+    font-stretch: 104%;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+
+  .checks span,
+  .cutover span {
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  /* ---- 3. Cutover: a rail of steps, ending in the one that lets go-live proceed ---- */
+  .cutover li::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    top: 1.1rem;
+    width: 0.95rem;
+    height: 0.95rem;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: var(--ground-2);
+  }
+
+  .cutover li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 0.45rem;
+    top: 2.05rem;
+    bottom: -1.1rem;
+    border-left: var(--line) solid var(--hair-strong);
+  }
+
+  .cutover li:last-child::before {
+    background: var(--accent);
+  }
+
+  @media (forced-colors: active) {
+    .part__bar,
+    .cutover li:last-child::before {
+      forced-color-adjust: none;
+    }
+  }
+
+  /* ---- Wide screens: three columns. The title block runs along the top as one line, not as
+          three cells, so that none of its items reads as the heading of the column under it.
+          The sheet reaches into the frame's padding so that the columns come out equal. ---- */
+  @media (min-width: 68rem) {
+    .sheet {
+      margin-inline: calc(-1 * var(--pad));
+    }
+
+    .sheet__title {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem 3.5rem;
+      padding: 0.9rem var(--pad);
+    }
+
+    .sheet__title > div {
+      padding: 0;
+      border-top: 0;
+    }
+
+    .sheet__parts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .part {
+      padding: 1.75rem var(--pad) 0.5rem;
+      border-top: 0;
+    }
+
+    .sheet__parts > .part:first-child {
+      padding-top: 1.75rem;
+    }
+
+    .part + .part {
+      border-left: 1px solid var(--hair);
+    }
+
+    .part__bar {
+      width: 100%;
+    }
+  }
+</style>

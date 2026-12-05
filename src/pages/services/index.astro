@@ -1,0 +1,149 @@
+---
+import Page from '../../layouts/Page.astro';
+import Masthead from '../../components/Masthead.astro';
+import Figure from '../../components/Figure.astro';
+import IntentRows from '../../components/IntentRows.astro';
+import Ledger from '../../components/Ledger.astro';
+import Faq from '../../components/Faq.astro';
+import Closing from '../../components/Closing.astro';
+import TwoRails from '../../components/figures/TwoRails.astro';
+import { company, pages } from '../../data/site';
+import { href } from '../../lib/url';
+
+const faq = [
+  {
+    q: 'What is the difference between a project and staffing?',
+    a: 'In a project, ConPriQuo delivers a defined piece of work and agrees deliverables and acceptance criteria at the start of each workstream. In staffing, specialists join your team as contract staff or through staff augmentation, and we build a shortlist against your requirement.',
+  },
+  {
+    q: 'Do you work only on Oracle CPQ?',
+    a: 'No. Consulting covers Oracle CPQ, Oracle CX and Salesforce. Staffing covers enterprise applications, engineering and integration, and cloud, data and operations roles.',
+  },
+  {
+    q: 'Where is ConPriQuo based?',
+    a: 'In Belagavi, Karnataka, India. ConPriQuo serves clients globally.',
+  },
+  {
+    q: 'How do I start?',
+    a: 'Share a project brief or the skills your team needs, by the form, by email or by phone. A few lines are enough to start.',
+  },
+];
+---
+
+<Page page="services" schema={{ faq }}>
+  <Masthead
+    page="services"
+    tag="Services"
+    title={['Two ways to work', { light: 'with ConPriQuo.' }]}
+    lead="ConPriQuo provides Oracle CPQ, Oracle CX and Salesforce consulting, and specialized IT staffing. Bring us a project to deliver or a role to fill."
+    glance={{
+      rows: [
+        ['Consulting', 'Oracle CPQ, Oracle CX and Salesforce'],
+        ['Staffing', 'Contract staffing and staff augmentation'],
+        ['Start with', 'A project brief, or the skills your team needs'],
+        ['Based in', 'Belagavi, India, serving clients globally'],
+      ],
+    }}
+  >
+    <a slot="actions" class="btn btn--accent" href={company.mailto} data-enquiry>Discuss a project</a>
+    <a
+      slot="actions"
+      class="btn btn--line"
+      href={company.mailto}
+      data-enquiry
+      data-enquiry-service="Contract specialists: Oracle CX, Salesforce, ERP or CRM"
+    >
+      Request specialists
+    </a>
+  </Masthead>
+
+  <section class="section" aria-labelledby="by-need-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>By need</b></p>
+          <h2 class="h2" id="by-need-title">Start from what you need.</h2>
+        </div>
+        <p class="lead">Each line goes to the page that covers it: the work, how it runs and how to begin.</p>
+      </div>
+      <IntentRows />
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="by-platform-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>By platform</b></p>
+          <h2 class="h2" id="by-platform-title">Or start from the platform.</h2>
+        </div>
+        <p class="lead">Four lines of work, each with its own page.</p>
+      </div>
+      <Ledger
+        rows={[
+          {
+            name: 'Oracle CPQ',
+            text: 'Design and deliver quoting processes for complex products and pricing: implementation, enhancements and application support.',
+            page: 'cpq',
+            go: 'Oracle CPQ consulting',
+          },
+          {
+            name: 'Oracle CX',
+            text: 'Design and improve workflows across the sales and service lifecycle, and map records and handoffs to the systems that fulfill orders.',
+            page: 'cx',
+            go: 'Oracle CX consulting',
+          },
+          {
+            name: 'Salesforce',
+            text: 'Implement and extend CRM for sales and service teams, built around your own processes, with data migration planned and CPQ and ERP integration designed.',
+            page: 'sf',
+            go: 'Salesforce consulting',
+          },
+          {
+            name: 'IT Staffing',
+            text: 'Contract staffing and staff augmentation across enterprise applications, engineering and integration, and cloud, data and operations.',
+            page: 'staff',
+            go: 'IT staffing',
+          },
+        ]}
+      />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="runs-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>How it runs</b></p>
+          <h2 class="h2" id="runs-title">Both begin with something you can check.</h2>
+        </div>
+        <p class="lead">
+          A project agrees deliverables and acceptance criteria at the start of each workstream. A shortlist starts from
+          the must-have skills.
+        </p>
+      </div>
+      <Figure label="Figure 1" caption="The two ways to work, side by side: four phases for a project, four steps for a shortlist.">
+        <TwoRails />
+      </Figure>
+      <p class="runs__go"><a class="go" href={href(pages.howWeWork.path)}><span>How we work, in full</span></a></p>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="faq-title">
+    <div class="wrap">
+      <Faq title="Choosing between the two." items={faq} />
+    </div>
+  </section>
+
+  <Closing
+    title="Tell us which one you need."
+    lead="Say whether it is a project or a role, and what the result should be."
+    secondary={{ label: 'Request specialists', service: 'Contract specialists: Oracle CX, Salesforce, ERP or CRM' }}
+  />
+</Page>
+
+<style>
+  .runs__go {
+    margin-top: clamp(1.25rem, 2.5vw, 2rem);
+  }
+</style>

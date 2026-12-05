@@ -1,0 +1,40 @@
+---
+/**
+ * What a visitor needs, in the words they would use, each row leading to the page that
+ * does it. Without `keys` it shows the two standard groups (a project to deliver, a role
+ * to fill); with `keys` it shows just those pages, as a single list.
+ */
+import { intentGroups, pages } from '../data/site';
+import type { PageInfo, PageKey } from '../data/site';
+import { href } from '../lib/url';
+
+interface Props {
+  keys?: readonly PageKey[];
+}
+
+const { keys } = Astro.props;
+const groups: readonly { label: string; keys: readonly PageKey[] }[] = keys ? [{ label: '', keys }] : intentGroups;
+---
+
+{
+  groups.map((group) => (
+    <div class="intent-group">
+      {group.label && <h3 class="label intent-group__label">{group.label}</h3>}
+      <ul>
+        {group.keys.map((key) => {
+          const page: PageInfo = pages[key];
+          return (
+            <li>
+              <a class="intent-row" href={href(page.path)} data-platform={page.platform ?? undefined}>
+                <span class="intent-row__dot" aria-hidden="true" />
+                <span class="intent-row__name">{page.intent ?? page.label}</span>
+                <span class="intent-row__what">{page.summary}</span>
+                <span class="intent-row__go" aria-hidden="true" />
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  ))
+}

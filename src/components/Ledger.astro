@@ -1,0 +1,44 @@
+---
+/**
+ * A definition list set as a ruled table: a name on the left, what it is on the right,
+ * and optionally a link to the page that covers it in full.
+ */
+import { pages } from '../data/site';
+import type { PageKey } from '../data/site';
+import { href } from '../lib/url';
+
+interface Row {
+  name: string;
+  /** One paragraph, or several. */
+  text: string | readonly string[];
+  /** A page that covers this row in full. */
+  page?: PageKey;
+  /** The link's words. Defaults to the page's name. */
+  go?: string;
+}
+
+interface Props {
+  rows: readonly Row[];
+}
+
+const { rows } = Astro.props;
+const paragraphs = (text: Row['text']) => (typeof text === 'string' ? [text] : text);
+---
+
+<dl class="ledger">
+  {
+    rows.map((row) => (
+      <div class="ledger__row">
+        <dt>{row.name}</dt>
+        <dd>
+          {paragraphs(row.text).map((paragraph) => <p>{paragraph}</p>)}
+          {row.page && (
+            <a class="go" href={href(pages[row.page].path)}>
+              <span>{row.go ?? pages[row.page].label}</span>
+            </a>
+          )}
+        </dd>
+      </div>
+    ))
+  }
+</dl>

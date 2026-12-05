@@ -1,0 +1,56 @@
+---
+/**
+ * The two Oracle CPQ engagements the company has published, set side by side. The wording
+ * comes from src/data/site.ts, so every page that shows them shows the same sentences.
+ */
+import { published } from '../data/site';
+---
+
+<div class="proof">
+  {
+    published.map((item) => (
+      <article class="proof__item">
+        <p class="label">{item.kind}</p>
+        <h3 class="proof__name">{item.client}</h3>
+        <p>{item.scope}</p>
+      </article>
+    ))
+  }
+</div>
+
+<style>
+  .proof {
+    display: grid;
+    gap: clamp(2rem, 4vw, 4rem);
+    border-top: 2px solid var(--ink);
+    padding-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  @media (min-width: 52rem) {
+    .proof {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .proof__item {
+    display: grid;
+    gap: 0.9rem;
+    align-content: start;
+  }
+
+  .proof__item p:last-child {
+    max-width: 30em;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  /* The client's name is the title. It is short, so it stays on one line at every width. */
+  .proof__name {
+    font-size: clamp(1.9rem, 1rem + 3.4vw, 3.4rem);
+    font-weight: 640;
+    font-stretch: 112%;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+</style>

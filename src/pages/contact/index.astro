@@ -1,0 +1,129 @@
+---
+import Page from '../../layouts/Page.astro';
+import Masthead from '../../components/Masthead.astro';
+import Faq from '../../components/Faq.astro';
+import { company } from '../../data/site';
+
+// What happens when the form is used depends on how this build delivers it. Without a
+// form service the dialog opens the visitor's own email program, and the page says so.
+const delivered = String(import.meta.env.PUBLIC_FORM_ENDPOINT ?? '').trim() !== '';
+
+const faq = [
+  {
+    q: 'What happens when I use the form?',
+    a: delivered
+      ? 'Your request is sent to ConPriQuo and the team replies by email or phone.'
+      : `The form prepares an email to ${company.email} in your own email program, with your details filled in. Nothing is sent until you send that email. You can also write or call us directly.`,
+  },
+  {
+    q: 'Which service should I choose?',
+    a: 'Choose the one closest to what you need. If you are not sure, choose the last option, and describe what you are trying to achieve in the requirement box.',
+  },
+  {
+    q: 'Where are you based?',
+    a: 'In Belagavi, Karnataka, India. ConPriQuo serves clients globally.',
+  },
+];
+
+const project = [
+  ['Your goals', 'What the project should achieve.'],
+  ['The scope', 'What is in it, and what is not.'],
+  ['The systems it touches', 'Applications it depends on or connects to.'],
+  ['A successful release', 'What good looks like on the day it goes live.'],
+];
+
+const role = [
+  ['Mandatory skills', 'The skills the person must have.'],
+  ['Role scope', 'What they will be doing.'],
+  ['Location', 'Where they will work, or from where.'],
+  ['Start date', 'When you need them.'],
+  ['Commercial terms', 'How the engagement is to be priced.'],
+];
+---
+
+<Page page="contact" schema={{ type: 'ContactPage', full: true, faq }}>
+  <Masthead
+    page="contact"
+    tag="Contact"
+    title={['Tell us what', { light: 'you need.' }]}
+    lead="Share a project brief or the skills your team needs. A few lines are enough to start, and you can add detail as we talk."
+    glance={{
+      title: 'Or reach us directly',
+      rows: [
+        ['Email', { text: company.email, href: company.mailto }],
+        ['Phone', { text: company.phoneDisplay, href: `tel:${company.phoneHref}` }],
+        ['Based in', `${company.address.locality}, ${company.address.region}, ${company.address.country}`],
+      ],
+    }}
+  >
+    <a slot="actions" class="btn btn--accent" href={company.mailto} data-enquiry data-enquiry-service="Oracle CPQ implementation">
+      Discuss a project
+    </a>
+    <a
+      slot="actions"
+      class="btn btn--line"
+      href={company.mailto}
+      data-enquiry
+      data-enquiry-service="Contract specialists: Oracle CX, Salesforce, ERP or CRM"
+    >
+      Request specialists
+    </a>
+  </Masthead>
+
+  <section class="section" aria-labelledby="bring-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Before you write</b></p>
+          <h2 class="h2" id="bring-title">What helps us answer.</h2>
+        </div>
+        <p class="lead">Two short lists. Bring what you have; we can agree the rest together.</p>
+      </div>
+      <div class="split split--even bring">
+        <div class="stack">
+          <h3 class="label bring__label">For a project</h3>
+          <ol class="legend legend--roomy">
+            {
+              project.map(([name, text]) => (
+                <li>
+                  <strong>{name}</strong>
+                  <p>{text}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+        <div class="stack accent-staff">
+          <h3 class="label bring__label">For a role</h3>
+          <ol class="legend legend--roomy">
+            {
+              role.map(([name, text]) => (
+                <li>
+                  <strong>{name}</strong>
+                  <p>{text}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="faq-title">
+    <div class="wrap">
+      <Faq title="Before you send." items={faq} />
+    </div>
+  </section>
+</Page>
+
+<style>
+  .bring__label {
+    padding-bottom: 0.9rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .bring .legend li:first-child {
+    border-top: 0;
+  }
+</style>

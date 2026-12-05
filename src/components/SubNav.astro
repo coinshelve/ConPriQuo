@@ -1,0 +1,35 @@
+---
+/**
+ * The pages of one service, in a strip under the header: the hub first, then each page
+ * beneath it. Scrolls sideways on a narrow screen instead of wrapping.
+ */
+import { pages } from '../data/site';
+import type { PageKey } from '../data/site';
+import { href } from '../lib/url';
+
+interface Props {
+  /** Accessible name of the strip: "Oracle CPQ pages". */
+  label: string;
+  /** The hub page first, then its children. */
+  items: readonly PageKey[];
+  current: PageKey;
+}
+
+const { label, items, current } = Astro.props;
+---
+
+<nav class="subnav" aria-label={label}>
+  <div class="wrap">
+    <ul>
+      {
+        items.map((key, index) => (
+          <li>
+            <a href={href(pages[key].path)} aria-current={key === current ? 'page' : undefined}>
+              {index === 0 ? 'Overview' : pages[key].label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</nav>

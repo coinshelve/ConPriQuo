@@ -1,0 +1,273 @@
+---
+import Page from '../../layouts/Page.astro';
+import Masthead from '../../components/Masthead.astro';
+import Figure from '../../components/Figure.astro';
+import Ledger from '../../components/Ledger.astro';
+import Faq from '../../components/Faq.astro';
+import IntentRows from '../../components/IntentRows.astro';
+import Closing from '../../components/Closing.astro';
+import MigrationSheet from '../../components/figures/MigrationSheet.astro';
+import { company, pages } from '../../data/site';
+import { href } from '../../lib/url';
+
+// The moments a buyer recognizes, in their own voice. Generic on purpose: they describe
+// situations, not clients.
+const moments = [
+  'Our leads sit in spreadsheets and inboxes, and nobody can say who follows up.',
+  'We are moving from an old CRM, and nobody wants to carry its duplicates across.',
+  'Discount approvals travel by email, and the opportunity never shows the answer.',
+  'Salesforce was set up for a process we no longer follow.',
+  'The quote is in one system and the order in another, and the numbers do not match.',
+];
+
+// The four rows of the Salesforce practice. The first sentence of each is the company's own.
+const build = [
+  {
+    name: 'Sales and service workflows',
+    text: [
+      'Lead, opportunity and case processes, set up with role-based access.',
+      'Leads, opportunities and cases each follow a process. We set up the stages and fields your teams use, and access by role, so each person sees and changes only the records their job needs.',
+    ],
+  },
+  {
+    name: 'Customization and automation',
+    text: [
+      'Business rules, approvals and handoffs, configured in Salesforce.',
+      'A rule can require a field, route a record to the right team or ask a manager to approve before a deal moves on. The rules follow your process and are agreed with your teams.',
+    ],
+  },
+  {
+    name: 'Data migration planning',
+    text: [
+      'Map records, define data-quality checks and plan cutover validation.',
+      'The plan is written before the data moves. Figure 1 shows an example.',
+    ],
+  },
+  {
+    name: 'CPQ and ERP integration',
+    text: [
+      'Design how quote, order and customer data will move between systems.',
+      'Salesforce holds the customer and the opportunity. A CPQ builds the quote and an ERP receives the order. We agree which data moves between them, and in which direction.',
+    ],
+  },
+];
+
+// Examples of the scenarios a delivery is planned around. They are illustrations of the idea.
+const scenarios = [
+  {
+    name: 'A rep qualifies a lead',
+    text: 'The lead converts to an account, a contact and an opportunity, and nothing is typed twice.',
+  },
+  {
+    name: 'A manager approves a discount',
+    text: 'The request reaches the right approver, and the decision is recorded on the opportunity.',
+  },
+  {
+    name: 'A customer reports a problem',
+    text: 'A case opens against the right account and contact, and the earlier history is in view.',
+  },
+  {
+    name: 'A rep opens a migrated account',
+    text: 'Its contacts, open opportunities and past cases are all there.',
+  },
+];
+
+const faq = [
+  {
+    q: 'What is the difference between a lead, an opportunity and a case?',
+    a: 'A lead is a person or company that might become a customer. An opportunity is a specific sale you are working to win. A case is a customer question or problem that service has to resolve. Once a lead is qualified, it is usually converted into an account, a contact and an opportunity.',
+  },
+  {
+    q: 'What does role-based access mean in Salesforce?',
+    a: "Each person sees and changes only the records their job needs. A rep sees their own accounts and opportunities, a manager sees the team's, and a service agent sees the cases assigned to them. We set access up from the roles in your organization and review it with you.",
+  },
+  {
+    q: 'What does data migration planning include?',
+    a: 'Three things. A map of which source records become which Salesforce objects. Data-quality checks, such as duplicates, missing required fields, orphan records and inconsistent formats. And a plan for validating the load before go-live.',
+  },
+  {
+    q: 'Do you do Salesforce CPQ?',
+    a: 'Our CPQ practice is Oracle CPQ. Our Salesforce work covers CRM for sales and service, and the design of how quote, order and customer data move between Salesforce, a CPQ and an ERP.',
+  },
+  {
+    q: 'Can you add Salesforce specialists to our team?',
+    a: 'Yes. Salesforce technical or functional specialists are part of our contract staffing and staff augmentation, alongside Oracle, ERP and CRM specialists. We agree the must-have skills first, then source, screen and shortlist against them.',
+  },
+];
+---
+
+<Page
+  page="sf"
+  schema={{
+    faq,
+    service: {
+      name: 'Salesforce consulting',
+      serviceType: 'Salesforce implementation and extension',
+      description:
+        'Implementation and extension of Salesforce for sales and service teams: lead, opportunity and case processes with role-based access, business rules and approvals, data migration planning, and CPQ and ERP integration.',
+    },
+  }}
+>
+  <Masthead
+    page="sf"
+    tag="Salesforce"
+    title={['Salesforce consulting', { light: 'for sales and service teams.' }]}
+    lead="Salesforce is the CRM where sales and service teams keep leads, opportunities and cases. We implement and extend it around your processes: role-based workflows, business rules and approvals, data migration planning, and the connection to CPQ and ERP."
+    glance={{
+      rows: [
+        ['Practice', 'Implement and extend CRM for sales and service teams'],
+        ['Processes', 'Lead, opportunity and case, with role-based access'],
+        ['Also', 'Customization and automation, data migration planning, and CPQ and ERP integration'],
+        ['Starts from', 'Real sales and service scenarios'],
+      ],
+    }}
+  >
+    <a slot="actions" class="btn btn--accent" href={company.mailto} data-enquiry data-enquiry-service={pages.sf.service}>
+      Discuss a Salesforce project
+    </a>
+    <a slot="actions" class="go" href="#migration"><span>See an example migration plan</span></a>
+  </Masthead>
+
+  <section class="section section--deep" aria-labelledby="moments-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>In your words</b></p>
+          <h2 class="h2" id="moments-title">When the CRM does not match the work.</h2>
+        </div>
+        <p class="lead">If one of these sounds like your week, the Salesforce work below is aimed at it.</p>
+      </div>
+      <ul class="situations">
+        {moments.map((moment) => <li>{moment}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="build-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Salesforce</b></p>
+          <h2 class="h2" id="build-title">CRM built around your processes.</h2>
+        </div>
+        <p class="lead">Four kinds of work, each set up around the way your teams sell and serve.</p>
+      </div>
+      <Ledger rows={build} />
+    </div>
+  </section>
+
+  <section class="section section--deep" id="migration" aria-labelledby="migration-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Data migration</b></p>
+          <h2 class="h2" id="migration-title">Plan the data before it moves.</h2>
+        </div>
+        <p class="lead">
+          A migration plan has three parts. Map the records, define the checks, and plan how the load is validated before
+          go-live.
+        </p>
+      </div>
+      <Figure label="Figure 1" caption="An example plan. Yours is built from your data.">
+        <MigrationSheet />
+      </Figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="scenarios-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>How delivery is planned</b></p>
+          <h2 class="h2" id="scenarios-title">Start from real sales and service scenarios.</h2>
+        </div>
+        <p class="lead">A scenario is one piece of work, followed from start to finish by the person who does it.</p>
+      </div>
+      <div class="split split--legend-first">
+        <div class="stack scenarios__text">
+          <p>
+            We plan delivery around scenarios like these, not around a list of features. For each one the question is what
+            the person needs to see and do, and what has to happen behind it.
+          </p>
+          <p>
+            The key scenarios are also what is validated in Test and release, with your users, before the cutover plan is
+            agreed.
+          </p>
+          <a class="go" href={href(pages.howWeWork.path)}><span>See how a project runs</span></a>
+        </div>
+        <div class="stack">
+          <p class="label">Four example scenarios</p>
+          <ol class="legend legend--roomy" aria-label="Four example scenarios">
+            {
+              scenarios.map((scenario) => (
+                <li>
+                  <strong>{scenario.name}</strong>
+                  <p>{scenario.text}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep section--tight" aria-labelledby="integration-title">
+    <div class="wrap">
+      <div class="split split--even">
+        <div class="stack">
+          <p class="tag"><b>CPQ and ERP</b></p>
+          <h2 class="h2" id="integration-title">Salesforce holds the customer. Other systems hold the rest.</h2>
+        </div>
+        <div class="stack integration__text">
+          <p class="lead">
+            A CPQ builds the quote and an ERP receives the order. We design how that data moves between them and
+            Salesforce.
+          </p>
+          <p>
+            We agree which fields travel, in which direction and which system is the source for each one. Our CPQ practice
+            is Oracle CPQ, and its integration page explains what moves and which way.
+          </p>
+          <a class="go" href={href(pages.cpqIntegration.path)}><span>See how Oracle CPQ connects to CRM and&nbsp;ERP</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <Faq title="Questions about Salesforce" items={faq} />
+      <div class="related">
+        <p class="label intent-group__label">A role to fill</p>
+        <IntentRows keys={['staff']} />
+      </div>
+    </div>
+  </section>
+
+  <Closing
+    title="Tell us how your teams sell and serve."
+    lead="Describe your sales and service teams, your current CRM and the systems it connects to. A few lines are enough to start."
+    label="Discuss a Salesforce project"
+    secondary={{ label: 'Request Salesforce specialists', service: 'Contract specialists: Oracle CX, Salesforce, ERP or CRM' }}
+    service={pages.sf.service}
+  />
+</Page>
+
+<style>
+  .scenarios__text p,
+  .integration__text p:not(.lead) {
+    max-width: 34em;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  /* The scenarios sit beside their explanation: the legend gets the wider column. */
+  .scenarios__text {
+    align-content: start;
+  }
+
+  /* ---- a role to fill, under the questions ---- */
+  .related {
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+</style>

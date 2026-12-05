@@ -1,0 +1,411 @@
+---
+import Page from '../../layouts/Page.astro';
+import Masthead from '../../components/Masthead.astro';
+import SubNav from '../../components/SubNav.astro';
+import Figure from '../../components/Figure.astro';
+import Ledger from '../../components/Ledger.astro';
+import Faq from '../../components/Faq.astro';
+import IntentRows from '../../components/IntentRows.astro';
+import Closing from '../../components/Closing.astro';
+import PriceTrace from '../../components/figures/PriceTrace.astro';
+import { company, pages } from '../../data/site';
+import { href } from '../../lib/url';
+
+const moments = [
+  'A price on a quote looks wrong, and nobody can say which rule produced it.',
+  'A quote takes so long to open that people keep a copy in a spreadsheet.',
+  'A change request has been waiting for the one developer who knows the rules.',
+  'The people who launched our CPQ have moved on, and nobody left understands it.',
+];
+
+const work = [
+  {
+    name: 'Troubleshoot production issues',
+    text: 'A price, a rule, an approval or a document behaves in a way nobody intended. Troubleshooting means finding the rule or the data behind it, so the fix is made where the cause is.',
+  },
+  {
+    name: 'Tune performance',
+    text: 'Slow quotes have causes that can be looked for: logic that runs on every change, large tables read again and again, calls to other systems that make the quote wait. Tuning starts by finding which of these applies.',
+  },
+  {
+    name: 'Release enhancements',
+    text: 'A new product, option, rule, approval step or document layout. An enhancement changes what the system does, so it is built and tested before it goes live.',
+    page: 'cpqBml',
+    go: 'How models and rules are built',
+  },
+] as const;
+
+const legend = [
+  {
+    name: 'List price',
+    text: 'The starting point: the price of the product as the price list states it.',
+  },
+  {
+    name: 'Volume rule',
+    text: 'A rule that takes an amount off when the quantity is high enough. It has a name and a condition, so it can be opened and read. Here it takes off 100.00.',
+  },
+  {
+    name: 'Customer rule, flagged',
+    text: 'A rule that applies the terms agreed with one customer. It took off 150.00 where 100.00 was expected, so the running price first parts from the expected price here: 750.00 instead of 800.00. This is the step to open.',
+  },
+  {
+    name: 'Manual override',
+    text: 'An amount typed in by a user, not produced by a rule. A trace lists it as a step like any other and marks it as typed by a user. Here it takes off 50.00.',
+  },
+  {
+    name: 'Net price',
+    text: 'What the customer is quoted: the list price after every step. It came to 700.00 where 750.00 was expected, the same 50.00 gap that opened at step 3.',
+  },
+];
+
+const parts = [
+  { name: 'Product model and rules', text: 'The attributes, options, constraints and recommendations.' },
+  { name: 'Pricing logic and data', text: 'The BML logic, the BMQL queries and the price tables they read.' },
+  { name: 'Approvals', text: 'Who has to agree, and in what order.' },
+  { name: 'Quote documents', text: 'The offer the customer receives.' },
+  { name: 'Integrations', text: 'The connections to CRM, ERP and pricing systems.' },
+];
+
+const tell = [
+  { name: 'Quote ID', example: 'Q-10482' },
+  { name: 'What you expected', example: 'A net price of 750.00' },
+  { name: 'What you saw', example: 'A net price of 700.00' },
+  { name: 'When it started', example: 'After last week’s release, as far as we can tell' },
+];
+
+const faq = [
+  {
+    q: 'What counts as support, and what counts as an enhancement?',
+    a: 'Support fixes something that no longer works as intended: a wrong price, a failing rule, a slow quote. An enhancement changes what the system does: a new product line, an extra approval step, a new document. Where the line falls between the two is worth settling at handover.',
+  },
+  {
+    q: 'Can you support an Oracle CPQ you did not build?',
+    a: 'Possibly. Tell us what the system does and what needs to change, and we will say whether we can take it on.',
+  },
+  {
+    q: 'How are enhancements released?',
+    a: 'In general terms, an enhancement is described, built, tested and then released. What goes into a release, and when it goes live, is agreed with your team.',
+  },
+  {
+    q: 'Can staff augmentation fit instead?',
+    a: 'Yes. If you would rather keep support in your own team, you can add an Oracle CPQ consultant or a BML developer on contract, working under your direction. The Oracle CPQ consultants page has the detail.',
+  },
+];
+---
+
+<Page
+  page="cpqSupport"
+  schema={{
+    trail: ['cpq'],
+    faq,
+    service: {
+      name: 'Oracle CPQ support and enhancements',
+      serviceType: 'Oracle CPQ application support',
+      description:
+        'Production troubleshooting, performance tuning and enhancement releases for live Oracle CPQ implementations.',
+    },
+  }}
+>
+  <Masthead
+    page="cpqSupport"
+    trail={['cpq']}
+    tag="Oracle CPQ"
+    title={['Oracle CPQ support', { light: 'and enhancements.' }]}
+    lead="Oracle CPQ support is the work after launch: finding why a price or a rule behaves as it does, tuning a slow quote, and releasing the changes your business asks for."
+    glance={{
+      rows: [
+        ['Covers', 'Production troubleshooting, performance tuning and enhancement releases'],
+        ['For', 'Teams running Oracle CPQ in production'],
+        ['To raise an issue', 'Send the quote ID, what you expected, what you saw and when it started'],
+        ['Owned by', 'Agreed at handover'],
+      ],
+    }}
+  >
+    <a slot="actions" class="btn btn--accent" href={company.mailto} data-enquiry data-enquiry-service={pages.cpqSupport.service}>
+      Discuss Oracle CPQ support
+    </a>
+    <a slot="actions" class="go" href="#price-trace"><span>See how a price is traced</span></a>
+  </Masthead>
+
+  <SubNav label="Oracle CPQ pages" items={['cpq', 'cpqImplementation', 'cpqBml', 'cpqIntegration', 'cpqSupport']} current="cpqSupport" />
+
+  <section class="section" aria-labelledby="moments-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>In your words</b></p>
+          <h2 class="h2" id="moments-title">A wrong price, a slow quote, a change that waits.</h2>
+        </div>
+        <p class="lead">If one of these sounds familiar, the live system needs someone who can read its rules.</p>
+      </div>
+      <ul class="situations">
+        {moments.map((moment) => <li>{moment}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Three kinds of work</b></p>
+          <h2 class="h2" id="work-title">Fix, tune, release.</h2>
+        </div>
+        <p class="lead">
+          Fixing something, making it faster and changing what it does are three different kinds of work.
+        </p>
+      </div>
+      <Ledger rows={work} />
+    </div>
+  </section>
+
+  <section class="section" id="price-trace" aria-labelledby="trace-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Troubleshooting</b></p>
+          <h2 class="h2" id="trace-title">One wrong number, traced to the rule that moved it.</h2>
+        </div>
+        <p class="lead">
+          A net price is built in steps. When the number is wrong, the way back is to follow those steps in order until one
+          of them stops matching what you expected.
+        </p>
+      </div>
+
+      <Figure label="Figure 1" caption="An illustration of how a net price is built, step by step. The amounts are made up.">
+        <PriceTrace />
+      </Figure>
+
+      <div class="split trace-notes">
+        <ol class="legend" aria-label="What each numbered step in Figure 1 means">
+          {
+            legend.map((item) => (
+              <li>
+                <strong>{item.name}</strong>
+                <p>{item.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+
+        <div class="stack">
+          <h3 class="h3">How the trace goes</h3>
+          <p class="body">
+            Start from the quote that shows the wrong number, not from the rules. List every step that touched the price, in
+            the order it ran, and set each running price beside the one you expected.
+          </p>
+          <p class="body">
+            The first step where the two part is the one to open. It is either a rule, with a name and a condition we can
+            read, or a value someone typed. If it is a rule, the fix belongs in the rule and not in this one quote.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="owners-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Handover</b></p>
+          <h2 class="h2" id="owners-title">After launch, who owns what.</h2>
+        </div>
+        <p class="lead">
+          Support starts from an agreement made at handover, and not from a guess on the day something breaks.
+        </p>
+      </div>
+
+      <div class="split split--even owners">
+        <div class="stack">
+          <p class="body">
+            Handover is the last phase of a project. We document the solution, train users or support teams and agree who
+            owns it after launch.
+          </p>
+          <p class="body">
+            That agreement settles who owns the solution once it is live. The parts that need an owner are listed here.
+          </p>
+          <dl class="parts">
+            {
+              parts.map((part) => (
+                <div>
+                  <dt>{part.name}</dt>
+                  <dd>{part.text}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <a class="go" href={href(pages.howWeWork.path)}><span>How a project runs, phase by phase</span></a>
+        </div>
+
+        <aside class="note theme-light" aria-labelledby="note-title">
+          <h3 class="note__title" id="note-title">What to tell us</h3>
+          <p class="note__lead">When you raise an issue, these four lines are enough to start.</p>
+          <ul class="note__list">
+            {
+              tell.map((line) => (
+                <li>
+                  <i class="note__box" aria-hidden="true" />
+                  <span class="note__name">{line.name}</span>
+                  <span class="note__value">{line.example}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="note__foot">The values are examples. Use your own.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <Faq items={faq} />
+      <div class="related">
+        <p class="label intent-group__label">A role to fill</p>
+        <IntentRows keys={['cpqConsultants']} />
+      </div>
+    </div>
+  </section>
+
+  <Closing
+    title="Tell us what is wrong, or what should change."
+    lead="Send a quote ID and what you expected, or a list of the changes you want."
+    label="Discuss Oracle CPQ support"
+    service={pages.cpqSupport.service}
+  />
+</Page>
+
+<style>
+  .trace-notes {
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  @media (min-width: 62rem) {
+    .trace-notes {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    }
+  }
+
+  /* ---- the parts of a solution that each get an owner ---- */
+  .parts {
+    margin-top: 0.5rem;
+    border-top: 2px solid var(--ink);
+  }
+
+  .parts > div {
+    display: grid;
+    gap: 0.2rem 1.5rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  @media (min-width: 40rem) {
+    .parts > div {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+      align-items: baseline;
+    }
+  }
+
+  .parts dt {
+    font-size: 1.05rem;
+    font-weight: 620;
+    font-stretch: 106%;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+
+  .parts dd {
+    font-size: var(--step-small);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  /* ---- the note: what to tell us, on paper ---- */
+  .note {
+    position: relative;
+    display: grid;
+    gap: 0.9rem;
+    align-content: start;
+    padding: clamp(1.5rem, 3.4vw, 2.5rem);
+    background: var(--sheet);
+    color: var(--ink);
+  }
+
+  .note::before {
+    content: '';
+    width: 2.6rem;
+    height: 0.55rem;
+    border-radius: 0.55rem;
+    background: var(--accent);
+  }
+
+  .note__title {
+    font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.4rem);
+    font-weight: 640;
+    font-stretch: 110%;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .note__lead {
+    max-width: 28em;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  .note__list {
+    margin-top: 0.5rem;
+    border-top: 2px solid var(--ink);
+  }
+
+  .note__list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'box name'
+      'box value';
+    gap: 0.2rem 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  /* An empty box to tick, drawn. */
+  .note__box {
+    grid-area: box;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: 0.2rem;
+    border: 1.5px solid var(--ink);
+  }
+
+  .note__name {
+    grid-area: name;
+    font-size: 1.12rem;
+    font-weight: 620;
+    font-stretch: 106%;
+    letter-spacing: -0.012em;
+    line-height: 1.25;
+  }
+
+  .note__value {
+    grid-area: value;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    font-stretch: 92%;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .note__foot {
+    font-family: var(--font-mono);
+    font-size: var(--step-label);
+    font-stretch: 96%;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .related {
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+</style>
