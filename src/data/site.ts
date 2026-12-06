@@ -146,7 +146,7 @@ export const pages = {
     description:
       'Salesforce consulting: lead, opportunity and case processes with role-based access, automation, data migration planning, and CPQ and ERP integration.',
     intent: 'Build Salesforce around your process',
-    summary: 'Lead, opportunity and case processes, automation, data migration and CPQ or ERP integration.',
+    summary: 'Lead, opportunity and case processes, automation, data migration planning and CPQ or ERP integration.',
     service: 'Salesforce consulting',
   },
   staff: {
@@ -294,17 +294,17 @@ export const brief = {
       { label: 'Oracle CPQ', service: 'Oracle CPQ implementation' },
       { label: 'Oracle CX', service: 'Oracle CX consulting' },
       { label: 'Salesforce', service: 'Salesforce consulting' },
-      { label: 'CPQ with CRM or ERP', service: 'Oracle CPQ integration with CRM or ERP' },
+      { label: 'Oracle CPQ with CRM or ERP', service: 'Oracle CPQ integration with CRM or ERP' },
       { label: 'something else', service: 'Something else, or not sure yet' },
     ],
     role: [
       { label: 'Oracle CPQ or BML', service: 'Oracle CPQ consultant or BML developer' },
-      { label: 'Oracle CX or Salesforce', service: 'Contract specialists: Oracle CX, Salesforce, ERP or CRM' },
+      { label: 'Oracle CX, Salesforce, ERP or CRM', service: 'Contract specialists: Oracle CX, Salesforce, ERP or CRM' },
       { label: 'engineering, cloud or data', service: 'Contract specialists: engineering, cloud or data' },
       { label: 'an existing team', service: 'Staff augmentation for an existing team' },
     ],
   },
-  when: ['as soon as possible', 'this quarter', 'later this year', 'still planning'],
+  when: ['as soon as possible', 'this quarter', 'later this year', 'once we have a plan'],
 } as const;
 
 /**

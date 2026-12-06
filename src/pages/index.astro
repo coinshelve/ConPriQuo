@@ -16,6 +16,9 @@ const [project] = brief.needs;
 const firstChoice = brief.what.project[0];
 const firstWhen = brief.when[1];
 const firstNote = `I need ${project.label} ${project.prep} ${firstChoice.label}, starting ${firstWhen}.`;
+// How a request leaves the page depends on the build: with a form service it is posted, without one the
+// visitor's own email app opens. The note under the brief says which (the contact page does the same).
+const delivered = String(import.meta.env.PUBLIC_FORM_ENDPOINT ?? '').trim() !== '';
 ---
 
 <Page page="home" schema={{ full: true }}>
@@ -58,16 +61,16 @@ const firstNote = `I need ${project.label} ${project.prep} ${firstChoice.label},
       <h2 class="idea__title" id="idea-title">A quote is where a sale becomes a promise.</h2>
       <div class="idea__body">
         <p class="redline" data-reveal="draw">
-          Behind it, the price is <span class="redline__pair" style="--i: 0"><del>typed</del> <ins>calculated</ins></span>, the
-          configuration is checked by <span class="redline__pair" style="--i: 1"><del>hand</del> <ins>rules</ins></span>, and the
-          approval is <span class="redline__pair" style="--i: 2"><del>chased</del> <ins>routed</ins></span>.
+          Behind it, the price is <span class="redline__pair" style="--i: 0"><del>typed</del> <span class="visually-hidden">replaced by</span> <ins>calculated</ins></span>, the
+          configuration is checked by <span class="redline__pair" style="--i: 1"><del>hand</del> <span class="visually-hidden">replaced by</span> <ins>rules</ins></span>, and the
+          approval is <span class="redline__pair" style="--i: 2"><del>chased</del> <span class="visually-hidden">replaced by</span> <ins>routed</ins></span>.
         </p>
         <p class="lead idea__lead">
           Those three edits are our work: the rules, the systems and the handoffs behind the quote. We make them in
           <a class="idea__link" data-platform="cpq" href={href(pages.cpq.path)}>Oracle CPQ</a>,
           <a class="idea__link" data-platform="cx" href={href(pages.cx.path)}>Oracle CX</a> and
-          <a class="idea__link" data-platform="sf" href={href(pages.sf.path)}>Salesforce</a>, and we add the
-          <a class="idea__link" data-platform="staff" href={href(pages.staff.path)}>specialists</a> to run them, on contract or
+          <a class="idea__link" data-platform="sf" href={href(pages.sf.path)}>Salesforce</a>, and we add
+          <a class="idea__link" data-platform="staff" href={href(pages.staff.path)}>specialists</a> to your team, on contract or
           as staff augmentation.
         </p>
         <a class="go" href={href(pages.services.path)}><span>See every service</span></a>
@@ -92,7 +95,7 @@ const firstNote = `I need ${project.label} ${project.prep} ${firstChoice.label},
         }
       </ul>
       <div class="proof__after">
-        <p class="small">That is all we have published. More belongs in a conversation, not on a web page.</p>
+        <p class="small">That is all we have published. Detail on both is for a conversation.</p>
         <a class="go" href={href(pages.caseStudies.path)}><span>Read both case studies</span></a>
       </div>
     </div>
@@ -173,7 +176,11 @@ const firstNote = `I need ${project.label} ${project.prep} ${firstChoice.label},
         </a>
       </div>
       <p class="small brief__note">
-        Nothing is sent from this page. The message opens in your email app, and you read it before it goes.
+        {
+          delivered
+            ? 'The brief opens in a short form. Add your name and contact details, and the team replies by email or phone.'
+            : 'Nothing is sent from this page. The message opens in your email app, and you read it before it goes.'
+        }
       </p>
     </div>
   </section>

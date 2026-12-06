@@ -129,7 +129,7 @@ const html = `<!doctype html>
       <span style="--dot:#11123c">IT Staffing</span>
     </p>
     <h1>Digital transformation<span>where the sale changes hands.</span></h1>
-    <p class="lead">Quoting, sales and service on Oracle CPQ, Oracle CX and Salesforce, and the specialists your team is missing.</p>
+    <p class="lead">Quoting, sales and service on Oracle CPQ, Oracle CX and Salesforce, and specialists added to client teams.</p>
   </div>
   <svg class="line" width="1200" height="630" viewBox="0 0 1200 630" aria-hidden="true">
     <g fill="none" stroke-linecap="round">
