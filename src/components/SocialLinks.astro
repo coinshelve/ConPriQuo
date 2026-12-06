@@ -6,15 +6,17 @@
  */
 import { social } from '../data/site';
 
-const shown = social.filter((item) => item.url);
+const shown = social;
 ---
 
 {
   shown.length > 0 && (
     <ul class="social" aria-label="ConPriQuo on social media">
-      {shown.map((item) => (
-        <li>
-          <a class="social__link" href={item.url} rel="noopener" target="_blank">
+      {shown.map((item) => {
+        const Tag = item.url ? 'a' : 'span';
+        return (
+        <li aria-hidden={item.url ? undefined : 'true'}>
+          <Tag class="social__link" href={item.url || undefined} rel={item.url ? 'noopener' : undefined} target={item.url ? '_blank' : undefined}>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               {item.key === 'linkedin' && (
                 <>
@@ -45,13 +47,16 @@ const shown = social.filter((item) => item.url);
                 />
               )}
             </svg>
-            <span class="visually-hidden">
-              {item.label}
-              {' (opens in a new tab)'}
-            </span>
-          </a>
+            {item.url && (
+              <span class="visually-hidden">
+                {item.label}
+                {' (opens in a new tab)'}
+              </span>
+            )}
+          </Tag>
         </li>
-      ))}
+        );
+      })}
     </ul>
   )
 }
@@ -60,7 +65,7 @@ const shown = social.filter((item) => item.url);
   .social {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
+    gap: 0.45rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -69,8 +74,8 @@ const shown = social.filter((item) => item.url);
   .social__link {
     display: grid;
     place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: 2.6rem;
+    height: 2.6rem;
     border: 1.5px solid var(--hair-strong);
     border-radius: 50%;
     color: var(--ink);
@@ -86,8 +91,8 @@ const shown = social.filter((item) => item.url);
     fill: currentColor;
   }
 
-  .social__link:hover,
-  .social__link:focus-visible {
+  a.social__link:hover,
+  a.social__link:focus-visible {
     border-color: var(--ink);
     background: var(--ink);
     color: var(--white);
