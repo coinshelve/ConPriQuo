@@ -148,8 +148,12 @@ const tall = {
     font-size: 22px;
   }
 
+  /* A white sheet on a tinted frame needs an edge, as the sheets of the other figures have. */
   .shortlist .sheet {
     fill: var(--sheet);
+    stroke: var(--hair-strong);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
   }
 
   .shortlist .sheet-ln {

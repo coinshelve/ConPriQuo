@@ -17,9 +17,9 @@ export const GET: APIRoute = ({ site }) => {
     : [
         `# ${company.name}`,
         '',
-        '> Oracle CPQ, Oracle CX and Salesforce consulting, and specialized IT staffing, from Belagavi, India.',
+        '> A technology consulting and IT staffing company in Belagavi, India: digital transformation for quoting, sales and service on Oracle CPQ, Oracle CX and Salesforce, plus specialized IT staffing.',
         '',
-        `${company.name} implements, integrates and improves Oracle CPQ, Oracle CX and Salesforce, and places specialists on contract and through staff augmentation, for clients globally. Its published Oracle CPQ engagements are for Terex ProAll and Terex Fuchs.`,
+        `${company.name} implements, integrates and improves the applications behind quoting, sales and service on Oracle CPQ, Oracle CX and Salesforce, and places specialists on contract and through staff augmentation, for clients globally. Its published Oracle CPQ engagements are for Terex ProAll and Terex Fuchs.`,
         '',
         ...footerGroups.flatMap((group) => [
           `## ${group.heading}`,

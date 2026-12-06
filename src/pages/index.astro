@@ -1,262 +1,544 @@
 ---
+/**
+ * The home page is the brand, not a menu of services. It says what ConPriQuo is (a technology
+ * consulting and IT staffing company), what it stands for (a sale goes wrong where it changes
+ * hands, and the quote is the hinge of it), and how to start. The four lines of work appear
+ * where they belong: on the sale line in the opening, and in one sentence of running text.
+ * Every section has its own composition. Nothing here is a list of services.
+ */
 import Page from '../layouts/Page.astro';
 import Lattice from '../components/Lattice.astro';
-import Figure from '../components/Figure.astro';
-import IntentRows from '../components/IntentRows.astro';
-import Process from '../components/Process.astro';
-import Closing from '../components/Closing.astro';
-import Proof from '../components/Proof.astro';
-import CustomerLine from '../components/figures/CustomerLine.astro';
-import QuoteLayers from '../components/figures/QuoteLayers.astro';
-import ShortlistFlow from '../components/figures/ShortlistFlow.astro';
-import { company, pages, platforms } from '../data/site';
-import type { Platform } from '../data/site';
+import SaleLine from '../components/SaleLine.astro';
+import { brief, company, pages, published } from '../data/site';
 import { href } from '../lib/url';
 
-const lines: { key: 'cpq' | 'cx' | 'sf' | 'staff'; platform: Platform }[] = [
-  { key: 'cpq', platform: 'cpq' },
-  { key: 'cx', platform: 'cx' },
-  { key: 'sf', platform: 'sf' },
-  { key: 'staff', platform: 'staff' },
-];
-
-const layers = [
-  {
-    name: 'Product model',
-    text: 'The attributes and options of what you sell, and the bill of materials each choice produces.',
-  },
-  {
-    name: 'Rules',
-    text: 'Constraints that stop combinations that cannot be built, and recommendations that guide the choice.',
-  },
-  {
-    name: 'Pricing',
-    text: 'BML and BMQL logic for prices and discounts, so the number is calculated and not typed in.',
-  },
-  {
-    name: 'Approvals',
-    text: 'Who has to agree to a price or a term, and in what order, written as rules.',
-  },
-  {
-    name: 'Quote document',
-    text: 'The offer the customer receives, built from everything beneath it.',
-  },
-];
-
-const shortlist = [
-  { name: 'Align', text: 'Agree mandatory skills, role scope, location, start date and commercial terms.' },
-  { name: 'Source', text: 'Search for people with relevant project experience and confirm their interest and availability.' },
-  { name: 'Screen', text: 'Assess hands-on experience against the must-haves and flag gaps to verify in interviews.' },
-  { name: 'Coordinate', text: 'Share a focused shortlist and coordinate interviews, feedback and onboarding.' },
-];
+const [project] = brief.needs;
+const firstChoice = brief.what.project[0];
+const firstWhen = brief.when[1];
+const firstNote = `I need ${project.label} ${project.prep} ${firstChoice.label}, starting ${firstWhen}.`;
 ---
 
 <Page page="home" schema={{ full: true }}>
-  <!-- The opening is a statement and the four service lines: no banner, no picture. -->
-  <section class="opening" aria-labelledby="statement">
-    <Lattice from="right" />
+  <!-- The opening: what ConPriQuo is, said plainly, and the sale line it works on. -->
+  <section class="hero" aria-labelledby="statement">
+    <Lattice from="top-right" />
     <div class="wrap">
-      <p class="tag"><b>ConPriQuo Solutions</b></p>
-      <h1 class="statement" id="statement">
-        <span>Get the quote right.</span>
-        <span class="is-light">Get the right people.</span>
-      </h1>
-      <div class="opening__row">
+      <div class="hero__head">
+        <p class="tag"><b>Technology consulting and IT staffing</b></p>
+        <h1 class="hero__title" id="statement">
+          <span>Digital transformation </span>
+          <span class="is-light">where the sale changes hands.</span>
+        </h1>
+      </div>
+      <div class="hero__row">
         <p class="lead">
-          Oracle CPQ, Oracle CX and Salesforce consulting, and specialized IT staffing. Bring us a project to deliver or a
-          role to fill.
+          ConPriQuo is a technology consulting and IT staffing company in Belagavi, India. We implement, integrate and
+          improve the applications behind quoting, sales and service on Oracle CPQ, Oracle CX and Salesforce, and add
+          specialists to client teams worldwide.
         </p>
         <div class="actions">
-          <a class="btn btn--accent" href={company.mailto} data-enquiry data-enquiry-service="Oracle CPQ implementation">Discuss a project</a>
+          <a class="btn btn--accent" href={company.mailto} data-enquiry data-enquiry-service="Oracle CPQ implementation">Share a project brief</a>
           <a
             class="btn btn--line"
             href={company.mailto}
             data-enquiry
             data-enquiry-service="Contract specialists: Oracle CX, Salesforce, ERP or CRM"
           >
-            Request specialists
+            Share the skills you need
           </a>
         </div>
       </div>
-      <ul class="lines" aria-label="The four service lines">
+      <SaleLine />
+    </div>
+  </section>
+
+  <!-- The idea: the quote is where a sale becomes a promise, and the work is what stands behind it. -->
+  <section class="section section--deep idea" aria-labelledby="idea-title">
+    <div class="wrap">
+      <h2 class="idea__title" id="idea-title">A quote is where a sale becomes a promise.</h2>
+      <div class="idea__body">
+        <p class="redline" data-reveal="draw">
+          Behind it, the price is <span class="redline__pair" style="--i: 0"><del>typed</del> <ins>calculated</ins></span>, the
+          configuration is checked by <span class="redline__pair" style="--i: 1"><del>hand</del> <ins>rules</ins></span>, and the
+          approval is <span class="redline__pair" style="--i: 2"><del>chased</del> <ins>routed</ins></span>.
+        </p>
+        <p class="lead idea__lead">
+          Those three edits are our work: the rules, the systems and the handoffs behind the quote. We make them in
+          <a class="idea__link" data-platform="cpq" href={href(pages.cpq.path)}>Oracle CPQ</a>,
+          <a class="idea__link" data-platform="cx" href={href(pages.cx.path)}>Oracle CX</a> and
+          <a class="idea__link" data-platform="sf" href={href(pages.sf.path)}>Salesforce</a>, and we add the
+          <a class="idea__link" data-platform="staff" href={href(pages.staff.path)}>specialists</a> to run them, on contract or
+          as staff augmentation.
+        </p>
+        <a class="go" href={href(pages.services.path)}><span>See every service</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Published work: two names, set as a staircase, in the company's own published words. -->
+  <section class="section proof" aria-labelledby="proof-title">
+    <div class="wrap">
+      <p class="tag"><b>Published work</b></p>
+      <h2 class="h2 proof__title" id="proof-title">The work we have published.</h2>
+      <ul class="proof__list">
         {
-          lines.map(({ key, platform }) => (
-            <li>
-              <a href={href(pages[key].path)} data-platform={platform}>
-                <span class="dot" aria-hidden="true" />
-                {platforms[platform].name}
-              </a>
+          published.map((item) => (
+            <li class="proof__item" data-reveal="rise">
+              <p class="label">{item.kind}</p>
+              <p class="proof__name">{item.client}</p>
+              <p class="proof__scope">{item.scope}</p>
             </li>
           ))
         }
       </ul>
+      <div class="proof__after">
+        <p class="small">That is all we have published. More belongs in a conversation, not on a web page.</p>
+        <a class="go" href={href(pages.caseStudies.path)}><span>Read both case studies</span></a>
+      </div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="needs-title">
+  <!-- The principle, and the place it comes from. -->
+  <section class="section section--deep place" aria-labelledby="place-title">
     <div class="wrap">
-      <div class="section__head section__head--split">
-        <div>
-          <p class="tag"><b>Start here</b></p>
-          <h2 class="h2" id="needs-title">What do you need?</h2>
-        </div>
-        <p class="lead">
-          Pick the sentence that sounds like your problem. Each one goes to a page that explains the work, how it runs
-          and how to start.
+      <p class="label">Based in</p>
+      <p class="place__word" aria-hidden="true">
+        <span>Belagavi</span>
+        <span class="place__bars" data-reveal="draw">
+          <i style="--c: var(--orange)"></i>
+          <i style="--c: var(--cyan)"></i>
+          <i style="--c: var(--magenta)"></i>
+          <i style="--c: var(--ink)"></i>
+        </span>
+      </p>
+      <div class="place__grid">
+        <p class="place__about lead">
+          ConPriQuo Solutions is based in Belagavi, Karnataka, India, and works with clients globally.
         </p>
+        <div class="place__principle stack">
+          <h2 class="h2" id="place-title">Every workstream starts with what done looks like.</h2>
+          <p class="body">
+            Deliverables and acceptance criteria are agreed at the start of each workstream. A staffing search starts with the
+            must-have skills, role scope, location, start date and commercial terms.
+          </p>
+          <div class="actions place__links">
+            <a class="go" href={href(pages.howWeWork.path)}><span>See how a project runs</span></a>
+            <a class="go" href={href(pages.about.path)}><span>About ConPriQuo</span></a>
+          </div>
+        </div>
       </div>
-      <IntentRows />
     </div>
   </section>
 
-  <section class="section section--deep" aria-labelledby="line-title">
+  <!-- The close: the approved line, and the first step, written as a sentence. -->
+  <section class="closing closing--magenta brief" aria-labelledby="brief-title" data-brief>
     <div class="wrap">
-      <div class="section__head section__head--split">
-        <div>
-          <p class="tag"><b>Where we work</b></p>
-          <h2 class="h2" id="line-title">One sale, from first call to shipped order.</h2>
-        </div>
-        <p class="lead">
-          CRM holds the customer. CPQ builds the offer. ERP fulfills the order. We work on the first two, and on the
-          handoffs between all three.
-        </p>
+      <p class="tag"><b>Start here</b></p>
+      <h2 class="closing__title" id="brief-title">Get the quote right. Get the right people.</h2>
+      <p class="lead">Say what you need in one sentence, and we start from there.</p>
+      <p class="brief__sentence">
+        <span>I need</span>
+        <label class="brief__field">
+          <span class="visually-hidden">What you need</span>
+          <select data-brief-need disabled>
+            {brief.needs.map((item, i) => <option value={i} selected={item.key === 'project'}>{item.label}</option>)}
+          </select>
+        </label>
+        <span data-brief-prep>{project.prep}</span>
+        <label class="brief__field">
+          <span class="visually-hidden">The platform or the skills</span>
+          <select data-brief-what disabled>
+            {brief.what.project.map((item, i) => <option value={i}>{item.label}</option>)}
+          </select>
+        </label>
+        <span>, starting</span>
+        <label class="brief__field">
+          <span class="visually-hidden">When</span>
+          <select data-brief-when disabled>
+            {brief.when.map((item, i) => <option value={i} selected={i === 1}>{item}</option>)}
+          </select>
+        </label>
+        <span>.</span>
+      </p>
+      <div class="actions">
+        <a
+          class="btn"
+          href={company.mailto}
+          data-enquiry
+          data-enquiry-service={firstChoice.service}
+          data-enquiry-note={firstNote}
+          data-brief-send
+        >
+          Share this brief
+        </a>
       </div>
-      <Figure label="Figure 1" caption="A typical sales line and the system that holds each stretch. Yours may differ.">
-        <CustomerLine />
-      </Figure>
+      <p class="small brief__note">
+        Nothing is sent from this page. The message opens in your email app, and you read it before it goes.
+      </p>
     </div>
   </section>
-
-  <section class="section accent-cpq" aria-labelledby="layers-title">
-    <div class="wrap">
-      <div class="section__head section__head--split">
-        <div>
-          <p class="tag"><b>Oracle CPQ</b></p>
-          <h2 class="h2" id="layers-title">What a quote is made of.</h2>
-        </div>
-        <p class="lead">
-          A quote looks like one document. Behind it are five layers, and we build each of them in Oracle CPQ.
-        </p>
-      </div>
-      <div class="split">
-        <Figure label="Figure 2" caption="A quote in five layers, from the product model at the base to the document on top.">
-          <QuoteLayers />
-        </Figure>
-        <div class="stack">
-          <ol class="legend legend--roomy">
-            {
-              layers.map((layer) => (
-                <li>
-                  <strong>{layer.name}</strong>
-                  <p>{layer.text}</p>
-                </li>
-              ))
-            }
-          </ol>
-          <a class="go" href={href(pages.cpq.path)}><span>See all of Oracle CPQ</span></a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section section--deep accent-staff" aria-labelledby="shortlist-title">
-    <div class="wrap">
-      <div class="section__head section__head--split">
-        <div>
-          <p class="tag"><b>IT Staffing</b></p>
-          <h2 class="h2" id="shortlist-title">A shortlist, not a stack of resumes.</h2>
-        </div>
-        <p class="lead">
-          Contract staffing and staff augmentation for enterprise applications, engineering, cloud, data and operations.
-          Four steps stand between your requirement and a shortlist.
-        </p>
-      </div>
-      <Figure label="Figure 3" caption="The four steps of a shortlist. An illustration: the number of candidates at each step varies with the role.">
-        <ShortlistFlow />
-        <Process label="How a shortlist is built" steps={shortlist} flush />
-      </Figure>
-      <a class="go staffing__go" href={href(pages.staff.path)}><span>See IT staffing</span></a>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="proof-title">
-    <div class="wrap">
-      <div class="section__head section__head--split">
-        <div>
-          <p class="tag"><b>Published work</b></p>
-          <h2 class="h2" id="proof-title">Two Oracle CPQ engagements.</h2>
-        </div>
-        <p class="lead">What the work involved, in our own published words.</p>
-      </div>
-      <Proof />
-      <a class="go proof__go" href={href(pages.caseStudies.path)}><span>Read both case studies</span></a>
-    </div>
-  </section>
-
-  <Closing
-    tone="magenta"
-    title="Bring us a project or an open role."
-    lead="A few lines are enough to start. Tell us what you need and we will reply by email or phone."
-    secondary={{ label: 'Request specialists', service: 'Contract specialists: Oracle CX, Salesforce, ERP or CRM' }}
-    service="Oracle CPQ implementation"
-  />
 </Page>
 
+<script>
+  import { initBrief } from '../scripts/brief.ts';
+  initBrief();
+</script>
+
 <style>
-  .opening {
+  /* ---- the opening ---- */
+
+  .hero {
     position: relative;
     overflow: clip;
-    padding-block: clamp(2.5rem, 6vw, 5.5rem) clamp(3rem, 6vw, 5.5rem);
+    padding-block: clamp(1.75rem, 3.2vw, 3.1rem) clamp(2.5rem, 5vw, 4.5rem);
   }
 
-  .opening > .wrap {
+  .hero > .wrap {
     position: relative;
     display: grid;
-    gap: clamp(1.75rem, 3.6vw, 3rem);
+    gap: clamp(1.4rem, 2.4vw, 2.1rem);
   }
 
-  .opening__row {
+  .hero__head {
     display: grid;
-    gap: 1.5rem 3rem;
+    gap: clamp(0.9rem, 1.8vw, 1.4rem);
+  }
+
+  .hero__title {
+    font-size: clamp(2.3rem, 0.85rem + 5.3vw, 5rem);
+    font-weight: 690;
+    font-stretch: 112%;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  .hero__title > span {
+    display: block;
+  }
+
+  .hero__title .is-light {
+    font-weight: 340;
+    color: var(--ink-2);
+  }
+
+  .hero__row {
+    display: grid;
+    gap: 1.25rem 3rem;
     align-items: end;
   }
 
   @media (min-width: 62rem) {
-    .opening__row {
-      grid-template-columns: minmax(0, 1fr) auto;
+    .hero__row {
+      grid-template-columns: minmax(0, 46rem) auto;
+      justify-content: space-between;
     }
   }
 
-  .lines {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.1rem 1.75rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--hair);
+  .hero__row .lead {
+    max-width: 38em;
   }
 
-  .lines a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    min-height: 2.75rem;
-    font-weight: 560;
-    font-stretch: 104%;
+  /* ---- the idea ---- */
+
+  .idea__title {
+    max-width: 14em;
+    font-size: clamp(2.3rem, 0.85rem + 5.4vw, 5.6rem);
+    font-weight: 650;
+    font-stretch: 112%;
+    line-height: 0.98;
+    letter-spacing: -0.037em;
+    text-wrap: balance;
+  }
+
+  .idea__body {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    justify-items: start;
+    margin-top: clamp(2rem, 4.5vw, 4rem);
+    padding-left: clamp(0rem, 12vw, 13rem);
+  }
+
+  .redline {
+    max-width: 24em;
+    font-size: clamp(1.45rem, 0.85rem + 2vw, 2.7rem);
+    font-weight: 340;
+    font-stretch: 106%;
+    line-height: 1.34;
+    letter-spacing: -0.022em;
+    text-wrap: pretty;
+  }
+
+  .redline del {
+    position: relative;
     text-decoration: none;
+    color: var(--ink-3);
   }
 
-  .lines a:hover {
-    text-decoration: underline;
-    text-decoration-color: var(--hair-strong);
+  /* the strike is drawn through the word, in the logo's magenta */
+  .redline del::after {
+    content: '';
+    position: absolute;
+    left: -0.06em;
+    right: -0.06em;
+    top: 54%;
+    height: 0.075em;
+    border-radius: 0.1em;
+    background: var(--magenta);
+    transform-origin: left center;
+    transition: transform 0.7s var(--ease-out) calc(0.25s + var(--i) * 0.7s);
   }
 
-  .staffing__go {
+  .redline ins {
+    text-decoration: none;
+    font-weight: 700;
+    color: var(--ink);
+    background: linear-gradient(transparent 66%, color-mix(in srgb, var(--magenta) 26%, transparent) 66%);
+    transition:
+      opacity 0.6s var(--ease-out) calc(0.6s + var(--i) * 0.7s),
+      transform 0.7s var(--ease-out) calc(0.6s + var(--i) * 0.7s);
+  }
+
+  :global(html.js-ready) .redline:not(.is-in) del::after {
+    transform: scaleX(0);
+  }
+
+  :global(html.js-ready) .redline:not(.is-in) ins {
+    opacity: 0;
+    transform: translateY(0.3em);
+  }
+
+  .idea__lead {
+    max-width: 34em;
+  }
+
+  /* a link inside the sentence: navy text, underlined in the color of its line of work */
+  .idea__link {
+    font-weight: 650;
+    text-decoration-line: underline;
+    text-decoration-thickness: 0.22em;
+    text-decoration-color: var(--dot, var(--ink));
+    text-underline-offset: 0.18em;
+    transition: text-decoration-thickness var(--t-fast) linear;
+  }
+
+  .idea__link:hover {
+    text-decoration-thickness: 0.34em;
+  }
+
+  /* ---- published work: a staircase of two names ---- */
+
+  .proof__title {
+    margin-top: 1.1rem;
+    max-width: 12em;
+  }
+
+  .proof__list {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4rem) 0;
     margin-top: clamp(2.5rem, 5vw, 4.5rem);
   }
 
-  /* ---- published work ---- */
+  @media (min-width: 62rem) {
+    .proof__list {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
 
-  .proof__go {
-    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    .proof__item:nth-child(1) {
+      grid-column: 1 / span 6;
+    }
+
+    .proof__item:nth-child(2) {
+      grid-column: 7 / span 6;
+      margin-top: clamp(5rem, 10vw, 9rem);
+    }
+  }
+
+  .proof__item {
+    display: grid;
+    gap: 0.9rem;
+    align-content: start;
+  }
+
+  .proof__item::before {
+    content: '';
+    width: 3.4rem;
+    height: 0.62rem;
+    border-radius: 0.62rem;
+    background: var(--magenta);
+  }
+
+  .proof__name {
+    font-size: clamp(2.3rem, 0.9rem + 5.2vw, 5.4rem);
+    font-weight: 650;
+    font-stretch: 112%;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+
+  .proof__scope {
+    max-width: 24em;
+    font-size: var(--step-lead);
+    line-height: 1.45;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  .proof__after {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  @media (min-width: 62rem) {
+    .proof__after {
+      padding-left: calc(100% / 6);
+    }
+  }
+
+  /* ---- the principle and the place ---- */
+
+  .place__word {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.5rem, 2vw, 1.75rem);
+    margin-top: 0.75rem;
+    font-size: clamp(3.4rem, 0.6rem + 15.2vw, 13.5rem);
+    font-weight: 320;
+    font-stretch: 108%;
+    line-height: 0.92;
+    letter-spacing: -0.05em;
+    color: var(--ink);
+  }
+
+  .place__bars {
+    flex: 1;
+    display: grid;
+    gap: clamp(0.3rem, 0.8vw, 0.6rem);
+    margin-right: calc(var(--gutter) * -1);
+    padding-top: 0.15em;
+  }
+
+  .place__bars i {
+    display: block;
+    height: clamp(0.35rem, 0.9vw, 0.7rem);
+    border-radius: 1rem 0 0 1rem;
+    background: var(--c);
+    transform-origin: left center;
+    transition: transform 1s var(--ease-out) calc(var(--n, 0) * 0.14s);
+  }
+
+  .place__bars i:nth-child(2) {
+    --n: 1;
+  }
+
+  .place__bars i:nth-child(3) {
+    --n: 2;
+  }
+
+  .place__bars i:nth-child(4) {
+    --n: 3;
+  }
+
+  :global(html.js-ready) .place__bars:not(.is-in) i {
+    transform: scaleX(0);
+  }
+
+  .place__grid {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3.5rem) clamp(2rem, 6vw, 7rem);
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  @media (min-width: 62rem) {
+    .place__grid {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      align-items: start;
+    }
+  }
+
+  .place__about {
+    max-width: 22em;
+    font-size: clamp(1.3rem, 1rem + 1.1vw, 1.9rem);
+    line-height: 1.32;
+    color: var(--ink);
+  }
+
+  .place__principle .h2 {
+    max-width: 14em;
+  }
+
+  .place__links {
+    gap: 0.25rem 2rem;
+  }
+
+  /* ---- the close: the brief, written as a sentence ---- */
+
+  .brief .closing__title {
+    max-width: 14em;
+  }
+
+  .brief__sentence {
+    max-width: 22em;
+    font-size: clamp(1.35rem, 0.85rem + 2.5vw, 3.3rem);
+    font-weight: 340;
+    font-stretch: 108%;
+    line-height: 1.5;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+
+  .brief__field {
+    display: inline-block;
+    position: relative;
+    max-width: 100%;
+  }
+
+  .brief__field select {
+    appearance: none;
+    -webkit-appearance: none;
+    field-sizing: content;
+    max-width: 100%;
+    padding: 0 1.15em 0.02em 0.04em;
+    border: 0;
+    border-bottom: 0.1em solid currentColor;
+    border-radius: 0;
+    background-color: transparent;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23060724' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.08em center;
+    background-size: 0.5em;
+    font: inherit;
+    font-weight: 700;
+    letter-spacing: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color var(--t-fast) linear;
+  }
+
+  .brief__field select:hover {
+    background-color: rgb(6 7 36 / 0.08);
+  }
+
+  .brief__field select:disabled {
+    cursor: default;
+    opacity: 1;
+    -webkit-text-fill-color: currentColor;
+    background-image: none;
+    padding-right: 0.04em;
+  }
+
+  .brief__field select option {
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--navy);
+    background: var(--white);
+  }
+
+  .brief__note {
+    max-width: 34em;
+    color: var(--ink-2);
   }
 </style>

@@ -61,9 +61,9 @@ export const pages = {
     path: '/',
     label: 'Home',
     platform: null,
-    title: 'Oracle CPQ, Oracle CX and Salesforce Consulting | ConPriQuo',
+    title: 'ConPriQuo Solutions | Technology Consulting and IT Staffing',
     description:
-      'Oracle CPQ, Oracle CX and Salesforce consulting, plus contract IT staffing. Based in Belagavi, India. Bring us a project to deliver or a role to fill.',
+      'Digital transformation for quoting, sales and service on Oracle CPQ, Oracle CX and Salesforce, plus IT staffing. Based in Belagavi, India.',
   },
   services: {
     path: '/services/',
@@ -277,6 +277,35 @@ export const enquiry = {
   ],
 } as const;
 
+
+/**
+ * The home page's "write your brief" sentence: "I need a project delivered on Oracle CPQ,
+ * starting this quarter." Every choice names one of the enquiry options above, so the
+ * sentence a visitor builds opens the enquiry dialog with the right service selected and the
+ * sentence itself as the requirement. A test checks that every service here is a real option.
+ */
+export const brief = {
+  needs: [
+    { key: 'project', label: 'a project delivered', prep: 'on' },
+    { key: 'role', label: 'a role filled', prep: 'for' },
+  ],
+  what: {
+    project: [
+      { label: 'Oracle CPQ', service: 'Oracle CPQ implementation' },
+      { label: 'Oracle CX', service: 'Oracle CX consulting' },
+      { label: 'Salesforce', service: 'Salesforce consulting' },
+      { label: 'CPQ with CRM or ERP', service: 'Oracle CPQ integration with CRM or ERP' },
+      { label: 'something else', service: 'Something else, or not sure yet' },
+    ],
+    role: [
+      { label: 'Oracle CPQ or BML', service: 'Oracle CPQ consultant or BML developer' },
+      { label: 'Oracle CX or Salesforce', service: 'Contract specialists: Oracle CX, Salesforce, ERP or CRM' },
+      { label: 'engineering, cloud or data', service: 'Contract specialists: engineering, cloud or data' },
+      { label: 'an existing team', service: 'Staff augmentation for an existing team' },
+    ],
+  },
+  when: ['as soon as possible', 'this quarter', 'later this year', 'still planning'],
+} as const;
 
 /**
  * The two Oracle CPQ engagements the company has published, in the words of its own

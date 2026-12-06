@@ -1,0 +1,1343 @@
+---
+/**
+ * The sale line: the home page's one moving picture, and the idea the page is built on.
+ *
+ * A typical sale is drawn as a transit map. Each line of work is a colored line: Oracle CX
+ * and Salesforce hold the customer, Oracle CPQ builds the offer, the visitor's own ERP
+ * fulfills the order, and IT Staffing runs underneath as the people. A ring is a moment in
+ * the sale. A numbered walkway is a handoff, where records change systems.
+ *
+ * It does three things for a visitor. A small quote travels the whole sale and says what
+ * happens at each stop. Pointing at (or tabbing to, or tapping) a line of work shows what we
+ * do on it and where to read more. A slider lets the visitor carry the quote themselves.
+ *
+ * Without scripting the map is drawn in full and every sentence is in the page, so nothing
+ * is lost. With a request for reduced motion nothing plays: the slider and the lines still
+ * answer, and they change what is shown without moving anything.
+ *
+ * The map is an illustration of a typical line, and says so. Every sentence on it is a
+ * plain description of what a CRM, a CPQ system and an ERP do. It makes no claim about
+ * results.
+ *
+ * There are two layouts, built from the same list of stops. From 75rem the map is one
+ * drawing with every label placed in map units. Below that it is a list: each stop is a row
+ * whose height is whatever its words need, with the lines of work drawn down its left edge,
+ * so no sentence can ever run into the next stop however narrow the screen.
+ */
+import { pages } from '../data/site';
+import { href } from '../lib/url';
+
+type Lane = 'cx' | 'sf' | 'cpq' | 'erp' | 'staff';
+/** What the list draws down its left edge: the CRM pair of lines, the CPQ line, or the ERP line. */
+type Group = 'crm' | 'cpq' | 'erp';
+
+const LANE_COLOR: Record<Lane, string> = {
+  cx: 'var(--orange)',
+  sf: 'var(--cyan)',
+  cpq: 'var(--magenta)',
+  erp: 'var(--hair-strong)',
+  staff: 'var(--ink)',
+};
+
+interface Stop {
+  id: string;
+  name: string;
+  handoff?: 1 | 2 | 3;
+  shape: 'capsule' | 'ring' | 'badge';
+  /** The lines of work that act at this stop. */
+  lanes: Lane[];
+  text: string;
+  /** The wide map: where the stop is, and how far below it its name sits (in map units). */
+  x: number;
+  y: number;
+  off: number;
+}
+
+const stops: Stop[] = [
+  { id: 'lead', name: 'Lead', shape: 'capsule', lanes: ['cx', 'sf'], text: 'A prospect is captured in the customer system.', x: 215, y: 64, off: 52 },
+  { id: 'opportunity', name: 'Opportunity', shape: 'capsule', lanes: ['cx', 'sf'], text: 'The deal is qualified and has an owner.', x: 335, y: 64, off: 52 },
+  { id: 'handoff-1', name: 'Handoff 1', handoff: 1, shape: 'badge', lanes: ['cx', 'sf', 'cpq'], text: 'The opportunity opens a quote, with its data carried over.', x: 420, y: 134, off: 0 },
+  { id: 'configure', name: 'Configure', shape: 'ring', lanes: ['cpq'], text: 'Rules choose the right product and block combinations that cannot be built.', x: 500, y: 204, off: 24 },
+  { id: 'price', name: 'Price', shape: 'ring', lanes: ['cpq'], text: 'Pricing rules calculate the number. Nobody types it.', x: 600, y: 204, off: 24 },
+  { id: 'approve', name: 'Approve', shape: 'ring', lanes: ['cpq'], text: 'Approval rules route the quote to whoever has to agree.', x: 700, y: 204, off: 24 },
+  { id: 'quote', name: 'Quote', shape: 'ring', lanes: ['cpq'], text: 'The quote document is built from everything beneath it.', x: 800, y: 204, off: 24 },
+  { id: 'handoff-2', name: 'Handoff 2', handoff: 2, shape: 'badge', lanes: ['cpq', 'erp'], text: 'The accepted quote becomes an order in your ERP.', x: 900, y: 238, off: 0 },
+  { id: 'order', name: 'Order', shape: 'ring', lanes: ['erp'], text: "The order is booked with the quote's products and prices.", x: 960, y: 272, off: 24 },
+  { id: 'fulfill', name: 'Fulfill', shape: 'ring', lanes: ['erp'], text: 'Your ERP fulfills the order. Oracle CPQ connects to it.', x: 1060, y: 272, off: 24 },
+  { id: 'handoff-3', name: 'Handoff 3', handoff: 3, shape: 'badge', lanes: ['erp', 'cx', 'sf'], text: 'Order and quote history reach the service team.', x: 1160, y: 168, off: 0 },
+  { id: 'service', name: 'Service request', shape: 'capsule', lanes: ['cx', 'sf'], text: 'A service request opens in the CRM, with its history attached.', x: 1075, y: 64, off: 52 },
+];
+
+// ---- the wide map: 1200 x 410 map units --------------------------------------------------
+const WIDE = { w: 1200, h: 410 };
+
+const lanes: { id: Lane; d: string[] }[] = [
+  { id: 'cx', d: ['M150 40 H420', 'M1000 40 H1160'] },
+  { id: 'sf', d: ['M150 88 H420', 'M1000 88 H1160'] },
+  { id: 'cpq', d: ['M376 204 H900'] },
+  { id: 'erp', d: ['M900 272 H1160'] },
+  { id: 'staff', d: ['M150 354 H1160'] },
+];
+
+/** The path the quote takes, with rounded corners. The same path draws the pale track beneath the lines. */
+const route =
+  'M170 64 H406 Q420 64 420 78 V190 Q420 204 434 204 H886 Q900 204 900 218 V258 Q900 272 914 272 H1146 Q1160 272 1160 258 V78 Q1160 64 1146 64 H1030';
+
+/** The handoff walkways: where a record leaves one system for the next. */
+const walks: { id: string; d: string; ends: number[][] }[] = [
+  { id: 'handoff-1', d: 'M420 64 V204', ends: [[420, 64], [420, 204]] },
+  { id: 'handoff-2', d: 'M900 204 V272', ends: [[900, 204], [900, 272]] },
+  { id: 'handoff-3', d: 'M1160 272 V64', ends: [[1160, 272], [1160, 64]] },
+];
+
+/** Where a specialist joins, on the staffing line, under the system they work on. */
+const seats = [290, 640, 1010].map((x) => ({ x, y: 354 }));
+
+/** The kinds of specialist placed there. Each is a service the enquiry form offers, so none is invented for the picture. */
+const seatNames = [
+  { text: 'Oracle CX and Salesforce specialists', x: 290, y: 324 },
+  { text: 'Oracle CPQ consultants', x: 640, y: 324 },
+  { text: 'Engineering, cloud and data specialists', x: 1010, y: 324 },
+];
+
+const pills: { lane: 'cpq' | 'cx' | 'sf' | 'staff'; page: 'cpq' | 'cx' | 'sf' | 'staff'; x: number; y: number }[] = [
+  { lane: 'cx', page: 'cx', x: 142, y: 40 },
+  { lane: 'sf', page: 'sf', x: 142, y: 88 },
+  { lane: 'cpq', page: 'cpq', x: 370, y: 204 },
+  { lane: 'staff', page: 'staff', x: 142, y: 354 },
+];
+
+const stretches = [
+  { text: 'Customer system', x: 150, y: 6 },
+  { text: 'Offer system', x: 436, y: 172 },
+  { text: 'Your order system, connected', x: 922, y: 244 },
+];
+
+// ---- the list: what is drawn down the left edge of each row -------------------------------
+const groupOf = (stop: Stop): Group => (stop.lanes.includes('cx') ? 'crm' : stop.lanes.includes('cpq') ? 'cpq' : 'erp');
+
+/** For each stop, the lines running into it from above and out of it below. A handoff changes from one to the other. */
+const rails = stops.map((stop, i) => {
+  const before = stops[i - 1];
+  const after = stops[i + 1];
+  if (stop.handoff) return { up: before ? groupOf(before) : null, down: after ? groupOf(after) : null };
+  const group = groupOf(stop);
+  return { up: before ? group : null, down: after ? group : null };
+});
+
+const first = stops[0]!;
+---
+
+<figure class="sale" data-saleline aria-labelledby="sale-caption">
+  <div class="sale__map">
+    <div class="sale__panel">
+      <div class="sale__board theme-dark" data-board data-mode="idle">
+        <div class="sale__idle" data-board-idle>
+          <p class="label">A typical sale line</p>
+          <p class="sale__title">Where the work happens.</p>
+          <p class="sale__text">
+            The CRM holds the customer. CPQ builds the offer. Your ERP fulfills the order. We work on the first two, and on
+            the handoffs between all three.
+          </p>
+          <p class="sale__hint" data-js hidden>Point at a line to see our work on it, or carry the quote yourself.</p>
+        </div>
+        <div class="sale__now" data-board-now hidden aria-hidden="true">
+          <p class="label" data-now-kicker>Now at</p>
+          <p class="sale__title" data-now-title>{first.name}</p>
+          <p class="sale__text" data-now-text>{first.text}</p>
+          <p class="sale__who" data-now-who></p>
+        </div>
+        <div class="sale__pick" data-board-pick hidden>
+          <p class="label">Line of work</p>
+          <p class="sale__title"><span class="dot" data-pick-dot aria-hidden="true"></span><span data-pick-title></span></p>
+          <p class="sale__text" data-pick-text></p>
+          <a class="go sale__go" data-pick-link href={href(pages.cpq.path)}><span data-pick-link-text>See Oracle CPQ</span></a>
+        </div>
+        <p class="visually-hidden" role="status" data-announce></p>
+      </div>
+
+      <ul class="sale__pills" aria-label="The four lines of work">
+        {
+          pills.map((p) => (
+            <li class="at at--pill" style={`--x:${p.x};--y:${p.y}`}>
+              <a
+                class="pill"
+                href={href(pages[p.page].path)}
+                data-lane={p.lane}
+                data-title={pages[p.page].label}
+                data-text={pages[p.page].summary}
+                data-link={`See ${pages[p.page].label}`}
+                style={`--c:${LANE_COLOR[p.lane]}`}
+              >
+                <span class="pill__dot" aria-hidden="true"></span>
+                {pages[p.page].label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="sale__controls" data-controls hidden>
+        <button class="sale__play" type="button" data-play data-state="pause">
+          <span class="sale__play-icon" aria-hidden="true"></span>
+          <span data-play-label>Pause</span>
+        </button>
+        <label class="sale__slider">
+          <span class="label">Carry the quote</span>
+          <input type="range" min="0" max={stops.length - 1} step="1" value="0" data-slider aria-valuetext={first.name} />
+        </label>
+      </div>
+    </div>
+
+    <div class="sale__canvas">
+      <svg class="sale__svg sale__svg--wide" viewBox={`0 0 ${WIDE.w} ${WIDE.h}`} aria-hidden="true" focusable="false" data-layout="wide">
+        <path class="sale__track" d={route} data-route></path>
+        <path class="sale__trail" d={route} data-trail></path>
+        {lanes.map((lane) => lane.d.map((d) => <path class={`lane lane--${lane.id}`} data-lane={lane.id} d={d}></path>))}
+        {
+          walks.map((walk) => (
+            <g class="walk" data-stop={walk.id}>
+              <path d={walk.d}></path>
+              {walk.ends.map(([cx, cy]) => <circle cx={cx} cy={cy} r="5.5"></circle>)}
+            </g>
+          ))
+        }
+        {
+          stops
+            .filter((s) => s.shape === 'capsule')
+            .map((s) => <rect class="st st--capsule" data-stop={s.id} x={s.x - 16} y={s.y - 40} width="32" height="80" rx="16"></rect>)
+        }
+        {
+          stops
+            .filter((s) => s.shape === 'ring')
+            .map((s) => <circle class="st st--ring" data-stop={s.id} cx={s.x} cy={s.y} r="12"></circle>)
+        }
+        {
+          seats.map((s) => (
+            <g class="seat" transform={`translate(${s.x} ${s.y})`}>
+              <rect x="-13" y="-13" width="26" height="26" rx="6"></rect>
+              <circle cx="0" cy="-3.6" r="3.9"></circle>
+              <path d="M-7.2 8.6c0-5 3.2-7.2 7.2-7.2s7.2 2.2 7.2 7.2z"></path>
+            </g>
+          ))
+        }
+        <g class="token" data-token>
+          <g class="token__body">
+            <rect x="-11" y="-14" width="22" height="28" rx="3.5"></rect>
+            <rect class="token__bar" x="-6.5" y="-8.5" width="13" height="4" rx="2"></rect>
+            <path d="M-6.5 1.5H6.5M-6.5 7H2"></path>
+          </g>
+        </g>
+      </svg>
+
+      <div class="sale__rows" data-rows>
+        <ol class="sale__stops">
+          {
+            stops.map((s, i) => {
+              const rail = rails[i]!;
+              return (
+                <li
+                  class:list={['stop', s.handoff && 'stop--handoff', s.handoff === 2 ? 'stop--drop' : s.handoff ? 'stop--jog' : false]}
+                  data-stop-item={s.id}
+                  data-index={i}
+                  data-x={s.x}
+                  data-y={s.y}
+                  data-lanes={s.lanes.join(' ')}
+                  style={`--x:${s.x};--y:${s.y};--off:${s.off}`}
+                >
+                  <span class="rail" aria-hidden="true">
+                    {rail.up && <i class:list={['seg', `seg--${rail.up}`, rail.up === rail.down ? 'seg--full' : 'seg--up', !rail.down && 'seg--tail']} />}
+                    {rail.down && rail.down !== rail.up && <i class:list={['seg', `seg--${rail.down}`, 'seg--down', !rail.up && 'seg--lead']} />}
+                    {s.shape !== 'badge' && <i class={`node node--${s.shape}`} data-stop={s.id} />}
+                    {s.handoff && s.handoff !== 2 && <i class="join" data-stop={s.id} />}
+                  </span>
+                  {s.handoff && <span class="stop__badge" aria-hidden="true">{s.handoff}</span>}
+                  <strong class="stop__name">{s.name}</strong>
+                  <span class="stop__text">{s.text}</span>
+                </li>
+              );
+            })
+          }
+        </ol>
+        <svg class="sale__flyer" aria-hidden="true" focusable="false" data-layout="tall">
+          <g class="token" data-token>
+            <g class="token__body">
+              <rect x="-10" y="-13" width="20" height="26" rx="3.5"></rect>
+              <rect class="token__bar" x="-6" y="-8" width="12" height="3.8" rx="1.9"></rect>
+              <path d="M-6 1.5H6M-6 6.8H2"></path>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      {
+        stretches.map((s) => (
+          <p class="stretch label" aria-hidden="true" style={`--x:${s.x};--y:${s.y}`}>{s.text}</p>
+        ))
+      }
+      {seatNames.map((s) => <p class="seatname" aria-hidden="true" style={`--x:${s.x};--y:${s.y}`}>{s.text}</p>)}
+      <p class="mark mark--quote" aria-hidden="true">Get the quote right.</p>
+      <p class="mark mark--people" aria-hidden="true">Get the right people.</p>
+
+      <div class="sale__people">
+        <svg class="sale__staffline" viewBox="0 0 300 34" aria-hidden="true" focusable="false">
+          <rect x="0" y="13" width="300" height="8" rx="4"></rect>
+          {
+            [50, 150, 250].map((x) => (
+              <g class="seat" transform={`translate(${x} 17)`}>
+                <rect x="-13" y="-13" width="26" height="26" rx="6"></rect>
+                <circle cx="0" cy="-3.6" r="3.9"></circle>
+                <path d="M-7.2 8.6c0-5 3.2-7.2 7.2-7.2s7.2 2.2 7.2 7.2z"></path>
+              </g>
+            ))
+          }
+        </svg>
+        <p>
+          <strong>Get the right people.</strong> IT Staffing runs underneath all of it, on contract or as staff augmentation: Oracle
+          CX and Salesforce specialists, Oracle CPQ consultants, and engineering, cloud and data specialists.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <figcaption id="sale-caption" class="small">A typical sale line, drawn as a map. Yours may differ.</figcaption>
+</figure>
+
+<script>
+  import '../scripts/saleline.ts';
+</script>
+
+<style>
+  .sale {
+    --lane-h: 2.75rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  /* ---------------------------------------------------------------------------------------
+     The wide map (from 75rem): one drawing, with every label placed by its own map units.
+     --------------------------------------------------------------------------------------- */
+
+  .sale__map {
+    position: relative;
+    aspect-ratio: 1200 / 410;
+  }
+
+  .sale__panel,
+  .sale__rows {
+    display: contents;
+  }
+
+  .sale__canvas {
+    position: absolute;
+    inset: 0;
+  }
+
+  .sale__svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .sale__flyer,
+  .rail {
+    display: none;
+  }
+
+  .sale__track {
+    fill: none;
+    stroke: var(--ground-2);
+    stroke-width: 34;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sale__trail {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 4000;
+    stroke-dashoffset: 4000;
+    opacity: 0.9;
+  }
+
+  .lane {
+    fill: none;
+    stroke: var(--c, var(--ink));
+    stroke-width: 11;
+    stroke-linecap: round;
+    transition: opacity var(--t-med) linear;
+  }
+
+  .lane--cx {
+    --c: var(--orange);
+  }
+
+  .lane--sf {
+    --c: var(--cyan);
+  }
+
+  .lane--cpq {
+    --c: var(--magenta);
+    stroke-width: 15;
+  }
+
+  .lane--erp {
+    stroke: var(--hair-strong);
+    stroke-width: 9;
+    stroke-linecap: butt;
+    stroke-dasharray: 16 11;
+  }
+
+  .lane--staff {
+    --c: var(--ink);
+  }
+
+  .walk path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+    transition: stroke var(--t-med) linear;
+  }
+
+  .walk circle {
+    fill: var(--ground);
+    stroke: var(--ink);
+    stroke-width: 2.5;
+  }
+
+  .walk.is-on path {
+    stroke: var(--magenta);
+  }
+
+  .st {
+    fill: var(--ground);
+    stroke: var(--ink);
+    stroke-width: 3;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      fill var(--t-med) linear,
+      stroke var(--t-med) linear,
+      transform var(--t-med) var(--ease-out);
+  }
+
+  .st.is-done {
+    fill: var(--ground-2);
+  }
+
+  .st.is-on {
+    fill: var(--magenta);
+    transform: scale(1.22);
+  }
+
+  .st--capsule.is-on {
+    fill: var(--ground);
+    stroke: var(--magenta);
+    stroke-width: 5;
+    transform: scale(1.1);
+  }
+
+  .seat rect {
+    fill: var(--ground);
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+
+  .seat circle,
+  .seat path {
+    fill: var(--ink);
+  }
+
+  /* the quote is only in the picture while a script is carrying it */
+  .token {
+    display: none;
+    filter: drop-shadow(0 3px 4px rgb(17 18 60 / 0.28));
+  }
+
+  .token.is-flying {
+    display: inline;
+  }
+
+  .token__body rect:first-child {
+    fill: var(--ground);
+    stroke: var(--ink);
+    stroke-width: 2.5;
+  }
+
+  .token__bar {
+    fill: var(--magenta);
+  }
+
+  .token__body path {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  /* Everything placed over the drawing. */
+  .stop,
+  .stretch,
+  .at {
+    position: absolute;
+    left: calc(var(--x) / 12 * 1%);
+    top: calc(var(--y) / 4.1 * 1%);
+    margin: 0;
+  }
+
+  .sale__stops {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stop {
+    display: block;
+    transform: translateX(-50%);
+    top: calc((var(--y) + var(--off)) / 4.1 * 1%);
+    text-align: center;
+  }
+
+  .stop__name {
+    display: block;
+    font-size: clamp(0.82rem, 0.38rem + 0.62vw, 1.05rem);
+    font-weight: 620;
+    font-stretch: 104%;
+    letter-spacing: -0.005em;
+    line-height: 1.15;
+    white-space: nowrap;
+    color: var(--ink-2);
+    transition: color var(--t-med) linear;
+  }
+
+  .stop.is-on .stop__name {
+    color: var(--ink);
+    font-weight: 720;
+  }
+
+  /* On the wide map the sentences live on the board, so on the page they are for assistive technology. */
+  .stop__text,
+  .stop--handoff .stop__name,
+  .sale__people {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .stop--handoff {
+    top: calc(var(--y) / 4.1 * 1%);
+    transform: translate(-50%, -50%);
+  }
+
+  .stop__badge {
+    display: grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    border: 2.5px solid var(--ink);
+    border-radius: 50%;
+    background: var(--ground);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--ink);
+    transition:
+      background-color var(--t-med) linear,
+      border-color var(--t-med) linear,
+      transform var(--t-med) var(--ease-out);
+  }
+
+  .stop--handoff.is-on .stop__badge {
+    background: var(--magenta);
+    border-color: var(--ink);
+    color: var(--white);
+    transform: scale(1.18);
+  }
+
+  .stretch {
+    font-size: 0.64rem;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    transform: translateY(-50%);
+  }
+
+  .seatname {
+    position: absolute;
+    left: calc(var(--x) / 12 * 1%);
+    top: calc(var(--y) / 4.1 * 1%);
+    margin: 0;
+    transform: translate(-50%, -50%);
+    font-size: clamp(0.74rem, 0.34rem + 0.5vw, 0.92rem);
+    font-weight: 560;
+    font-stretch: 102%;
+    line-height: 1.15;
+    white-space: nowrap;
+    color: var(--ink-2);
+  }
+
+  .mark {
+    position: absolute;
+    margin: 0;
+    font-size: clamp(0.95rem, 0.3rem + 1.15vw, 1.6rem);
+    font-weight: 650;
+    font-stretch: 108%;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .mark--quote {
+    left: calc(26 / 12 * 1%);
+    top: calc(262 / 4.1 * 1%);
+  }
+
+  .mark--people {
+    left: calc(150 / 12 * 1%);
+    top: calc(378 / 4.1 * 1%);
+  }
+
+  .mark--quote::before,
+  .mark--people::before {
+    content: '';
+    display: block;
+    width: 2.1rem;
+    height: 0.5rem;
+    margin-bottom: 0.5rem;
+    border-radius: 0.5rem;
+    background: var(--magenta);
+  }
+
+  .mark--people::before {
+    display: none;
+  }
+
+  /* the lines of work: a badge at the start of each line, and the way into its page */
+  .at--pill {
+    transform: translate(-100%, -50%);
+    list-style: none;
+  }
+
+  .sale__pills {
+    margin: 0;
+    padding: 0;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: var(--lane-h);
+    padding: 0 1rem 0 0.85rem;
+    border: 2.5px solid var(--c, var(--ink));
+    border-radius: 2rem;
+    background: var(--ground);
+    font-size: 0.98rem;
+    font-weight: 620;
+    font-stretch: 104%;
+    letter-spacing: -0.005em;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--ink);
+    transition:
+      background-color var(--t-fast) linear,
+      box-shadow var(--t-fast) linear;
+  }
+
+  .pill__dot {
+    flex: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--c, var(--ink));
+  }
+
+  .pill:hover,
+  .pill:focus-visible,
+  .sale[data-line='cx'] .pill[data-lane='cx'],
+  .sale[data-line='sf'] .pill[data-lane='sf'],
+  .sale[data-line='cpq'] .pill[data-lane='cpq'],
+  .sale[data-line='staff'] .pill[data-lane='staff'] {
+    background: color-mix(in srgb, var(--c) 16%, var(--ground));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 28%, transparent);
+  }
+
+  .pill[data-lane='staff']:hover,
+  .pill[data-lane='staff']:focus-visible,
+  .sale[data-line='staff'] .pill[data-lane='staff'] {
+    background: var(--wash);
+    box-shadow: 0 0 0 3px var(--hair);
+  }
+
+  /* pointing at one line sets the others back */
+  .sale[data-line] .lane:not(.sale[data-line='cx'] .lane--cx, .sale[data-line='sf'] .lane--sf, .sale[data-line='cpq'] .lane--cpq, .sale[data-line='staff'] .lane--staff) {
+    opacity: 0.18;
+  }
+
+  .sale[data-line] .pill:not(:hover, :focus-visible, .sale[data-line='cx'] .pill[data-lane='cx'], .sale[data-line='sf'] .pill[data-lane='sf'], .sale[data-line='cpq'] .pill[data-lane='cpq'], .sale[data-line='staff'] .pill[data-lane='staff']) {
+    opacity: 0.55;
+  }
+
+  /* ---- the board: what the quote is doing now, or what we do on the line being pointed at ---- */
+
+  .sale__board {
+    position: absolute;
+    left: calc(468 / 12 * 1%);
+    top: 0;
+    width: calc(476 / 12 * 1%);
+    z-index: 2;
+    padding: clamp(0.9rem, 0.4rem + 1vw, 1.35rem) clamp(1rem, 0.4rem + 1.2vw, 1.6rem);
+    background: var(--ground);
+    color: var(--ink);
+    box-shadow: 0 18px 36px -22px rgb(17 18 60 / 0.55);
+  }
+
+  .sale__board::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 3.2rem;
+    height: 0.34rem;
+    background: var(--magenta);
+    border-radius: 0 0 0.34rem 0;
+  }
+
+  .sale__title {
+    margin-top: 0.3rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: clamp(1.15rem, 0.7rem + 0.9vw, 1.6rem);
+    font-weight: 650;
+    font-stretch: 110%;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .sale__text {
+    margin-top: 0.35rem;
+    font-size: clamp(0.88rem, 0.62rem + 0.4vw, 1.02rem);
+    line-height: 1.42;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+
+  .sale__hint {
+    margin-top: 0.55rem;
+    font-size: 0.84rem;
+    line-height: 1.4;
+    color: var(--ink-3);
+  }
+
+  .sale__who {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1rem;
+    margin-top: 0.55rem;
+    min-height: 1.3rem;
+    font-size: 0.86rem;
+    font-weight: 560;
+    color: var(--ink);
+  }
+
+  .sale__who :global(span) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .sale__who :global(i) {
+    width: 0.62rem;
+    height: 0.62rem;
+    border-radius: 50%;
+    background: var(--c);
+  }
+
+  .sale__go {
+    margin-top: 0.25rem;
+    min-height: 2.25rem;
+    font-size: 0.95rem;
+  }
+
+  .sale__board[data-mode='idle'] [data-board-now],
+  .sale__board[data-mode='idle'] [data-board-pick],
+  .sale__board[data-mode='now'] [data-board-idle],
+  .sale__board[data-mode='now'] [data-board-pick],
+  .sale__board[data-mode='pick'] [data-board-idle],
+  .sale__board[data-mode='pick'] [data-board-now] {
+    display: none;
+  }
+
+  /* ---- the slider and the play button: under the map when it is wide, with the board when it is a list ---- */
+
+  .sale__controls {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 1rem);
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+  }
+
+  /* once the controls are shown, the caption makes room for them */
+  .sale:global(.has-controls) figcaption {
+    margin-top: 3.9rem;
+  }
+
+  .sale__play {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0 1.1rem 0 0.9rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 2px;
+    font-size: 0.95rem;
+    font-weight: 560;
+    font-stretch: 104%;
+    color: var(--ink);
+  }
+
+  .sale__play:hover {
+    background: var(--wash);
+  }
+
+  .sale__play-icon {
+    position: relative;
+    width: 0.7rem;
+    height: 0.8rem;
+    border-left: 0.22rem solid currentColor;
+    border-right: 0.22rem solid currentColor;
+  }
+
+  .sale__play[data-state='play'] .sale__play-icon {
+    width: 0;
+    height: 0;
+    border-left: 0.7rem solid currentColor;
+    border-right: 0;
+    border-top: 0.42rem solid transparent;
+    border-bottom: 0.42rem solid transparent;
+  }
+
+  .sale__slider {
+    display: flex;
+    align-items: center;
+    flex: 1 1 18rem;
+    gap: 1rem;
+    max-width: 38rem;
+  }
+
+  .sale__slider .label {
+    flex: none;
+  }
+
+  .sale__slider input {
+    flex: 1;
+    min-width: 8rem;
+    height: 2.75rem;
+    margin: 0;
+    background: transparent;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+
+  .sale__slider input::-webkit-slider-runnable-track {
+    height: 0.4rem;
+    border-radius: 0.4rem;
+    background: linear-gradient(90deg, var(--magenta) var(--fill, 0%), var(--hair) var(--fill, 0%));
+  }
+
+  .sale__slider input::-moz-range-track {
+    height: 0.4rem;
+    border-radius: 0.4rem;
+    background: var(--hair);
+  }
+
+  .sale__slider input::-moz-range-progress {
+    height: 0.4rem;
+    border-radius: 0.4rem;
+    background: var(--magenta);
+  }
+
+  .sale__slider input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: -0.55rem;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    background: var(--ground);
+    box-shadow: 0 2px 6px rgb(17 18 60 / 0.3);
+  }
+
+  .sale__slider input::-moz-range-thumb {
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    background: var(--ground);
+  }
+
+  /* ---------------------------------------------------------------------------------------
+     The list (under 75rem): the same sale, top to bottom. Each stop is a row as tall as its
+     words need, and the lines of work are drawn down its left edge, so nothing can collide.
+     --------------------------------------------------------------------------------------- */
+
+  @media (max-width: 74.99rem) {
+    .sale {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sale__map {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.75rem;
+      align-items: start;
+      aspect-ratio: auto;
+    }
+
+    .sale__panel {
+      display: grid;
+      gap: 1rem;
+      align-content: start;
+    }
+
+    .sale__board {
+      position: relative;
+      left: auto;
+      width: auto;
+    }
+
+    .sale__pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 0.75rem;
+    }
+
+    .at--pill {
+      position: static;
+      transform: none;
+    }
+
+    .sale__controls {
+      position: static;
+      width: auto;
+    }
+
+    /* the label sits over the slider, so the pair fits a narrow column */
+    .sale__slider {
+      display: grid;
+      gap: 0;
+      flex: 1 1 12rem;
+      min-width: 0;
+      max-width: 26rem;
+    }
+
+    .sale__slider input {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .sale:global(.has-controls) figcaption {
+      margin-top: 0;
+    }
+
+    .sale__canvas {
+      position: relative;
+      inset: auto;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 40rem;
+    }
+
+    .sale__svg--wide,
+    .stretch,
+    .seatname,
+    .mark--people {
+      display: none;
+    }
+
+    .mark--quote {
+      position: static;
+      order: -1;
+      margin-bottom: 1.1rem;
+      font-size: 1.2rem;
+    }
+
+    .sale__rows {
+      display: block;
+      position: relative;
+      --rail: 5.7rem;
+      --a: 1.05rem;
+      --b: 2.1rem;
+      --m: calc((var(--a) + var(--b)) / 2);
+      --c: 4.3rem;
+      --pad: 0.95rem;
+      --pin: 1.55rem;
+      /* the dashes of the ERP line are solid, so two rows overlapping at a seam cannot darken it */
+      --dash: color-mix(in srgb, var(--ink) 38%, var(--ground));
+    }
+
+    .sale__flyer {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* a row: its words on the right, its lines of work on the left */
+    .stop,
+    .stop--handoff {
+      position: relative;
+      isolation: isolate;
+      left: auto;
+      top: auto;
+      margin: 0;
+      padding: var(--pad) 0.75rem 1.1rem calc(var(--rail) + 1rem);
+      transform: none;
+      text-align: left;
+    }
+
+    .stop::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      left: var(--rail);
+      right: 0;
+      top: 0.25rem;
+      bottom: 0.25rem;
+      border-radius: 0.6rem;
+      background: transparent;
+      transition: background-color var(--t-med) linear;
+    }
+
+    .stop.is-on::before {
+      background: color-mix(in srgb, var(--magenta) 8%, var(--ground));
+    }
+
+    .stop__name {
+      font-size: 1.05rem;
+      line-height: 1.15;
+      white-space: normal;
+      color: var(--ink);
+    }
+
+    .stop__text,
+    .stop--handoff .stop__name {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+
+    .stop__text {
+      display: block;
+      margin-top: 0.2rem;
+      font-size: 0.9rem;
+      line-height: 1.38;
+      color: var(--ink-2);
+      text-wrap: pretty;
+    }
+
+    .stop.is-on .stop__text {
+      color: var(--ink);
+    }
+
+    .rail {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: var(--rail);
+      pointer-events: none;
+    }
+
+    /* a stretch of one line of work, drawn across the whole row, or half of it at a handoff */
+    .seg {
+      position: absolute;
+      left: 0;
+      width: 100%;
+    }
+
+    .seg--full {
+      top: -1px;
+      bottom: -1px;
+    }
+
+    .seg--up {
+      top: -1px;
+      height: calc(var(--pin) + 1px);
+    }
+
+    .seg--down {
+      top: var(--pin);
+      bottom: -1px;
+    }
+
+    .seg--lead {
+      top: calc(var(--pin) - 1.2rem);
+    }
+
+    .seg--tail {
+      height: calc(var(--pin) + 1.2rem);
+    }
+
+    .seg::before,
+    .seg::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+    }
+
+    .seg--crm {
+      --r: 0.31rem;
+    }
+
+    .seg--crm::before {
+      left: calc(var(--a) - 0.31rem);
+      width: 0.62rem;
+      background: var(--orange);
+    }
+
+    .seg--crm::after {
+      left: calc(var(--b) - 0.31rem);
+      width: 0.62rem;
+      background: var(--cyan);
+    }
+
+    .seg--cpq {
+      --r: 0.42rem;
+    }
+
+    .seg--cpq::before {
+      left: calc(var(--c) - 0.42rem);
+      width: 0.84rem;
+      background: var(--magenta);
+    }
+
+    .seg--erp {
+      --r: 0px;
+    }
+
+    .seg--erp::before {
+      left: calc(var(--c) - 0.3rem);
+      width: 0.6rem;
+      background: repeating-linear-gradient(180deg, var(--dash) 0 0.8rem, transparent 0.8rem 1.3rem);
+    }
+
+    .seg--up::before,
+    .seg--up::after {
+      border-radius: 0 0 var(--r) var(--r);
+    }
+
+    .seg--down::before,
+    .seg--down::after {
+      border-radius: var(--r) var(--r) 0 0;
+    }
+
+    .node {
+      position: absolute;
+      top: var(--pin);
+      border: 3px solid var(--ink);
+      background: var(--ground);
+      transform: translate(-50%, -50%);
+      transition:
+        background-color var(--t-med) linear,
+        border-color var(--t-med) linear,
+        transform var(--t-med) var(--ease-out);
+    }
+
+    .node--capsule {
+      left: var(--m);
+      width: 2.9rem;
+      height: 1.8rem;
+      border-radius: 1rem;
+    }
+
+    .node--ring {
+      left: var(--c);
+      width: 1.45rem;
+      height: 1.45rem;
+      border-radius: 50%;
+    }
+
+    .node.is-done {
+      background: var(--ground-2);
+    }
+
+    .node--ring.is-on {
+      background: var(--magenta);
+      transform: translate(-50%, -50%) scale(1.2);
+    }
+
+    .node--capsule.is-on {
+      border-color: var(--magenta);
+      border-width: 5px;
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    /* the walkway at a handoff, from the pair of CRM lines across to the CPQ or ERP line */
+    .join {
+      position: absolute;
+      top: var(--pin);
+      left: var(--m);
+      width: calc(var(--c) - var(--m));
+      height: 3px;
+      background: var(--ink);
+      transform: translateY(-50%);
+      transition: background-color var(--t-med) linear;
+    }
+
+    .join::before,
+    .join::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 0.62rem;
+      height: 0.62rem;
+      border: 2.5px solid var(--ink);
+      border-radius: 50%;
+      background: var(--ground);
+      transform: translateY(-50%);
+    }
+
+    .join::before {
+      left: -0.31rem;
+    }
+
+    .join::after {
+      right: -0.31rem;
+    }
+
+    .join.is-on {
+      background: var(--magenta);
+    }
+
+    .stop__badge {
+      position: absolute;
+      top: var(--pin);
+      width: 1.65rem;
+      height: 1.65rem;
+      font-size: 0.76rem;
+      transform: translate(-50%, -50%);
+    }
+
+    .stop--jog .stop__badge {
+      left: calc((var(--m) + var(--c)) / 2);
+    }
+
+    .stop--drop .stop__badge {
+      left: var(--c);
+    }
+
+    .stop--handoff.is-on .stop__badge {
+      transform: translate(-50%, -50%) scale(1.18);
+    }
+
+    /* the people line, under the list */
+    .sale__people {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 1.75rem 0 0;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+
+    .sale__staffline {
+      display: block;
+      width: 100%;
+      max-width: 24rem;
+      margin-bottom: 0.9rem;
+      overflow: visible;
+    }
+
+    .sale__staffline > rect {
+      fill: var(--ink);
+    }
+
+    .sale__people p {
+      max-width: 34rem;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      color: var(--ink-2);
+    }
+
+    .sale__people strong {
+      display: block;
+      margin-bottom: 0.25rem;
+      font-size: 1.2rem;
+      font-weight: 650;
+      font-stretch: 108%;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+  }
+
+  @media (min-width: 48rem) and (max-width: 74.99rem) {
+    .sale__map {
+      grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+      gap: 1.75rem clamp(2rem, 5vw, 4rem);
+    }
+
+    .sale__canvas {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .sale__panel {
+      grid-column: 2;
+      grid-row: 1;
+      position: sticky;
+      top: calc(var(--header-h) + 1.25rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lane,
+    .walk path,
+    .st,
+    .stop__name,
+    .stop__badge,
+    .stop::before,
+    .node,
+    .join,
+    .pill {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .sale__svg,
+    .sale__flyer {
+      forced-color-adjust: none;
+    }
+  }
+</style>

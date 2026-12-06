@@ -17,8 +17,8 @@ const groups = footerGroups.map((group) => ({
 ---
 
 <footer class="footer">
-  <!-- The name, once more, on navy: the three words it is made of. -->
-  <div class="footer__name-band">
+  <!-- The name, once more, on navy: the three words it is made of. The one navy band on a light site. -->
+  <div class="footer__name-band theme-dark">
     <p class="footer__name wrap">
       <span><b>Con</b>figure.</span>
       <span><b>Pri</b>ce.</span>
@@ -123,7 +123,7 @@ const groups = footerGroups.map((group) => ({
 
   .footer__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 2.5fr) minmax(0, 1fr);
     gap: clamp(2rem, 4vw, 4.5rem);
     align-items: start;
   }
@@ -150,7 +150,7 @@ const groups = footerGroups.map((group) => ({
 
   .footer__pages {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 0.9fr);
     gap: 1.4rem 1.5rem;
   }
 

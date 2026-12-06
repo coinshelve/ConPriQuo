@@ -7,6 +7,7 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/brand/conpriquo-solutions-logo.png';
 import Base from '../layouts/Base.astro';
+import Lattice from '../components/Lattice.astro';
 import { company, pages } from '../data/site';
 import { href } from '../lib/url';
 ---
@@ -19,21 +20,26 @@ import { href } from '../lib/url';
       </a>
     </div>
   </header>
-  <main class="lost wrap" id="main">
-    <p class="tag"><b>Page not found</b></p>
-    <h1 class="lost__title">This page is not here.</h1>
-    <p class="lead lost__lead">The address may be mistyped, or the page may have moved. These are the places to start.</p>
-    <div class="lost__actions">
-      <a class="btn btn--accent" href={href('/')}>Go to the home page</a>
-      <a class="btn btn--line" href={href(pages.services.path)}>See the services</a>
-      <a class="btn btn--line" href={company.mailto}>Email us</a>
-    </div>
-  </main>
+  <div class="lost-stage">
+    <Lattice from="right" />
+    <main class="lost wrap" id="main">
+      <p class="tag"><b>Page not found</b></p>
+      <h1 class="lost__title">This page is not here.</h1>
+      <p class="lead lost__lead">The address may be mistyped, or the page may have moved. These are the places to start.</p>
+      <div class="lost__actions">
+        <a class="btn btn--accent" href={href('/')}>Go to the home page</a>
+        <a class="btn btn--line" href={href(pages.services.path)}>See the services</a>
+        <a class="btn btn--line" href={company.mailto}>Email us</a>
+      </div>
+    </main>
+  </div>
 </Base>
 
 <style>
+  /* The same white bar and hairline as the header of every other page. */
   .lost-header {
     background: var(--white);
+    box-shadow: 0 1px 0 var(--hair);
   }
 
   .lost-header .wrap {
@@ -52,7 +58,14 @@ import { href } from '../lib/url';
     height: auto;
   }
 
+  /* The hexagon lattice of the page openings, as a still ground on the right. */
+  .lost-stage {
+    position: relative;
+    overflow: clip;
+  }
+
   .lost {
+    position: relative;
     display: grid;
     align-content: center;
     justify-items: start;

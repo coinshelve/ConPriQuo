@@ -51,3 +51,12 @@ const magenta = tone === 'magenta';
     </div>
   </div>
 </section>
+
+<style>
+  /* The closing is tinted. After a tinted section it is white instead, so the two do not run together
+     into one long band. The magenta slab keeps its color. */
+  :global(.section--deep + .closing:not(.closing--magenta)),
+  :global(.is-tinted + .closing:not(.closing--magenta)) {
+    background: var(--ground);
+  }
+</style>

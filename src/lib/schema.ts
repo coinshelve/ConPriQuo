@@ -59,7 +59,7 @@ export function organization() {
     logo: `${origin}/brand/conpriquo-solutions-logo.png`,
     image: `${origin}/og/conpriquo-solutions.png`,
     description:
-      'ConPriQuo Solutions is an Oracle CPQ, Oracle CX and Salesforce consulting and specialized IT staffing company based in Belagavi, India, serving clients globally. It builds configure, price, quote systems for companies that sell complex products, and provides contract staffing and staff augmentation.',
+      'ConPriQuo Solutions is a technology consulting and IT staffing company based in Belagavi, Karnataka, India, serving clients globally. It implements, integrates and improves the applications behind quoting, sales and service on Oracle CPQ, Oracle CX and Salesforce, and adds specialists to client teams through contract staffing and staff augmentation.',
     email: company.email,
     telephone: company.phoneDisplay,
     address: {
@@ -72,6 +72,7 @@ export function organization() {
     areaServed: 'Worldwide',
     sameAs: [company.linkedin, company.instagram],
     knowsAbout: [
+      'Digital transformation for quoting, sales and service',
       'Oracle CPQ',
       'Oracle CX',
       'Salesforce',

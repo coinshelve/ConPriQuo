@@ -1,14 +1,21 @@
 /* ==========================================================================
    ConPriQuo Solutions: design tokens, base styles and shared patterns
 
-   Every color comes from the original logo file. The logo's navy is the ground
-   of the page; magenta, cyan and orange are functional signals. Two themes
-   share one set of semantic tokens, so a section only has to say whether it
-   sits on navy (the default) or on light.
+   Every color comes from the original logo file. The page is light: white,
+   with a cool tint drawn from the logo's navy for the few places that need a
+   different ground. The navy itself is ink on the page, and it is a ground
+   only where a band needs weight (the footer, an enquiry panel). Magenta,
+   cyan and orange are functional signals, used as marks and bars. They are
+   never text on white, where cyan and orange fail contrast. Two themes share
+   one set of semantic tokens, so a section only has to say whether it sits
+   on light (the default) or on navy.
 
-   The site is static: nothing moves, scrolls into place or animates. Pages are
-   built like specification sheets: a title block, ledgers, annotated drawings
-   and process rails, so that every drawing explains something real.
+   Motion is purposeful and optional. The home page's sale line moves, and
+   drawings are traced as they come into view. Nothing scrolls for the
+   visitor, nothing is three-dimensional, and every moving thing stands still
+   for a visitor who asks for reduced motion. Pages are built like
+   specification sheets: a title block, annotated drawings and process rails,
+   so that every drawing explains something real.
    ========================================================================== */
 
 :root {
@@ -20,8 +27,6 @@
   --white: #ffffff;
   /* the one color outside the logo: error text and outlines, 6.5:1 on white */
   --error: #b3261e;
-  /* the hexagon lattice used behind mastheads and in drawings */
-  --lattice: #4347a8;
 
   /* type */
   --font-sans: var(--font-anek), 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
@@ -50,8 +55,31 @@
   --accent: var(--magenta);
 }
 
-/* On navy: the default. */
+/* On light: the default. White, and a cool tint from the same blue family as the navy
+   for a band, a drawing's plate or a panel that has to stand off the page. */
 :root,
+.theme-light {
+  --ground: #ffffff;
+  --ground-2: #f3f5fb;
+  --raise: #ffffff;
+  --ink: #11123c;
+  --ink-2: rgb(17 18 60 / 0.78);
+  --ink-3: rgb(17 18 60 / 0.66);
+  --hair: rgb(17 18 60 / 0.15);
+  --hair-strong: rgb(17 18 60 / 0.4);
+  --wash: rgb(17 18 60 / 0.045);
+  --sheet: #ffffff;
+  /* the hexagon lattice used behind mastheads and in drawings */
+  --lattice: #c9cee9;
+}
+
+/* A panel set on the tint rather than on white: it reads as a surface of its own. */
+.theme-light.is-tinted {
+  --ground: #f3f5fb;
+  --ground-2: #e6eaf5;
+}
+
+/* On navy: for the few bands that need weight. */
 .theme-dark {
   --ground: #11123c;
   --ground-2: #0b0c2b;
@@ -63,21 +91,7 @@
   --hair-strong: rgb(243 245 251 / 0.42);
   --wash: rgb(243 245 251 / 0.07);
   --sheet: #ffffff;
-}
-
-/* On light: a cool white drawn from the same blue family as the navy. */
-.theme-light {
-  --ground: #f3f5fb;
-  --ground-2: #e6eaf5;
-  --raise: #ffffff;
-  --ink: #11123c;
-  --ink-2: rgb(17 18 60 / 0.78);
-  --ink-3: rgb(17 18 60 / 0.66);
-  --hair: rgb(17 18 60 / 0.16);
-  --hair-strong: rgb(17 18 60 / 0.38);
-  --wash: rgb(17 18 60 / 0.05);
-  --sheet: #ffffff;
-  --lattice: #b9bfe0;
+  --lattice: #4347a8;
 }
 
 .theme-dark,
@@ -453,6 +467,19 @@ button {
   align-content: start;
 }
 
+/* A block that settles into place as it comes into view (see scripts/reveal.ts). It is shown
+   in full until the script has run, and always for a visitor who asks for reduced motion. */
+[data-reveal='rise'] {
+  transition:
+    opacity 0.8s var(--ease-out),
+    transform 0.9s var(--ease-out);
+}
+
+html.js-ready [data-reveal='rise']:not(.is-in) {
+  opacity: 0;
+  transform: translateY(1.5rem);
+}
+
 .visually-hidden {
   position: absolute !important;
   width: 1px;
@@ -631,6 +658,12 @@ button {
   position: relative;
 }
 
+/* A page that opens straight into a white section (the policy page) would otherwise leave one long
+   empty band between its title block and its first heading. A tinted section has its own edge. */
+.masthead + .section:not(.section--deep) {
+  padding-top: clamp(2.5rem, 4vw, 4.5rem);
+}
+
 .masthead__grid {
   display: grid;
   gap: clamp(2rem, 4vw, 4rem);
@@ -660,7 +693,7 @@ button {
   position: relative;
   padding: 1.35rem 1.5rem 1.5rem;
   border: 1px solid var(--hair-strong);
-  background: rgb(28 29 85 / 0.55);
+  background: var(--ground-2);
 }
 
 .glance::before,
@@ -780,6 +813,10 @@ button {
   gap: clamp(1rem, 3vw, 2.5rem);
   overflow-x: auto;
   scrollbar-width: none;
+  /* The strip scrolls, so it also clips. The padding is room for the focus ring of a link to
+     show, and the margin and the shorter links below take it back, so nothing moves. */
+  margin-inline: -6px;
+  padding: 6px;
 }
 
 .subnav ul::-webkit-scrollbar {
@@ -799,7 +836,7 @@ button {
 .subnav a {
   position: relative;
   display: block;
-  padding-block: 1rem;
+  padding-block: calc(1rem - 6px);
   font-size: 0.96rem;
   font-weight: 540;
   font-stretch: 104%;
@@ -813,7 +850,7 @@ button {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -1px;
+  bottom: -7px;
   height: 0.28rem;
   border-radius: 0.28rem;
   background: transparent;
@@ -1025,6 +1062,11 @@ button {
   border: 1px solid var(--hair);
   background: var(--ground-2);
   overflow: clip;
+}
+
+/* On a tinted section the plate is white: it keeps its edge, and its drawing stays clear of the tint. */
+.section--deep .figure__frame {
+  background: var(--raise);
 }
 
 .figure__frame > i {

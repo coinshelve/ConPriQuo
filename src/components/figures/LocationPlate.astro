@@ -72,12 +72,14 @@ const lines = Array.from({ length: 11 }, (_, i) => i * 40);
     border-top: 2px solid var(--ink);
   }
 
-  .plate__place {
+  /* Named through its parent, so that the softer color the other values take does not reach the place. */
+  .plate__data .plate__place {
     font-size: clamp(2.2rem, 1.3rem + 3.4vw, 4rem);
     font-weight: 640;
     font-stretch: 112%;
     letter-spacing: -0.035em;
     line-height: 1;
+    color: var(--ink);
   }
 
   .plate__data dd {

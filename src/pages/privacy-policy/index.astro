@@ -189,8 +189,14 @@ const contents = [
     color: var(--ink);
   }
 
+  /* The magenta of the logo is never a text color on white, so the number goes to ink and
+     the row's rule darkens under the pointer instead. */
+  .toc a:hover {
+    box-shadow: 0 1px 0 var(--ink);
+  }
+
   .toc a:hover::before,
   .toc a:focus-visible::before {
-    color: var(--accent);
+    color: var(--ink);
   }
 </style>

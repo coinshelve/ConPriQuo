@@ -476,6 +476,12 @@ import { company, enquiry } from '../data/site';
     .enquiry__close:hover {
       background: color-mix(in srgb, var(--navy) 78%, var(--white));
     }
+
+    /* The site ring is navy, which disappears on a navy button over a navy panel. Here it is white and sits inside the circle. */
+    .enquiry__close:focus-visible {
+      outline-color: var(--white);
+      outline-offset: -5px;
+    }
   }
 
   @media (max-width: 30rem) {

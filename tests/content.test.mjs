@@ -13,7 +13,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { BRITISH_IN_SOURCE, BRITISH_IN_TEXT } from '../tools/lib/spelling.mjs';
-import { company, enquiry, footerGroups, intentGroups, nav, pages, parentOf, published } from '../src/data/site.ts';
+import { brief, company, enquiry, footerGroups, intentGroups, nav, pages, parentOf, published } from '../src/data/site.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(resolve(root, path), 'utf8');
@@ -70,6 +70,20 @@ test('the service a page names is one of the enquiry dialog options', () => {
     if (page.service !== undefined) assert.ok(options.includes(page.service), `${key}: "${page.service}" is not an option`);
   }
   assert.equal(new Set(options).size, options.length, 'the dropdown repeats an option');
+});
+
+test('every service the home brief sentence can send is an enquiry dialog option, and its parts line up', () => {
+  assert.ok(brief.needs.length > 0 && brief.when.length > 0, 'the sentence has nothing to choose from');
+  for (const need of brief.needs) {
+    const choices = brief.what[need.key];
+    assert.ok(choices && choices.length > 0, `"${need.key}" has no choices`);
+    assert.ok(need.label && need.prep, `"${need.key}" needs a label and a preposition`);
+    for (const choice of choices) {
+      assert.ok(options.includes(choice.service), `"${choice.label}" sends "${choice.service}", which is not a dialog option`);
+      assert.ok(!/[.!?]$/.test(choice.label), `"${choice.label}" ends a sentence the sentence has not finished`);
+    }
+  }
+  for (const key of Object.keys(brief.what)) assert.ok(brief.needs.some((need) => need.key === key), `"${key}" has choices but no need`);
 });
 
 test('navigation, footer, parents and intent lists name real pages', () => {

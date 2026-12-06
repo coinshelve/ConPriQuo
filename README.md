@@ -3,8 +3,8 @@
 The website for [ConPriQuo Solutions](https://conpriquo-solutions.in/): Oracle CPQ, Oracle CX and
 Salesforce consulting, and specialized IT staffing, from Belagavi, India.
 
-It is a static site of sixteen pages, built to be read: no banner, no 3D, no scroll-driven
-animation. Pages are organized by what a buyer arrives needing (a project to deliver, or a role to
+It is a static site of sixteen pages, built to be read: no 3D and no scroll-driven animation. The
+home page is the brand page and opens on the sale line, an interactive map of a typical sale (a quote travels from Oracle CX and Salesforce through Oracle CPQ to the client's order system, with IT Staffing underneath) that is a complete drawing without scripting. The other pages are organized by what a buyer arrives needing (a project to deliver, or a role to
 fill), and each one explains its subject with a drawing made for it in HTML and SVG. There is no
 blog.
 
@@ -12,9 +12,9 @@ blog.
 
 | Concern | Choice | Why |
 | --- | --- | --- |
-| Site | [Astro](https://astro.build/) 7, static output | Every page is plain HTML; the only scripts are the menu, the strip of sibling pages and the enquiry dialog |
+| Site | [Astro](https://astro.build/) 7, static output | Every page is plain HTML; the scripts are the menu, the strip of sibling pages, the enquiry dialog, the home page's sale line and brief sentence, and a scroll reveal |
 | Type | Anek Latin and Martian Mono, self-hosted variable fonts (SIL OFL) | `src/assets/fonts/`, licenses alongside |
-| Styling | Hand-written CSS with design tokens, two color themes and one accent per service | `src/styles/global.css` |
+| Styling | Hand-written CSS with design tokens, a light theme with a few navy bands, and one accent per service | `src/styles/global.css` |
 | Drawings | Inline SVG and HTML/CSS, one per idea | `src/components/figures/` |
 
 There is no framework runtime, no animation library, no CSS framework and no third-party request.
@@ -76,10 +76,12 @@ src/
     Header, Footer, Crumbs, SubNav, Masthead     the frame and the title block of each page
     Ledger, IntentRows, Process, Faq, Closing    the patterns a page is written with
     Figure.astro          the frame with corner marks that every drawing sits in
-    figures/              the drawings: quote layers, shortlist, customer line, phases, rails
-    Lattice.astro         a still hexagon lattice behind navy sections
+    figures/              the drawings: quote lifecycle, product model, field map, shortlist, phases, rails
+    Lattice.astro         a still hexagon lattice behind page openings and navy bands
+    SaleLine.astro        the home page's interactive map of a sale (behavior in scripts/saleline.ts)
     Enquiry.astro         the enquiry form, as a modal dialog
-  scripts/                chrome.ts (menu, sibling-page strip), enquiry.ts (dialog), main.ts
+  scripts/                chrome.ts (menu, sibling-page strip), enquiry.ts (dialog), saleline.ts (home banner),
+                          brief.ts (home closing sentence), reveal.ts (scroll reveal), main.ts
   styles/global.css       tokens and every shared pattern
 tools/                    asset, screenshot and QA scripts
 tests/                    content and structure tests
@@ -87,9 +89,11 @@ tests/                    content and structure tests
 
 ### Design system
 
-- Two themes, defined as semantic tokens: navy is the default and applies from `:root`; wrapping a
-  region in `.theme-light` switches the same tokens to dark text on a cool white. The header and
-  the footer's link sheet are light; the dialog is light with a navy side panel.
+- Two themes, defined as semantic tokens: light is the default and applies from `:root` (navy ink on
+  white and a cool tint); wrapping a region in `.theme-dark` switches the same tokens to white text
+  on navy. Navy is kept for the few bands that need weight: the footer's name band and the sale
+  line's board. The dialog is light with a navy side panel. Magenta, cyan and orange are marks
+  (dots, bars, strokes), never text on white.
 - Each service line has one accent, taken from the logo's dots: Oracle CPQ magenta, Oracle CX
   orange, Salesforce cyan, IT Staffing ink. A page sets it with `accent-cpq`, `accent-cx`,
   `accent-sf` or `accent-staff`, and its tags, rules and drawings follow.
@@ -98,6 +102,9 @@ tests/                    content and structure tests
   questions and answers, and a closing statement with one action.
 - A drawing has a number and a caption, uses numbered marks with the explanation in a plain HTML
   legend, and says what it illustrates when it is an example.
+- The home page is the exception to those patterns. Its parts are a map (the sale line), a
+  redlined paragraph, the two published engagements, a place band and a closing sentence the
+  visitor completes, so that the brand page does not read like the pages under it.
 
 ### The enquiry dialog
 
@@ -133,9 +140,9 @@ local machine and sends accepted, refused, slow and unanswered requests through 
 
 | Situation | Result |
 | --- | --- |
-| No JavaScript | Every page complete; the menu opens as a native `<details>`; every call to action is a direct email link |
-| `prefers-reduced-motion: reduce` | The dialog opens without a transition |
-| Small screens | Drawings that need width have a tall version; the dialog fills the screen |
+| No JavaScript | Every page complete; the menu opens as a native `<details>`; every call to action is a direct email link; the sale line is a complete static drawing |
+| `prefers-reduced-motion: reduce` | The dialog opens without a transition; the sale line does not play by itself (a Next stop button steps through it); the redlined paragraph and the scroll reveal show their final state |
+| Small screens | Drawings that need width have a tall version; the sale line becomes a timeline; the dialog fills the screen |
 
 ## Brand assets
 
