@@ -57,10 +57,10 @@ const stops: Stop[] = [
   { id: 'lead', name: 'Lead', shape: 'capsule', lanes: ['cx', 'sf'], text: 'A prospect is captured in the customer system.', x: 215, y: 64, off: 52 },
   { id: 'opportunity', name: 'Opportunity', shape: 'capsule', lanes: ['cx', 'sf'], text: 'The deal is qualified and has an owner.', x: 335, y: 64, off: 52 },
   { id: 'handoff-1', name: 'Handoff 1', handoff: 1, shape: 'badge', lanes: ['cx', 'sf', 'cpq'], text: 'The opportunity opens a quote, with its data carried over.', x: 420, y: 134, off: 0 },
-  { id: 'configure', name: 'Configure', shape: 'ring', lanes: ['cpq'], text: 'Rules guide the choice of product and block combinations that cannot be built.', x: 500, y: 204, off: 24 },
+  { id: 'configure', name: 'Configure', shape: 'ring', lanes: ['cpq'], text: 'Rules block the combinations that cannot be built.', x: 500, y: 204, off: 24 },
   { id: 'price', name: 'Price', shape: 'ring', lanes: ['cpq'], text: 'Pricing rules calculate the number.', x: 600, y: 204, off: 24 },
   { id: 'approve', name: 'Approve', shape: 'ring', lanes: ['cpq'], text: 'Approval rules route the quote to whoever has to agree.', x: 700, y: 204, off: 24 },
-  { id: 'quote', name: 'Quote', shape: 'ring', lanes: ['cpq'], text: 'The quote document is built from the configured product and its price.', x: 800, y: 204, off: 24 },
+  { id: 'quote', name: 'Quote', shape: 'ring', lanes: ['cpq'], text: 'The quote document is built from the priced product.', x: 800, y: 204, off: 24 },
   { id: 'handoff-2', name: 'Handoff 2', handoff: 2, shape: 'badge', lanes: ['cpq', 'erp'], text: 'The accepted quote becomes an order in your ERP.', x: 900, y: 238, off: 0 },
   { id: 'order', name: 'Order', shape: 'ring', lanes: ['erp'], text: "The order is booked with the quote's products and prices.", x: 960, y: 272, off: 24 },
   { id: 'fulfill', name: 'Fulfill', shape: 'ring', lanes: ['erp'], text: 'Your ERP fulfills the order. Oracle CPQ connects to it.', x: 1060, y: 272, off: 24 },
@@ -109,8 +109,8 @@ const pills: { lane: 'cpq' | 'cx' | 'sf' | 'staff'; page: 'cpq' | 'cx' | 'sf' | 
 
 const stretches = [
   { text: 'Customer system', x: 150, y: 6 },
-  { text: 'Offer system', x: 436, y: 172 },
-  { text: 'Your order system, connected', x: 922, y: 244 },
+  { text: 'Offer system', x: 436, y: 178 },
+  { text: 'Your order system', x: 922, y: 244 },
 ];
 
 // ---- the list: what is drawn down the left edge of each row -------------------------------
@@ -139,7 +139,7 @@ const first = stops[0]!;
             The CRM holds the customer. CPQ builds the offer. Your ERP fulfills the order. We work on the first two, and on
             the handoffs between all three.
           </p>
-          <p class="sale__hint" data-js hidden>Point at a line to see our work on it, or carry the quote yourself.</p>
+          <p class="sale__hint" data-js hidden>Point at a line, or carry the quote yourself.</p>
         </div>
         <div class="sale__now" data-board-now hidden aria-hidden="true">
           <p class="label" data-now-kicker>Now at</p>
@@ -231,7 +231,7 @@ const first = stops[0]!;
       </svg>
 
       <div class="sale__rows" data-rows>
-        <ol class="sale__stops">
+        <ol class="sale__stops" aria-labelledby="sale-caption">
           {
             stops.map((s, i) => {
               const rail = rails[i]!;
@@ -310,8 +310,12 @@ const first = stops[0]!;
 <style>
   .sale {
     --lane-h: 2.75rem;
+    /* the unfilled part of the slider, dark enough to see (3:1 against the page) */
+    --track: color-mix(in srgb, var(--ink) 48%, var(--ground));
     display: grid;
     gap: 1rem;
+    /* room above the map for the Pause button and the slider, so they are on the first screen */
+    padding-top: 3.9rem;
   }
 
   /* ---------------------------------------------------------------------------------------
@@ -333,12 +337,16 @@ const first = stops[0]!;
     inset: 0;
   }
 
+  /* The drawing is only a picture: it sits above the labels, so the quote is never hidden behind a
+     badge, and it lets every click and hover through to the pills and the board. */
   .sale__svg {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     overflow: visible;
+    pointer-events: none;
+    z-index: 3;
   }
 
   .sale__flyer,
@@ -362,7 +370,7 @@ const first = stops[0]!;
     stroke-linejoin: round;
     stroke-dasharray: 4000;
     stroke-dashoffset: 4000;
-    opacity: 0.9;
+    opacity: 0.5;
   }
 
   .lane {
@@ -387,7 +395,7 @@ const first = stops[0]!;
   }
 
   .lane--erp {
-    stroke: var(--hair-strong);
+    stroke: color-mix(in srgb, var(--ink) 52%, var(--ground));
     stroke-width: 9;
     stroke-linecap: butt;
     stroke-dasharray: 16 11;
@@ -566,10 +574,11 @@ const first = stops[0]!;
   }
 
   .stretch {
-    font-size: 0.64rem;
+    font-size: 0.75rem;
     letter-spacing: 0.1em;
     white-space: nowrap;
     transform: translateY(-50%);
+    z-index: 4;
   }
 
   .seatname {
@@ -578,7 +587,7 @@ const first = stops[0]!;
     top: calc(var(--y) / 4.1 * 1%);
     margin: 0;
     transform: translate(-50%, -50%);
-    font-size: clamp(0.74rem, 0.34rem + 0.5vw, 0.92rem);
+    font-size: clamp(0.75rem, 0.34rem + 0.5vw, 0.92rem);
     font-weight: 560;
     font-stretch: 102%;
     line-height: 1.15;
@@ -627,6 +636,7 @@ const first = stops[0]!;
   .at--pill {
     transform: translate(-100%, -50%);
     list-style: none;
+    z-index: 5;
   }
 
   .sale__pills {
@@ -638,7 +648,7 @@ const first = stops[0]!;
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
-    min-height: var(--lane-h);
+    min-height: 2.5rem;
     padding: 0 1rem 0 0.85rem;
     border: 2.5px solid var(--c, var(--ink));
     border-radius: 2rem;
@@ -696,7 +706,7 @@ const first = stops[0]!;
     left: calc(468 / 12 * 1%);
     top: 0;
     width: calc(476 / 12 * 1%);
-    z-index: 2;
+    z-index: 4;
     padding: clamp(0.9rem, 0.4rem + 1vw, 1.35rem) clamp(1rem, 0.4rem + 1.2vw, 1.6rem);
     background: var(--ground);
     color: var(--ink);
@@ -785,17 +795,13 @@ const first = stops[0]!;
   .sale__controls {
     position: absolute;
     left: 0;
-    top: calc(100% + 1rem);
+    bottom: calc(100% + 0.9rem);
+    z-index: 5;
     width: 100%;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem 1.5rem;
-  }
-
-  /* once the controls are shown, the caption makes room for them */
-  .sale:global(.has-controls) figcaption {
-    margin-top: 3.9rem;
   }
 
   .sale__play {
@@ -859,13 +865,13 @@ const first = stops[0]!;
   .sale__slider input::-webkit-slider-runnable-track {
     height: 0.4rem;
     border-radius: 0.4rem;
-    background: linear-gradient(90deg, var(--magenta) var(--fill, 0%), var(--hair) var(--fill, 0%));
+    background: linear-gradient(90deg, var(--magenta) var(--fill, 0%), var(--track) var(--fill, 0%));
   }
 
   .sale__slider input::-moz-range-track {
     height: 0.4rem;
     border-radius: 0.4rem;
-    background: var(--hair);
+    background: var(--track);
   }
 
   .sale__slider input::-moz-range-progress {
@@ -901,6 +907,7 @@ const first = stops[0]!;
   @media (max-width: 74.99rem) {
     .sale {
       grid-template-columns: minmax(0, 1fr);
+      padding-top: 0;
     }
 
     .sale__map {
@@ -932,6 +939,10 @@ const first = stops[0]!;
     .at--pill {
       position: static;
       transform: none;
+    }
+
+    .pill {
+      min-height: var(--lane-h);
     }
 
     .sale__controls {
@@ -991,7 +1002,7 @@ const first = stops[0]!;
       --pad: 0.95rem;
       --pin: 1.55rem;
       /* the dashes of the ERP line are solid, so two rows overlapping at a seam cannot darken it */
-      --dash: color-mix(in srgb, var(--ink) 38%, var(--ground));
+      --dash: color-mix(in srgb, var(--ink) 52%, var(--ground));
     }
 
     .sale__flyer {
@@ -1338,6 +1349,26 @@ const first = stops[0]!;
     .sale__svg,
     .sale__flyer {
       forced-color-adjust: none;
+    }
+
+    /* the slider keeps a visible track, and the colored dots keep their colors */
+    .sale__slider input::-webkit-slider-runnable-track {
+      background: ButtonText;
+      forced-color-adjust: none;
+    }
+
+    .sale__slider input::-moz-range-track {
+      background: ButtonText;
+    }
+
+    .pill__dot,
+    .dot,
+    .sale__who :global(i) {
+      forced-color-adjust: none;
+    }
+
+    .sale__board {
+      border: 1px solid CanvasText;
     }
   }
 </style>

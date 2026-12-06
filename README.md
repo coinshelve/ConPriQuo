@@ -3,7 +3,7 @@
 The website for [ConPriQuo Solutions](https://conpriquo-solutions.in/): Oracle CPQ, Oracle CX and
 Salesforce consulting, and specialized IT staffing, from Belagavi, India.
 
-It is a static site of sixteen pages, built to be read: no 3D and no scroll-driven animation. The
+It is a static site of seventeen pages, built to be read: no 3D and no scroll-driven animation. The
 home page is the brand page and opens on the sale line, an interactive map of a typical sale (a quote travels from Oracle CX and Salesforce through Oracle CPQ to the client's order system, with IT Staffing underneath) that is a complete drawing without scripting. The other pages are organized by what a buyer arrives needing (a project to deliver, or a role to
 fill), and each one explains its subject with a drawing made for it in HTML and SVG. There is no
 blog.

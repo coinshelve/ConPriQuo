@@ -26,6 +26,19 @@ export const company = {
 } as const;
 
 /**
+ * The social profiles shown as logos in the footer. A profile appears only when it has an
+ * address, so a logo never leads nowhere. Facebook, X and YouTube are ready: paste the
+ * address of each profile into `url` and its logo shows.
+ */
+export const social: readonly { key: 'linkedin' | 'instagram' | 'facebook' | 'x' | 'youtube'; label: string; url: string }[] = [
+  { key: 'linkedin', label: 'LinkedIn', url: company.linkedin },
+  { key: 'instagram', label: 'Instagram', url: company.instagram },
+  { key: 'facebook', label: 'Facebook', url: '' },
+  { key: 'x', label: 'X', url: '' },
+  { key: 'youtube', label: 'YouTube', url: '' },
+];
+
+/**
  * The four service lines, each with the logo dot that stands for it everywhere on the
  * site: in navigation, in lists, and as the accent of its pages and drawings.
  */
@@ -63,7 +76,7 @@ export const pages = {
     platform: null,
     title: 'ConPriQuo Solutions | Technology Consulting and IT Staffing',
     description:
-      'Digital transformation for quoting, sales and service on Oracle CPQ, Oracle CX and Salesforce, plus IT staffing. Based in Belagavi, India.',
+      'Digital transformation for quoting, sales and service on Oracle CPQ, Oracle CX and Salesforce, plus IT staffing, for clients worldwide.',
   },
   services: {
     path: '/services/',
@@ -72,6 +85,16 @@ export const pages = {
     title: 'Oracle CPQ, Oracle CX, Salesforce and IT Staffing Services',
     description:
       'Find the ConPriQuo service you need: Oracle CPQ implementation, BML, integration and support, Oracle CX, Salesforce and IT staffing.',
+  },
+  ai: {
+    path: '/ai-in-quoting-and-sales/',
+    label: 'AI in quoting and sales',
+    platform: null,
+    title: 'AI in Oracle CPQ, Oracle CX and Salesforce | ConPriQuo',
+    description:
+      'The AI features Oracle and Salesforce now include for quoting and sales, and how ConPriQuo helps you choose, set up and test them.',
+    intent: 'Use AI in quoting and sales',
+    summary: 'The AI features Oracle and Salesforce now include for quoting and selling, and how to choose and test them.',
   },
   cpq: {
     path: '/oracle-cpq/',
@@ -228,13 +251,14 @@ export const parentOf: Partial<Record<PageKey, PageKey>> = {
   cpqIntegration: 'cpq',
   cpqSupport: 'cpq',
   cpqConsultants: 'staff',
+  ai: 'services',
 };
 
 /** The footer's link groups. */
 export const footerGroups: readonly { heading: string; keys: readonly PageKey[] }[] = [
   { heading: 'Consulting', keys: ['cpq', 'cpqImplementation', 'cpqBml', 'cpqIntegration', 'cpqSupport', 'cx', 'sf'] },
   { heading: 'Staffing', keys: ['staff', 'cpqConsultants'] },
-  { heading: 'Company', keys: ['services', 'caseStudies', 'howWeWork', 'about', 'contact', 'privacy'] },
+  { heading: 'Company', keys: ['services', 'ai', 'caseStudies', 'howWeWork', 'about', 'contact', 'privacy'] },
 ];
 
 /** What visitors arrive needing, in two groups. The home and services pages list these. */

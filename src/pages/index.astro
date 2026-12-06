@@ -35,9 +35,9 @@ const delivered = String(import.meta.env.PUBLIC_FORM_ENDPOINT ?? '').trim() !== 
       </div>
       <div class="hero__row">
         <p class="lead">
-          ConPriQuo is a technology consulting and IT staffing company in Belagavi, India. We implement, integrate and
-          improve the applications behind quoting, sales and service on Oracle CPQ, Oracle CX and Salesforce, and add
-          specialists to client teams worldwide.
+          ConPriQuo is a technology consulting and IT staffing company working with clients worldwide. We implement, integrate and
+          improve the applications behind quoting, sales and service on Oracle CPQ, Oracle CX and Salesforce, including the
+          AI now built into them, and add specialists to client teams worldwide.
         </p>
         <div class="actions">
           <a class="btn btn--accent" href={company.mailto} data-enquiry data-enquiry-service="Oracle CPQ implementation">Share a project brief</a>
@@ -73,7 +73,15 @@ const delivered = String(import.meta.env.PUBLIC_FORM_ENDPOINT ?? '').trim() !== 
           <a class="idea__link" data-platform="staff" href={href(pages.staff.path)}>specialists</a> to your team, on contract or
           as staff augmentation.
         </p>
-        <a class="go" href={href(pages.services.path)}><span>See every service</span></a>
+        <p class="body idea__ai">
+          Oracle and Salesforce now build AI into quoting and selling: summaries of a quote, quotes assembled from a plain
+          description of a deal, advisors for an account. We help you choose which features suit your process, set them up
+          and test them.
+        </p>
+        <div class="actions idea__actions">
+          <a class="go" href={href(pages.services.path)}><span>See every service</span></a>
+          <a class="go" href={href(pages.ai.path)}><span>See AI in quoting and sales</span></a>
+        </div>
       </div>
     </div>
   </section>
@@ -104,9 +112,9 @@ const delivered = String(import.meta.env.PUBLIC_FORM_ENDPOINT ?? '').trim() !== 
   <!-- The principle, and the place it comes from. -->
   <section class="section section--deep place" aria-labelledby="place-title">
     <div class="wrap">
-      <p class="label">Based in</p>
+      <p class="label">Working with clients</p>
       <p class="place__word" aria-hidden="true">
-        <span>Belagavi</span>
+        <span>Worldwide</span>
         <span class="place__bars" data-reveal="draw">
           <i style="--c: var(--orange)"></i>
           <i style="--c: var(--cyan)"></i>
@@ -116,7 +124,7 @@ const delivered = String(import.meta.env.PUBLIC_FORM_ENDPOINT ?? '').trim() !== 
       </p>
       <div class="place__grid">
         <p class="place__about lead">
-          ConPriQuo Solutions is based in Belagavi, Karnataka, India, and works with clients globally.
+          ConPriQuo Solutions works with clients worldwide, on projects to deliver and roles to fill, wherever the team sits.
         </p>
         <div class="place__principle stack">
           <h2 class="h2" id="place-title">Every workstream starts with what done looks like.</h2>
@@ -153,15 +161,13 @@ const delivered = String(import.meta.env.PUBLIC_FORM_ENDPOINT ?? '').trim() !== 
           <select data-brief-what disabled>
             {brief.what.project.map((item, i) => <option value={i}>{item.label}</option>)}
           </select>
-        </label>
-        <span>, starting</span>
+        </label><span>, starting</span>
         <label class="brief__field">
           <span class="visually-hidden">When</span>
           <select data-brief-when disabled>
             {brief.when.map((item, i) => <option value={i} selected={i === 1}>{item}</option>)}
           </select>
-        </label>
-        <span>.</span>
+        </label><span>.</span>
       </p>
       <div class="actions">
         <a
@@ -206,14 +212,24 @@ const delivered = String(import.meta.env.PUBLIC_FORM_ENDPOINT ?? '').trim() !== 
     gap: clamp(1.4rem, 2.4vw, 2.1rem);
   }
 
+  .hero__head,
+  .hero__row {
+    min-width: 0;
+  }
+
+  .hero__head :global(.tag) {
+    overflow-wrap: anywhere;
+  }
+
   .hero__head {
     display: grid;
     gap: clamp(0.9rem, 1.8vw, 1.4rem);
   }
 
   .hero__title {
-    font-size: clamp(2.3rem, 0.85rem + 5.3vw, 5rem);
+    font-size: clamp(2.3rem, 0.85rem + 5.3vw, 4.7rem);
     font-weight: 690;
+    overflow-wrap: anywhere;
     font-stretch: 112%;
     line-height: 0.98;
     letter-spacing: -0.04em;
@@ -235,7 +251,7 @@ const delivered = String(import.meta.env.PUBLIC_FORM_ENDPOINT ?? '').trim() !== 
     align-items: end;
   }
 
-  @media (min-width: 62rem) {
+  @media (min-width: 75rem) {
     .hero__row {
       grid-template-columns: minmax(0, 46rem) auto;
       justify-content: space-between;
@@ -319,6 +335,17 @@ const delivered = String(import.meta.env.PUBLIC_FORM_ENDPOINT ?? '').trim() !== 
     max-width: 34em;
   }
 
+  .idea__ai {
+    max-width: 34em;
+    color: var(--ink-2);
+  }
+
+  .idea__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+  }
+
   /* a link inside the sentence: navy text, underlined in the color of its line of work */
   .idea__link {
     font-weight: 650;
@@ -399,12 +426,6 @@ const delivered = String(import.meta.env.PUBLIC_FORM_ENDPOINT ?? '').trim() !== 
     margin-top: clamp(2.5rem, 5vw, 4.5rem);
   }
 
-  @media (min-width: 62rem) {
-    .proof__after {
-      padding-left: calc(100% / 6);
-    }
-  }
-
   /* ---- the principle and the place ---- */
 
   .place__word {
@@ -412,7 +433,7 @@ const delivered = String(import.meta.env.PUBLIC_FORM_ENDPOINT ?? '').trim() !== 
     align-items: center;
     gap: clamp(0.5rem, 2vw, 1.75rem);
     margin-top: 0.75rem;
-    font-size: clamp(3.4rem, 0.6rem + 15.2vw, 13.5rem);
+    font-size: clamp(3rem, 0.6rem + 13.4vw, 12.5rem);
     font-weight: 320;
     font-stretch: 108%;
     line-height: 0.92;

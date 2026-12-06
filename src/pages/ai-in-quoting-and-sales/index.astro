@@ -1,0 +1,314 @@
+---
+/**
+ * AI, as it is documented by the two vendors whose platforms ConPriQuo works on. Every feature
+ * named here comes from Oracle's release notes and AI feature list, or from Salesforce's own
+ * announcement, and is attributed to them. Nothing here claims AI work of ConPriQuo's own.
+ * Checked against the vendors' pages on 2026-12-06; the sources are linked at the foot of the page.
+ */
+import Page from '../../layouts/Page.astro';
+import Masthead from '../../components/Masthead.astro';
+import Faq from '../../components/Faq.astro';
+import Closing from '../../components/Closing.astro';
+import { company, pages } from '../../data/site';
+import { href } from '../../lib/url';
+
+const sources = [
+  {
+    name: 'Oracle: Sales features with AI',
+    url: 'https://docs.oracle.com/en/cloud/saas/fusion-ai/aiafl/ai-sales.html',
+  },
+  {
+    name: 'Oracle CPQ 25B: quote summaries written by generative AI',
+    url: 'https://docs.oracle.com/en/cloud/saas/readiness/sales/25b/scpq-25b/25B-cpq-wn-f37737.htm',
+  },
+  {
+    name: 'Oracle CPQ 26B: AI-assisted Add Products',
+    url: 'https://docs.oracle.com/en/cloud/saas/readiness/sales/26b/scpq-26b/26B-cpq-wn-f44061.htm',
+  },
+  {
+    name: 'Salesforce: Agentforce for Revenue announcement',
+    url: 'https://www.salesforce.com/news/stories/agentforce-for-revenue-announcement/',
+  },
+];
+
+const faq = [
+  {
+    q: 'Does ConPriQuo build its own AI models?',
+    a: 'This page is about the AI features that Oracle and Salesforce include in their own products. We have not published any AI work of our own, so we do not describe any here.',
+  },
+  {
+    q: 'Are these features switched on by default?',
+    a: 'Not always. Oracle’s release notes for quote summaries and for AI-assisted Add Products both describe settings that an administrator has to enable. Whether a feature is available to you depends on your edition and release, so check with the vendor or ask us.',
+  },
+  {
+    q: 'Can an AI-written quote summary go straight to a customer?',
+    a: 'Oracle’s own notes say the summaries are a drafting aid and are not final or legally binding, and that a sales user should review them before sharing. We would keep a person reviewing anything that reaches a customer.',
+  },
+  {
+    q: 'Is an AI feature a reason to move to a newer CPQ product?',
+    a: 'Not by itself. The features differ by product and release, and the right step depends on the system you run today. Tell us which one it is and we will say what the vendor documents for it.',
+  },
+];
+---
+
+<Page
+  page="ai"
+  schema={{
+    trail: ['services'],
+    faq,
+    service: {
+      name: 'AI features in quoting and sales applications',
+      serviceType: 'Application consulting',
+      description:
+        'Choosing, setting up and testing the AI features that Oracle CPQ, Oracle CX and Salesforce include for quoting and selling.',
+    },
+  }}
+>
+  <Masthead
+    page="ai"
+    trail={['services']}
+    tag="AI in quoting and sales"
+    title={['The AI is arriving', { light: 'inside the platforms.' }]}
+    lead="Oracle and Salesforce now build AI (artificial intelligence) into quoting and selling. We help you decide which of those features suit your process, set them up on your own rules and data, and test them before your sales team relies on them."
+    glance={{
+      rows: [
+        ['Covers', 'AI features in Oracle CPQ, Oracle CX and Salesforce'],
+        ['Starting point', 'Your product rules, price data and quote process'],
+        ['Sources', 'Oracle and Salesforce documentation, linked below'],
+        ['Checked', 'December 2026, against the vendors’ own pages'],
+      ],
+    }}
+  >
+    <a slot="actions" class="btn btn--accent" href={company.mailto} data-enquiry>Discuss AI in your quoting</a>
+    <a slot="actions" class="go" href="#sources"><span>See the sources</span></a>
+  </Masthead>
+
+  <section class="section" aria-labelledby="oracle-cpq-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag" data-platform="cpq"><b>Oracle CPQ</b></p>
+          <h2 class="h2" id="oracle-cpq-title">A quote that summarizes itself, and a product list that reads an email.</h2>
+        </div>
+        <p class="lead">
+          Oracle documents its AI features for CPQ release by release. Two of them show what the change looks like in a
+          sales team’s day.
+        </p>
+      </div>
+
+      <div class="split ai-cpq">
+        <div class="stack">
+          <h3 class="h3">Quote summaries</h3>
+          <p class="body">
+            Release 25B added summaries of a quote written by generative AI, in the Redwood quote screen and in JET
+            transaction screens. An administrator creates a GenAI Assist action and deploys it, so it is not on by default. Oracle
+            first limited it to sites connected to Oracle Sales and extended it in 25C to other CRMs.
+          </p>
+          <h3 class="h3">AI-assisted Add Products</h3>
+          <p class="body">
+            Release 26B can read an uploaded document, an email or notes, find product names, SKUs and quantities, and match
+            them to the catalog. What it does not recognize is flagged for a person to review. It needs the Oracle Fusion CRM
+            integration, and the option has to be enabled.
+          </p>
+        </div>
+
+        <aside class="rule" aria-labelledby="rule-title">
+          <h3 class="rule__title" id="rule-title">In Oracle’s own words</h3>
+          <p class="rule__quote">AI-written quote summaries “should not be considered final or legally binding.”</p>
+          <p class="rule__note">
+            Oracle’s release notes for 25B add that a sales user reviews a summary before sharing it with a customer.
+          </p>
+        </aside>
+      </div>
+
+      <p class="body ai-more">
+        Oracle’s list of sales features with AI also names a quote assistance agent, a deal pricing assistant and a guided
+        configuration assistant for CPQ running in Fusion. Release numbers and editions differ, so we check the one you run.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="others-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Oracle CX and Salesforce</b></p>
+          <h2 class="h2" id="others-title">Advisors for the account, an agent for the quote.</h2>
+        </div>
+        <p class="lead">The same shift is under way in the sales and service side, and at Salesforce.</p>
+      </div>
+
+      <div class="split split--even">
+        <div class="stack">
+          <h3 class="h3"><a class="inline-dot" data-platform="cx" href={href(pages.cx.path)}>Oracle CX</a></h3>
+          <p class="body">
+            Oracle’s sales applications list AI agents that give insight on an account, an opportunity or a lead, prepare a
+            brief before a sales meeting and guide a forecast. Advice of this kind depends on the account and opportunity
+            records behind it, which is why their quality matters.
+          </p>
+        </div>
+        <div class="stack">
+          <h3 class="h3"><a class="inline-dot" data-platform="sf" href={href(pages.sf.path)}>Salesforce</a></h3>
+          <p class="body">
+            In July 2025 Salesforce announced Agentforce for Revenue with its Revenue Cloud, the rebuilt CPQ. A rep describes
+            the deal in plain language and the agent assembles the quote from products, pricing and terms. Salesforce says
+            agents work within each employee’s permissions and that data is protected by its Trust Layer.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ours-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Where we come in</b></p>
+          <h2 class="h2" id="ours-title">An assistant is only as clear as the rules behind it.</h2>
+        </div>
+        <p class="lead">
+          A feature that drafts or assembles a quote works from the same product models, rules and price data as a person.
+          Where those are unclear, what it produces is unclear too.
+        </p>
+      </div>
+
+      <div class="ours">
+        <p class="body">
+          We start from your quote process and name the steps where a summary, a suggestion or an assembled draft would save
+          a person’s time, and the steps where it would not. Then we enable the feature in your system and check that the
+          product models, rules and prices it reads are in a state worth reading.
+        </p>
+        <p class="body">
+          Before a sales team relies on it, we run it against quotes you already know the answer to, and agree what a person
+          still reviews. Like the rest of a solution, an AI feature needs an owner after launch, and we settle that at
+          handover.
+        </p>
+      </div>
+      <a class="go ours__go" href={href(pages.howWeWork.path)}><span>How a project runs, phase by phase</span></a>
+    </div>
+  </section>
+
+  <section class="section section--deep" id="sources" aria-labelledby="sources-title">
+    <div class="wrap">
+      <div class="section__head section__head--split">
+        <div>
+          <p class="tag"><b>Sources</b></p>
+          <h2 class="h2" id="sources-title">Where each statement comes from.</h2>
+        </div>
+        <p class="lead">
+          These pages belong to Oracle and Salesforce. Features, names and editions change, so read the current version
+          before you decide.
+        </p>
+      </div>
+      <ul class="sources">
+        {
+          sources.map((source) => (
+            <li>
+              <a class="link" href={source.url} rel="noopener" target="_blank">
+                {source.name}
+                <span class="visually-hidden"> (opens in a new tab)</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <Faq items={faq} />
+    </div>
+  </section>
+
+  <Closing
+    title="Tell us which system you run."
+    lead="Say which of Oracle CPQ, Oracle CX or Salesforce you use, and where AI might help your sales team."
+    label="Discuss AI in your quoting"
+  />
+</Page>
+
+<style>
+  .ai-cpq {
+    align-items: start;
+  }
+
+  @media (min-width: 62rem) {
+    .ai-cpq {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    }
+  }
+
+  .ai-more {
+    max-width: 46rem;
+    margin-top: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  /* the one sentence of Oracle's that a quote reader should not skip, set apart on a magenta edge */
+  .rule {
+    padding: clamp(1.25rem, 2.4vw, 1.9rem);
+    border-left: 0.3rem solid var(--magenta);
+    background: var(--ground);
+  }
+
+  .rule__title {
+    margin-bottom: 0.8rem;
+    font-family: var(--font-mono);
+    font-size: var(--step-label);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .rule__quote {
+    font-size: clamp(1.25rem, 1rem + 1.1vw, 1.7rem);
+    font-weight: 560;
+    font-stretch: 104%;
+    letter-spacing: -0.02em;
+    line-height: 1.22;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .rule__note {
+    margin-top: 1rem;
+    font-size: var(--step-small);
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  .inline-dot {
+    text-decoration: none;
+  }
+
+  .ours {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 46rem;
+  }
+
+  @media (min-width: 62rem) {
+    .ours {
+      max-width: none;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem clamp(2rem, 5vw, 5rem);
+    }
+  }
+
+  .ours__go {
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .sources {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .sources a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 500;
+  }
+</style>

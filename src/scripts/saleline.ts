@@ -439,11 +439,14 @@ function init(root: HTMLElement) {
     });
     pill.addEventListener('pointerleave', (event) => {
       if (event.pointerType === 'mouse' || event.pointerType === 'pen') {
-        if (!pill.matches(':focus-visible')) clearPreview();
+        if (!pill.matches(':focus-visible') && !pickBlock.contains(document.activeElement)) clearPreview();
       }
     });
     pill.addEventListener('focus', () => preview(pill));
-    pill.addEventListener('blur', clearPreview);
+    // A backward Tab from a pill lands on the board's own link first, which keeps the preview open.
+    pill.addEventListener('blur', (event) => {
+      if (!pickBlock.contains(event.relatedTarget as Node | null)) clearPreview();
+    });
     // A tap shows what the line is. The link follows on the next tap, or from the board.
     pill.addEventListener('click', (event) => {
       const touch = (event as PointerEvent).pointerType === 'touch';
@@ -453,12 +456,63 @@ function init(root: HTMLElement) {
       }
     });
   });
+  // Focus leaving the board's link for anything but a pill puts the board back.
+  const pillList = root.querySelector<HTMLElement>('.sale__pills')!;
+  pickBlock.addEventListener('focusout', (event) => {
+    const next = event.relatedTarget as Node | null;
+    if (next && (pickBlock.contains(next) || pillList.contains(next))) return;
+    clearPreview();
+  });
   // A tap anywhere else puts the board back.
   document.addEventListener('pointerdown', (event) => {
     if (!previewing) return;
     const target = event.target as Node;
     if (!root.querySelector('.sale__pills')!.contains(target) && !pickBlock.contains(target)) clearPreview();
   });
+
+  // In the list the board sits in the flow with the pills and the controls under it, and its height
+  // follows its words. It is held at the height of its tallest state, measured on a hidden copy, so
+  // that nothing under it moves while the quote travels or a line is pointed at.
+  const reserveBoard = (next: Layout) => {
+    board.style.minHeight = '';
+    if (next !== 'tall') return;
+    const probe = board.cloneNode(true) as HTMLElement;
+    probe.removeAttribute('data-board');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.inert = true;
+    probe.style.visibility = 'hidden';
+    probe.style.pointerEvents = 'none';
+    probe.style.minHeight = '0';
+    board.after(probe);
+    const part = (name: string) => probe.querySelector<HTMLElement>(`[${name}]`)!;
+    const blocks = { idle: part('data-board-idle'), now: part('data-board-now'), pick: part('data-board-pick') };
+    const reveal = (which: keyof typeof blocks) => {
+      probe.dataset.mode = which;
+      (Object.keys(blocks) as (keyof typeof blocks)[]).forEach((key) => (blocks[key].hidden = key !== which));
+      return probe.getBoundingClientRect().height;
+    };
+    let tallest = reveal('idle');
+    stops.forEach((stop) => {
+      part('data-now-title').textContent = stop.name;
+      part('data-now-text').textContent = stop.text;
+      part('data-now-who').replaceChildren(
+        ...stop.lanes.map((lane) => {
+          const span = document.createElement('span');
+          span.append(document.createElement('i'), document.createTextNode(LANE_NAMES[lane] ?? lane));
+          return span;
+        }),
+      );
+      tallest = Math.max(tallest, reveal('now'));
+    });
+    pills.forEach((pill) => {
+      part('data-pick-title').textContent = pill.dataset.title ?? '';
+      part('data-pick-text').textContent = pill.dataset.text ?? '';
+      part('data-pick-link-text').textContent = pill.dataset.link ?? '';
+      tallest = Math.max(tallest, reveal('pick'));
+    });
+    probe.remove();
+    board.style.minHeight = `${Math.ceil(tallest)}px`;
+  };
 
   // ---- visibility, layout --------------------------------------------------------------
   // The tall list is far taller than the screen, so it counts as in view with much less of it showing.
@@ -478,6 +532,7 @@ function init(root: HTMLElement) {
 
   const relayout = () => {
     const next = currentLayout();
+    reserveBoard(next);
     const ratio = totals[layout] ? progress / totals[layout] : 0;
     if (next === 'tall') measureTall();
     if (next === layout) {

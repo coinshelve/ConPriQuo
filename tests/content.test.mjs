@@ -163,7 +163,7 @@ const BANNED = [
   [/\b(award[- ]winning|iso\s*\d{4,5}|soc\s*2|gold partner|platinum partner|certified partner|oracle partner|salesforce partner)\b/i, 'a certification, award or partner tier'],
   [/\b(guarantee[sd]?|within \d+ (hours?|days?)|24\/7|round[- ]the[- ]clock)\b/i, 'a promise of outcome or response time'],
   [/\b(testimonial|trusted by|loved by|used by)\b/i, 'social proof'],
-  [/\b(ai-powered|ai powered|powered by ai|artificial intelligence|machine learning|chatgpt|generative)\b/i, 'AI claims'],
+  [/\b(ai-powered|ai powered|powered by ai|ai-driven|ai company|ai solutions?|machine learning|chatgpt)\b/i, 'AI claims'],
 ];
 
 test('no banned phrases or unpublished claims in any copy', () => {

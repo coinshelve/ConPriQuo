@@ -174,7 +174,8 @@ const inspect = () => {
     mains: document.querySelectorAll('main').length,
     headers: document.querySelectorAll('header').length,
     footers: document.querySelectorAll('footer').length,
-    navCurrent: meaningful('.site-nav [aria-current]').map((a) => text(a)),
+    navCurrent: meaningful('.site-nav > ul > li > a[aria-current]').map((a) => text(a)),
+    subCurrent: meaningful('.site-nav__sub [aria-current]').map((a) => text(a)),
     scripts: Array.from(document.scripts).filter((s) => s.src).map((s) => s.src),
     inlineHandlers: meaningful('[onclick], [onload], [onerror]').length,
     words: visible.split(/\s+/).length,
@@ -254,6 +255,14 @@ try {
         key,
         currentLabel === null ? doc.navCurrent.length === 0 : doc.navCurrent.length === 1 && doc.navCurrent[0].includes(currentLabel),
         `${doc.navCurrent.join(' | ') || 'none'}, wanted ${currentLabel ?? 'none'}`,
+      );
+
+      const ownLabel = parent && nav.includes(parent) ? entry.label : null;
+      c.note(
+        'a sub-page is marked in the header menu under its parent',
+        key,
+        ownLabel === null ? doc.subCurrent.length === 0 : doc.subCurrent.length === 1 && doc.subCurrent[0].includes(ownLabel),
+        `${doc.subCurrent.join(' | ') || 'none'}, wanted ${ownLabel ?? 'none'}`,
       );
 
       const ownScripts = doc.scripts.filter((s) => new URL(s).origin === base.origin);

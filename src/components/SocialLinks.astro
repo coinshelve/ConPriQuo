@@ -1,0 +1,101 @@
+---
+/**
+ * The company's social profiles as the platforms' own logos, one round button each. Only a
+ * profile with an address in `social` (src/data/site.ts) is shown, so no button ever leads
+ * nowhere: add the address there and its logo appears.
+ */
+import { social } from '../data/site';
+
+const shown = social.filter((item) => item.url);
+---
+
+{
+  shown.length > 0 && (
+    <ul class="social" aria-label="ConPriQuo on social media">
+      {shown.map((item) => (
+        <li>
+          <a class="social__link" href={item.url} rel="noopener" target="_blank">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              {item.key === 'linkedin' && (
+                <>
+                  <circle cx="4.6" cy="4.6" r="2.3" />
+                  <rect x="2.5" y="8.7" width="4.2" height="12.3" rx="0.4" />
+                  <path d="M9.4 8.7h4v1.9c.6-1.1 2-2.2 4.1-2.2 4 0 4.9 2.6 4.9 6V21h-4.2v-5.6c0-1.4 0-3.2-2-3.2s-2.2 1.5-2.2 3.1V21H9.4z" />
+                </>
+              )}
+              {item.key === 'instagram' && (
+                <>
+                  <path
+                    fill-rule="evenodd"
+                    d="M7.2 2h9.6A5.2 5.2 0 0 1 22 7.2v9.6a5.2 5.2 0 0 1-5.2 5.2H7.2A5.2 5.2 0 0 1 2 16.8V7.2A5.2 5.2 0 0 1 7.2 2zm0 2A3.2 3.2 0 0 0 4 7.2v9.6A3.2 3.2 0 0 0 7.2 20h9.6a3.2 3.2 0 0 0 3.2-3.2V7.2A3.2 3.2 0 0 0 16.8 4zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
+                  />
+                  <circle cx="17.2" cy="6.8" r="1.2" />
+                </>
+              )}
+              {item.key === 'facebook' && (
+                <path d="M13.6 22v-8.2h2.8l.5-3.3h-3.3V8.4c0-1 .5-1.9 2-1.9H17V3.7S15.7 3.5 14.4 3.5c-2.7 0-4.4 1.6-4.4 4.5v2.5H7.100v3.300H10V22z" />
+              )}
+              {item.key === 'x' && (
+                <path d="M18.9 2h3.4l-7.4 8.5L23.600 22h-6.800l-5.300-7-6.100 7H2l7.900-9.100L1.400 2h7l4.800 6.400zm-1.200 18h1.900L7.400 3.900H5.400z" />
+              )}
+              {item.key === 'youtube' && (
+                <path
+                  fill-rule="evenodd"
+                  d="M21.600 7.200a2.700 2.700 0 0 0-1.900-1.900C18 4.800 12 4.800 12 4.800s-6 0-7.700.5A2.700 2.700 0 0 0 2.400 7.200C2 8.900 2 12 2 12s0 3.100.4 4.800a2.700 2.700 0 0 0 1.900 1.900c1.700.5 7.700.5 7.700.5s6 0 7.700-.5a2.700 2.700 0 0 0 1.900-1.900c.4-1.700.4-4.800.4-4.800s0-3.100-.4-4.800zM10 15.200V8.800l5.500 3.200z"
+                />
+              )}
+            </svg>
+            <span class="visually-hidden">
+              {item.label}
+              {' (opens in a new tab)'}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .social__link {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1.5px solid var(--hair-strong);
+    border-radius: 50%;
+    color: var(--ink);
+    transition:
+      background-color var(--t-fast) linear,
+      border-color var(--t-fast) linear,
+      color var(--t-fast) linear;
+  }
+
+  .social__link svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    fill: currentColor;
+  }
+
+  .social__link:hover,
+  .social__link:focus-visible {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--white);
+  }
+
+  @media (forced-colors: active) {
+    .social__link {
+      border-color: ButtonText;
+    }
+  }
+</style>

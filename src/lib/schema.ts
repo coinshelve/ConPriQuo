@@ -4,7 +4,7 @@
  * tiers, founding date or headcount. Addresses always name the production site, so a
  * preview copy never claims to be the company's own address.
  */
-import { company, pages, platforms } from '../data/site';
+import { company, pages, platforms, social } from '../data/site';
 import type { PageKey } from '../data/site';
 
 const origin = new URL(company.url).origin;
@@ -59,7 +59,7 @@ export function organization() {
     logo: `${origin}/brand/conpriquo-solutions-logo.png`,
     image: `${origin}/og/conpriquo-solutions.png`,
     description:
-      'ConPriQuo Solutions is a technology consulting and IT staffing company based in Belagavi, Karnataka, India, serving clients globally. It implements, integrates and improves the applications behind quoting, sales and service on Oracle CPQ, Oracle CX and Salesforce, and adds specialists to client teams through contract staffing and staff augmentation.',
+      'ConPriQuo Solutions is a technology consulting and IT staffing company serving clients worldwide. It implements, integrates and improves the applications behind quoting, sales and service on Oracle CPQ, Oracle CX and Salesforce, and adds specialists to client teams through contract staffing and staff augmentation.',
     email: company.email,
     telephone: company.phoneDisplay,
     address: {
@@ -70,7 +70,7 @@ export function organization() {
       addressCountry: company.address.countryCode,
     },
     areaServed: 'Worldwide',
-    sameAs: [company.linkedin, company.instagram],
+    sameAs: social.map((item) => item.url).filter(Boolean),
     knowsAbout: [
       'Digital transformation for quoting, sales and service',
       'Oracle CPQ',
