@@ -24,7 +24,7 @@ const moves = [
     from: 'CRM',
     to: 'CPQ',
     both: false,
-    text: 'The customer a quote is for, with its contacts and addresses, comes from the CRM. Nobody types it again.',
+    text: 'The customer a quote is for, with its contacts and addresses, can come from the CRM, so the quote does not need them typed a second time.',
   },
   {
     name: 'Opportunity',
@@ -45,7 +45,7 @@ const moves = [
     from: 'CPQ',
     to: 'ERP',
     both: false,
-    text: 'The accepted quote becomes an order in the system that fulfills it, with lines, quantities and prices as quoted.',
+    text: 'The accepted quote can become an order in the system that fulfills it, carrying its lines, quantities and prices.',
   },
   {
     name: 'Customer data',
@@ -74,7 +74,7 @@ const rules = [
   {
     name: 'only when approved',
     gate: true,
-    text: 'The value moves only once the quote has been approved, so a discount nobody has agreed to cannot reach the order.',
+    text: 'The value moves only once the quote has been approved, so a discount that is still waiting for approval is not passed on.',
   },
 ];
 
@@ -128,7 +128,7 @@ const faq = [
       name: 'Oracle CPQ integration with CRM and ERP',
       serviceType: 'Oracle CPQ integration',
       description:
-        'Connecting Oracle CPQ to CRM, ERP and enterprise pricing systems, with quote, order, customer and pricing data mapped and agreed field by field.',
+        'Connecting Oracle CPQ to CRM, ERP and enterprise pricing systems, with the movement of quote, order and customer data designed between them.',
     },
   }}
 >
@@ -137,12 +137,12 @@ const faq = [
     trail={['cpq']}
     tag="Oracle CPQ"
     title={['Oracle CPQ integration', { light: 'with CRM and ERP.' }]}
-    lead="Oracle CPQ integration connects the quote to the CRM that holds the opportunity and the ERP that fulfills the order. We map every field, agree the rule for each, then build the connection."
+    lead="Oracle CPQ integration connects the quote to the CRM that holds the opportunity and the ERP that fulfills the order. We design how the data moves between them, agree it with you, then build the connection."
     glance={{
       rows: [
         ['Connects', 'Oracle CPQ to your CRM, your ERP and enterprise pricing systems'],
         ['CRM products', 'Oracle CX and Salesforce'],
-        ['Agreed first', 'Which fields move, in which direction and under what rule'],
+        ['Agreed first', 'What moves between your systems, in which direction and under what rule'],
         ['Begins with', 'Discover: your goals, scope and system dependencies'],
       ],
     }}
@@ -162,7 +162,7 @@ const faq = [
           <p class="tag"><b>In your words</b></p>
           <h2 class="h2" id="moments-title">The order does not match the quote.</h2>
         </div>
-        <p class="lead">Each of these is a handoff between two systems that has no defined rule.</p>
+        <p class="lead">Each of these is a place where two systems have to agree.</p>
       </div>
       <ul class="situations">
         {moments.map((moment) => <li>{moment}</li>)}
@@ -210,10 +210,10 @@ const faq = [
       <div class="section__head section__head--split">
         <div>
           <p class="tag"><b>Field mapping</b></p>
-          <h2 class="h2" id="map-title">Every field has a source, a target and a rule.</h2>
+          <h2 class="h2" id="map-title">The field map is where an integration is written down.</h2>
         </div>
         <p class="lead">
-          The field map is the working document of an integration. It lists each field, where it comes from, where it goes
+          A field map is the working document of an integration. It lists each field, where it comes from, where it goes
           and what happens to it on the way.
         </p>
       </div>
@@ -253,12 +253,12 @@ const faq = [
     <div class="wrap">
       <div class="section__head section__head--split">
         <div>
-          <p class="tag"><b>Before the build</b></p>
-          <h2 class="h2" id="decisions-title">Four things settled before the first build.</h2>
+          <p class="tag"><b>Decisions</b></p>
+          <h2 class="h2" id="decisions-title">Four things to settle for each integration.</h2>
         </div>
         <p class="lead">
-          None of these has a single right answer. Each is decided for your systems, written into the field map and checked
-          in testing.
+          None of these has a single right answer. Each is decided for your systems and written into the field map. Who
+          maintains it afterwards is agreed at handover.
         </p>
       </div>
       <Ledger rows={decisions} />

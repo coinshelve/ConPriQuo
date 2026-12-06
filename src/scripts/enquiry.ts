@@ -129,7 +129,7 @@ export function initEnquiry() {
   const submitLabel = ENDPOINT ? 'Send request' : 'Continue in your email app';
   submit.textContent = submitLabel;
   note.textContent = ENDPOINT
-    ? 'We use these details only to reply to your request.'
+    ? 'We use these details to reply to your request.'
     : 'Opens a ready-to-send message in your own email app. This page stores nothing.';
 
   const setError = (name: FieldName, message: string) => {

@@ -106,7 +106,7 @@ export function organization() {
         service(
           'sf',
           'Salesforce consulting and customization',
-          'Sales and service workflows with role-based access; customization and automation of business rules, approvals and handoffs; data migration planning, and quote and order data shared with CPQ and ERP.',
+          'Sales and service workflows with role-based access; customization and automation of business rules, approvals and handoffs; data migration planning, and the design of how quote, order and customer data move between Salesforce, CPQ and ERP.',
         ),
         service(
           'staff',

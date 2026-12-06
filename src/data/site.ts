@@ -111,9 +111,9 @@ export const pages = {
     platform: 'cpq',
     title: 'Oracle CPQ Integration with CRM and ERP | ConPriQuo',
     description:
-      'Connect Oracle CPQ to your CRM, ERP and pricing systems: quotes that update opportunities and become orders, with every field mapped and agreed.',
+      'Connect Oracle CPQ to your CRM, ERP and pricing systems. We design how quote, order and customer data move between them.',
     intent: 'Connect quotes to CRM and ERP',
-    summary: 'Quote data mapped to CRM opportunities, ERP orders and enterprise pricing systems.',
+    summary: 'Oracle CPQ connected to your CRM, ERP and enterprise pricing systems.',
     service: 'Oracle CPQ integration with CRM or ERP',
   },
   cpqSupport: {

@@ -40,7 +40,7 @@ const legend = [
 const guidance = [
   {
     name: 'Constraint rules',
-    text: 'A constraint rule stops what cannot be built or sold. It hides an option, blocks a step or shows a message, so a salesperson cannot finish a configuration that engineering would reject. It protects the integrity of the configuration.',
+    text: 'A constraint rule stops what cannot be built or sold. It hides an option, blocks a step or shows a message. It protects the integrity of the configuration.',
   },
   {
     name: 'Recommendation rules',
@@ -48,7 +48,7 @@ const guidance = [
   },
   {
     name: 'Guided selling',
-    text: 'Guided selling asks a few questions about the customer’s need, then proposes a configuration. People who do not know the product’s internals still reach a valid quote.',
+    text: 'Guided selling asks a few questions about the customer’s need, then proposes a configuration that the rules allow.',
   },
 ];
 
@@ -81,7 +81,7 @@ const habits = [
   },
   {
     name: 'Notes',
-    text: 'Each rule records what it is for and who agreed it. The solution is documented at handover.',
+    text: 'A rule that records what it is for and who agreed it is easier to maintain. The solution is documented at handover.',
   },
   {
     name: 'Scenarios',
@@ -104,7 +104,7 @@ const faq = [
   },
   {
     q: 'Can you add to an existing product model?',
-    a: 'Yes. We read the existing model and its rules first, so that the addition follows the way the model is already built, and then we test it against the scenarios that matter. Changes to a live system are covered on the support and enhancements page.',
+    a: 'Yes. Additions to a live model are enhancements: a new product, option or rule is built and tested before it goes live. Changes to a live system are covered on the support and enhancements page.',
   },
 ];
 ---
@@ -203,8 +203,7 @@ const faq = [
           <h2 class="h2" id="rules-title">A rule starts as a sentence.</h2>
         </div>
         <p class="lead">
-          Before anything is configured or scripted, each rule is agreed in plain words that sales, engineering and finance
-          can all read.
+          Before anything is configured or scripted, the rules are reviewed with your team in plain words.
         </p>
       </div>
 
