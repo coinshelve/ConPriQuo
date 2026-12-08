@@ -102,7 +102,7 @@ export const pages = {
     platform: 'cpq',
     title: 'Oracle CPQ Consulting Services | ConPriQuo',
     description:
-      'Oracle CPQ consulting from Belagavi, India: implementation, BML and configuration, CRM and ERP integration, and support after launch.',
+      'Oracle CPQ consulting for clients worldwide: implementation, BML and configuration, CRM and ERP integration, and support after launch.',
     summary: 'Product configuration, pricing and commerce, integration and support, for companies that sell complex products.',
     service: 'Oracle CPQ implementation',
   },
@@ -217,9 +217,9 @@ export const pages = {
     path: '/about/',
     label: 'About',
     platform: null,
-    title: 'About ConPriQuo Solutions | Belagavi, India',
+    title: 'About ConPriQuo | Global Consulting and IT Staffing',
     description:
-      'ConPriQuo Solutions is a technology consulting and IT staffing company in Belagavi, India: Oracle CPQ, Oracle CX and Salesforce, for clients worldwide.',
+      'ConPriQuo Solutions is a technology consulting and IT staffing company serving clients worldwide: Oracle CPQ, Oracle CX and Salesforce.',
   },
   contact: {
     path: '/contact/',
@@ -227,7 +227,7 @@ export const pages = {
     platform: null,
     title: 'Contact ConPriQuo Solutions | Projects and Specialists',
     description:
-      'Contact ConPriQuo Solutions in Belagavi, India. Send a project brief or the skills your team needs, by form, email or phone.',
+      'Contact ConPriQuo Solutions from anywhere. Send a project brief or the skills your team needs, by form, email or phone.',
   },
   privacy: {
     path: '/privacy-policy/',
